@@ -15,7 +15,9 @@
     const orig = [...tb.rows];
     tbl.querySelectorAll("thead th[data-k]").forEach((th, i) => {
       const col = [...th.parentNode.children].indexOf(th);
-      th.addEventListener("click", () => {
+      // 鍵盤也要能排序:表頭是 <th> 不是 <button>,不自己接 Enter/Space 的話,
+      // 只有滑鼠使用者排得了序
+      const sort = () => {
         const first = th.dataset.asc ? "ascending" : "descending";   // 越小越好的欄位先升冪
         const second = first === "descending" ? "ascending" : "descending";
         const cur = th.getAttribute("aria-sort");
@@ -33,6 +35,10 @@
             return (a[0] - b[0]) * sign;
           })
           .forEach(([, r]) => tb.appendChild(r));
+      };
+      th.addEventListener("click", sort);
+      th.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sort(); }
       });
     });
   });

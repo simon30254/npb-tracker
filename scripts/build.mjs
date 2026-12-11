@@ -14,7 +14,7 @@
  *
  * 球員名一律照 npb.jp 原文,不自行音譯(見 scripts/fetch_league.py 檔頭)。
  */
-import { mkdirSync, writeFileSync, readFileSync, cpSync, existsSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, cpSync, existsSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -32,6 +32,12 @@ const history = existsSync(join(ROOT, "public/data/history.json"))
   : {};
 const standings = JSON.parse(readFileSync(join(ROOT, "public/data/standings.json"), "utf8"));
 const SEASON = standings.season;
+// 歷年戰績(scripts/fetch_standings.py --season YYYY 回補的 archive)。
+// 當季那一份就是首頁,所以這裡只收比當季舊的。
+const ARCHIVE = join(ROOT, "public/data/archive");
+const pastYears = (existsSync(ARCHIVE) ? readdirSync(ARCHIVE) : [])
+  .map((f) => (f.match(/npb_standings_(\d{4})\.json$/) || [])[1])
+  .filter((y) => y && Number(y) < SEASON).sort().reverse();
 const LG = { c: "中央聯盟", p: "太平洋聯盟" };
 
 /** 麵包屑的結構化資料。搜尋結果會把它畫成「日本職棒情報站 › 阪神虎 › 佐藤輝明」,
@@ -146,7 +152,7 @@ function statTable(rows, cols, kind) {
   // 打擊表要放,因為投手也會出現在打擊表上(央聯沒有 DH),那時位置是有資訊的。
   const withPos = kind !== "pitching";
   return `<div class="tw"><table class="stat" data-sortable>
-<thead><tr><th class="sticky-l">選手</th>${withPos ? "<th>位置</th>" : ""}${cols.map(([k, n, asc]) => `<th data-k="${k}"${asc ? ' data-asc="1"' : ""}>${esc(n)}</th>`).join("")}</tr></thead>
+<thead><tr><th class="sticky-l">選手</th>${withPos ? "<th>位置</th>" : ""}${cols.map(([k, n, asc]) => `<th data-k="${k}"${asc ? ' data-asc="1"' : ""} tabindex="0" role="button" aria-sort="none">${esc(n)}</th>`).join("")}</tr></thead>
 <tbody>${rows.map(({ p, s }) => `<tr>
 <th class="sticky-l">${nameLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}<span class="no">#${esc(p.no)}</span></th>
 ${withPos ? `<td>${esc(zhName(p.pos || ""))}</td>` : ""}
@@ -224,7 +230,7 @@ function leaderCard(cat, n) {
 }
 
 function home() {
-  const body = standings.leagues.map((lg) => `<section>
+  const body = yearNav(SEASON) + standings.leagues.map((lg) => `<section>
 <h2>${esc(lg.name)}　${SEASON} 年戰績${standings.final ? "(例行賽已結束)" : ""}</h2>
 ${standingsTable(lg)}
 <h3 class="sub">個人排行(前五)</h3>
@@ -241,6 +247,39 @@ ${standingsTable(lg)}
     title: `日本職棒 ${SEASON} 年戰績與個人成績｜日本職棒情報站`,
     h1: `日本職棒 ${SEASON} 年`,
     desc: `${SEASON} 年日本職棒中央聯盟、太平洋聯盟完整戰績表與打擊、投手個人排行,以及 12 球團 ${league.teams.reduce((a, t) => a + t.players.length, 0)} 位選手的一軍、二軍季賽成績。資料取自 npb.jp 官方成績頁。`,
+    body,
+  });
+}
+
+/** 年度導覽。每一頁都要有,否則歷年頁只有 sitemap 進得去 ——
+ *  這個站自己的稽核就在抓孤島頁,而「內鏈才會被爬」是旅外站驗證過的結論。 */
+function yearNav(current) {
+  const all = [String(SEASON), ...pastYears];
+  return `<nav class="years">${all.map((y) => y === String(current)
+    ? `<b>${y}</b>`
+    : `<a href="${BASE}${y === String(SEASON) ? "" : `standings/${y}/`}">${y}</a>`).join("")}</nav>`;
+}
+
+// ---------------------------------------------------------------------------
+// 歷年戰績頁 /standings/{年}/
+// ---------------------------------------------------------------------------
+function yearPage(y) {
+  const d = JSON.parse(readFileSync(join(ARCHIVE, `npb_standings_${y}.json`), "utf8"));
+  const champs = d.leagues.map((lg) => `${lg.name}${lg.teams[0].team}`).join("、");
+  const body = yearNav(y) + d.leagues.map((lg) => `<section>
+<h2>${esc(lg.name)}　${y} 年最終戰績</h2>
+${standingsTable(lg)}
+<h3 class="sub">個人排行(前十)</h3>
+<div class="lgrid wide">${lg.leaders.map((c) => leaderCard(c, 10)).join("")}</div>
+</section>`).join("") +
+    `<p class="note">球員名為 npb.jp 原文。率類(打擊率、上壘率、防禦率)只列達規定打席/投球局者。</p>` +
+    `<p class="more"><a href="${BASE}">看 ${SEASON} 年戰績與 12 球團逐人成績 →</a></p>`;
+  page({
+    path: `/standings/${y}/`,
+    jsonLd: [crumbs([["日本職棒情報站", "/"], [`${y} 年戰績`, `/standings/${y}/`]])],
+    title: `${y} 年日本職棒戰績排名｜央聯・洋聯最終戰績與個人排行｜日本職棒情報站`,
+    h1: `${y} 年日本職棒戰績`,
+    desc: `${y} 年日本職棒中央聯盟、太平洋聯盟最終戰績表與各項個人排行前十。該年度冠軍:${champs}。資料取自 npb.jp 官方成績頁。`,
     body,
   });
 }
@@ -371,6 +410,17 @@ function careerTables(p) {
 同名球員無法確定是哪一位的,一律不列(目前 12 人)。</p></section>`;
 }
 
+/** 同隊其他有個人頁的人。個人頁本來只連回球隊頁,是一條死路 ——
+ *  有了這一排,124 頁才連成一張網(爬蟲走得到,讀者也會順手多看一個人)。 */
+function mates(e) {
+  const others = [...PIDX.values()].filter((x) => x.t.code === e.t.code && x.p !== e.p);
+  if (!others.length) return "";
+  return `<section><h2>${esc(e.t.zh)}其他上榜選手</h2><p class="mates">${
+    others.sort((a, b) => b.ranks.length - a.ranks.length)
+      .map((x) => `<a href="${BASE}player/${encodeURIComponent(x.slug)}/">${esc(x.zh)}</a>`).join("")
+  }</p></section>`;
+}
+
 function playerPage(e) {
   const { p, t, zh, ranks } = e;
   const isPitcher = p.pos === "投手";
@@ -424,6 +474,7 @@ ${careerTables(p)}
       ["身高", p.ht ? `${p.ht} 公分` : ""], ["體重", p.wt ? `${p.wt} 公斤` : ""],
       ["契約", p.reg], ["備註", p.note],
     ])}</section>
+${mates(e)}
 <p class="more"><a href="${BASE}team/${t.code}/">${esc(t.zh)}全隊成績 →</a></p>`,
   });
 }
@@ -439,6 +490,7 @@ function main() {
 
   home();
   leaders();
+  for (const y of pastYears) yearPage(y);
   for (const t of league.teams) teamPage(t);
   for (const e of PIDX.values()) playerPage(e);
 
@@ -468,7 +520,7 @@ function main() {
     .replace("<h1>", "<h1 data-404>"));
 
   const players = league.teams.reduce((a, t) => a + t.players.length, 0);
-  console.log(`產生 ${pages.length} 頁(首頁 + 排行 + ${league.teams.length} 隊 + ${PIDX.size} 個人頁)、`
+  console.log(`產生 ${pages.length} 頁(首頁 + 排行 + 歷年 ${pastYears.length} + ${league.teams.length} 隊 + ${PIDX.size} 個人頁)、`
     + `資料庫 ${players} 位選手、sitemap ${pages.length} 筆`);
 }
 

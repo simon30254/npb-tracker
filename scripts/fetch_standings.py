@@ -158,7 +158,10 @@ def main():
         OUT.write_text(_payload, encoding="utf-8")
     ARCHIVE.mkdir(parents=True, exist_ok=True)
     (ARCHIVE / f"npb_standings_{json.loads(_payload)['season']}.json").write_text(_payload, encoding="utf-8")
-    print(f"NPB 戰績:{y} 球季{'(例行賽已結束)' if games == {143} else ''},寫入 {OUT.relative_to(ROOT)}")
+    # --season 回補時只寫 archive,不動當季檔 —— 訊息要照實說,
+    # 不然回補四年會看到四次「寫入 standings.json」,嚇一跳還要自己去確認
+    where = f"archive/npb_standings_{json.loads(_payload)['season']}.json" if SEASON_ARG else OUT.relative_to(ROOT)
+    print(f"NPB 戰績:{y} 球季{'(例行賽已結束)' if games == {143} else ''},寫入 {where}")
 
 
 if __name__ == "__main__":

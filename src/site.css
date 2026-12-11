@@ -134,3 +134,15 @@ section.lvl { scroll-margin-top: 56px; }  /* 置頂列是 sticky,不留這個會
 ul.ranks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 ul.ranks li { background: var(--panel); border-left: 3px solid var(--accent-2); border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+
+/* 年度導覽 */
+.years { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+.years a, .years b { font-size: 14px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); }
+.years a { background: var(--panel); color: var(--ink-2); }
+.years b { background: var(--accent); color: #fff; border-color: var(--accent); }
+.years a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+/* 同隊其他上榜選手 */
+.mates { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
+.mates a { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
+.mates a:hover { border-color: var(--accent); text-decoration: none; }
