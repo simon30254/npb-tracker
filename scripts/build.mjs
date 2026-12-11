@@ -89,12 +89,14 @@ function page({ path, title, desc, body, h1, jsonLd = [], image = "og/home.png" 
 <meta property="og:url" content="${esc(url)}">
 <meta property="og:image" content="${ORIGIN}/${image}">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="${BASE}logo.svg">
+<link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png">
 <link rel="stylesheet" href="${BASE}site.css">
 ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n")}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="${BASE}">日本職棒情報站</a>
+  <a class="brand" href="${BASE}"><img src="${BASE}logo.svg" alt="" width="26" height="26">日本職棒情報站</a>
   <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a><a href="${BASE}players/">選手</a><a href="${BASE}about/">關於</a></nav>
 </header>
 <main>

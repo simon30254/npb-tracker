@@ -61,8 +61,9 @@ def canvas():
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, 14, H], fill=ACCENT)                      # 左側色條
-    d.text((54, 46), "日本職棒情報站", font=f_cjk(28), fill=INK2)
-    d.text((54, 86), "npb.clutchgtime.com", font=f_num(22), fill=(90, 100, 112))
+    img.paste(mark(56), (54, 40), mark(56))
+    d.text((122, 46), "日本職棒情報站", font=f_cjk(28), fill=INK2)
+    d.text((122, 80), "npb.clutchgtime.com", font=f_num(22), fill=(90, 100, 112))
     return img, d
 
 
@@ -74,6 +75,38 @@ def stat_row(d, y, items):
         w = d.textlength(str(value), font=f_num(72))
         d.text((x, y + 86), label, font=f_cjk(24), fill=INK2)
         x += max(w, d.textlength(label, font=f_cjk(24))) + 56
+
+
+def _bezier(p0, p1, p2, p3, n=40):
+    """三次貝茲取樣。縫線要跟 static/logo.svg 的 path 長得一樣,
+    所以直接用同一組控制點算點,不另外手調一條像的曲線出來。"""
+    pts = []
+    for i in range(n + 1):
+        t = i / n
+        u = 1 - t
+        pts.append((u**3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t**3 * p3[0],
+                    u**3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t**3 * p3[1]))
+    return pts
+
+
+def mark(size):
+    """站標的點陣版(static/logo.svg 的同一個圖形)。給 apple-touch-icon 與圖卡用 ——
+    Pillow 畫不了 SVG,所以這裡照同樣的座標重畫一次;改標誌時兩邊要一起改。"""
+    k = size / 64
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle([0, 0, size - 1, size - 1], radius=14 * k, fill=(15, 22, 32))
+    d.ellipse([(32 - 25) * k, (32 - 25) * k, (32 + 25) * k, (32 + 25) * k], fill=(244, 246, 248))
+    red = (200, 16, 46)
+    for sx in (1, -1):
+        ox = 32 + sx * -17.5          # 14.5 與 49.5
+        pts = _bezier((ox, 15.5), (ox + sx * 6.5, 23), (ox + sx * 6.5, 41), (ox, 48.5))
+        d.line([(x * k, y * k) for x, y in pts], fill=red, width=max(2, round(4 * k)), joint="curve")
+        for (x1, y1), (x2, y2) in (((19.5, 22), (24.5, 20)), ((20.8, 32), (26.2, 32)), ((19.5, 42), (24.5, 44))):
+            if sx < 0:
+                x1, x2 = 64 - x1, 64 - x2
+            d.line([(x1 * k, y1 * k), (x2 * k, y2 * k)], fill=red, width=max(2, round(3.4 * k)))
+    return img
 
 
 def save(img, name):
@@ -135,6 +168,9 @@ def main():
     season = league["season"]
     st_of = {t["team"]: t for lg in standings["leagues"] for t in lg["teams"]}
 
+    OUT.mkdir(parents=True, exist_ok=True)
+    # apple-touch-icon 要 PNG(iOS 不吃 SVG),放在站台根目錄
+    mark(180).convert("RGB").save(ROOT / "dist" / "apple-touch-icon.png", "PNG", optimize=True)
     home_card(league, season)
     for t in league["teams"]:
         team_card(t, st_of.get(t["zh"]), season)

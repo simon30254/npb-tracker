@@ -34,7 +34,8 @@ a:hover { text-decoration: underline; }
   padding: 10px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0;
   background: var(--bg); z-index: 5;
 }
-.brand { font-weight: 700; font-size: 17px; color: var(--ink); }
+.brand { font-weight: 700; font-size: 17px; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.brand img { display: block; border-radius: 6px; }
 .top nav a { margin-left: 14px; color: var(--ink-2); font-size: 14px; }
 
 main { max-width: var(--max); margin: 0 auto; padding: 16px 16px 48px; }

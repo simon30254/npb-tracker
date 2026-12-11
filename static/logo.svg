@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="日本職棒情報站">
+  <!--
+    這個站的標誌。設計上只有一個硬要求:**16px 的分頁圖示要看得出來是什麼**。
+    第一版畫了細縫線加八個小縫針,256px 很漂亮,16px 糊成一顆淺色的點 ——
+    分頁圖示永遠是 16px,所以細節全部砍掉:球放大到幾乎塞滿方塊,只留兩道粗縫線
+    與各三個粗縫針。深色底 + 白球 + 紅線,縮到 16px 紅白對比還在。
+    紅色是 site.css 裡 accent-2 那個紅 #c8102e。
+    (註解裡不要寫連續兩個減號,XML 不允許,整份 SVG 會變成不合法 —— 第一版踩過。)
+  -->
+  <rect width="64" height="64" rx="14" fill="#0f1620"/>
+  <circle cx="32" cy="32" r="25" fill="#f4f6f8"/>
+  <g fill="none" stroke="#c8102e" stroke-linecap="round">
+    <g stroke-width="4">
+      <path d="M14.5 15.5c6.5 7.5 6.5 25.5 0 33"/>
+      <path d="M49.5 15.5c-6.5 7.5-6.5 25.5 0 33"/>
+    </g>
+    <g stroke-width="3.4">
+      <path d="M19.5 22l5-2M20.8 32h5.4M19.5 42l5 2"/>
+      <path d="M44.5 22l-5-2M43.2 32h-5.4M44.5 42l-5 2"/>
+    </g>
+  </g>
+</svg>
