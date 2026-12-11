@@ -174,7 +174,17 @@ const PIT_COLS = [
 
 /** 數字欄空的時候給「—」而不是 0 —— 0 是一個斷言,而我們其實是沒有這個欄位
  *  (二軍成績頁就沒有中繼欄,旅外站 season_pitching 的註解記過這件事)。 */
-const cell = (v) => (v === null || v === undefined || v === "" ? "—" : esc(v));
+/** npb.jp 的兩個日文記法要翻譯,不能原樣印給中文讀者:
+ *   投球回「+」= 有登板但一個出局數都沒抓到(例:2026 清宮虎多朗 1 場 3 打者 0 出局)
+ *   防御率「----」/「.---」= 無法計算(分母是 0)
+ *  資料檔裡保留原樣(那是 npb.jp 寫的),只在顯示時換掉。 */
+const cell = (v) => {
+  if (v === null || v === undefined || v === "") return "—";
+  const str = String(v);
+  if (str === "+") return "0";
+  if (/^-+$/.test(str) || str === ".---") return "—";
+  return esc(str);
+};
 
 /** 表格與名單裡的名字:有個人頁就連過去,並且印台灣字形(日文原名留在個人頁上) */
 function nameLink(p) {
@@ -202,7 +212,34 @@ ${cols.map(([k]) => `<td class="n">${cell(s[k])}</td>`).join("")}
 }
 
 // ---------------------------------------------------------------------------
-// 哪些人有個人頁:**只做上過排行榜的人**。
+// 哪些人有個人頁 —— 分階段放寬,不要一次全開。
+//
+// 一次把 1083 人全開,等於一天之內多出 960 頁,其中 117 人這季只有二軍紀錄、
+// 本站也只收到一季 —— 那是標準的 index bloat:薄頁拖累整個網域的評價,而且
+// 沒有任何資料能告訴我們哪些頁值得留。所以分階段,每一階先看 GSC 有沒有曝光
+// 再決定要不要往下開:
+//
+//   第一階 上過排行榜                       124 人  (2026-12-11)
+//   第二階 2026 一軍 100 打席或 20 局以上    399 人  (2026-12-12,現在這一階)
+//   第三階 任何一年有一軍紀錄                841 人
+//   第四階 全部                             1083 人
+//
+// 第二階的門檻不是隨便抓的:這些人這一季在一軍有足夠的樣本,加上最多十季的
+// 逐年成績與合計,頁面本身站得住 —— 回補歷年之前開不了這一階,因為那時候
+// 一個人只有一行數字。改階段只要動 TIER 這一個常數。
+// ---------------------------------------------------------------------------
+const TIER = {
+  name: "2026 一軍 100 打席或 20 局以上",
+  ok: (p) => {
+    const f = (p.stats || {})["一軍"] || {};
+    const pa = (f.hitting || {}).pa || 0;
+    const [a, b = "0"] = String((f.pitching || {}).ip ?? "0").replace("+", "0").split(".");
+    const ip = (Number(a) || 0) + (Number(b) || 0) / 3;
+    return pa >= 100 || ip >= 20;
+  },
+};
+
+// 舊註解保留:
 // 理由是搜尋量,不是工程量 —— 1083 人全開等於一次生出一千頁沒有人搜的孤島,
 // 而且每一頁內容都一樣薄。排行榜那 120 幾個人是這個聯盟真的有人在找的名字。
 // 要放寬(例如一軍 300 打席以上)就改 playerIndex() 這一個函式。
@@ -219,6 +256,10 @@ function playerIndex() {
     }
   }
   const idx = new Map();      // player 物件 → { t, p, zh, slug, ranks[] }
+  const add = (t, p) => {
+    if (!idx.has(p)) idx.set(p, { t, p, zh: zhName(p.name_ja), ranks: [] });
+    return idx.get(p);
+  };
   const missed = [];
   for (const lg of standings.leagues) {
     for (const cat of lg.leaders) {
@@ -227,11 +268,13 @@ function playerIndex() {
         if (!hit) { missed.push(`${r.name}(${r.team}・${cat.name})`); continue; }
         // 同名時用球隊挑人(排行頁只給隊伍簡稱)
         const one = hit.find((x) => x.t.short === r.team) || hit[0];
-        if (!idx.has(one.p)) idx.set(one.p, { ...one, zh: zhName(one.p.name_ja), ranks: [] });
-        idx.get(one.p).ranks.push({ lg: lg.name, cat: cat.name, rank: r.rank, value: r.value });
+        add(one.t, one.p).ranks.push({ lg: lg.name, cat: cat.name, rank: r.rank, value: r.value });
       }
     }
   }
+  // 排行榜之外,再把符合這一階門檻的人加進來
+  for (const t of league.teams) for (const pl of t.players) if (TIER.ok(pl)) add(t, pl);
+
   // slug 用台灣字形的名字(網址列與搜尋結果都看得懂);同名時加隊代碼
   const used = new Map();
   for (const e of idx.values()) {
@@ -401,7 +444,7 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
   // 一個打 3 打席打 1 轟的人拿走,那不是讀者問這題時想知道的事。
   // 日職的投球局數寫成 56.2 = 56⅔,直接當小數比大小會把 56.2 看成比 56.1 多一點點,
   // 幸好門檻只是粗略比較,但還是照規矩換算,免得之後有人拿這個函式去算別的東西。
-  const ipNum = (ip) => { const [a, b = "0"] = String(ip ?? "0").split("."); return Number(a) + Number(b) / 3; };
+  const ipNum = (ip) => { const [a, b = "0"] = String(ip ?? "0").replace("+", "0").split("."); return (Number(a) || 0) + (Number(b) || 0) / 3; };
   const topOf = (grp, key, asc) => {
     const rows = t.players
       .filter((x) => x.stats?.["一軍"]?.[grp]
@@ -467,7 +510,11 @@ const teamOf = (p) => (league.teams.find((t) => t.players.includes(p)) || {}).zh
  *  總自責分與總局數重算。沒有分項資料的欄位(上壘率要犧牲打與觸身球、長打率要
  *  二三壘安打)一律留「—」,不用近似值硬湊。投球局數是 56.2 = 56⅔ 的寫法,
  *  所以先換成出局數再加,最後換回去。 */
-const ipToOuts = (ip) => { const [a, b = "0"] = String(ip ?? "0").split("."); return Number(a) * 3 + Number(b); };
+// 「+」= 0 出局。不特別處理的話 Number("+") 是 NaN,一路傳染到合計列變成 NaN 局。
+const ipToOuts = (ip) => {
+  const [a, b = "0"] = String(ip ?? "0").replace("+", "0").split(".");
+  return (Number(a) || 0) * 3 + (Number(b) || 0);
+};
 const outsToIp = (o) => `${Math.floor(o / 3)}${o % 3 ? `.${o % 3}` : ""}`;
 
 function careerRow(list, grp) {
@@ -485,6 +532,7 @@ function careerRow(list, grp) {
     hld: anyNull("hld") ? null : sum("hld"), ip: outsToIp(outs), h: sum("h"), hr: sum("hr"),
     so: sum("so"), bb: sum("bb"),
     era: outs && !anyNull("er") ? ((sum("er") * 27) / outs).toFixed(2) : "—" };
+  // 註:合計的防禦率用自責分重算,所以單季的「----」(無法計算)不會汙染它
 }
 
 function careerTables(p) {
@@ -539,12 +587,15 @@ function twBlock(short) {
 }
 
 function mates(e) {
-  const others = [...PIDX.values()].filter((x) => x.t.code === e.t.code && x.p !== e.p);
+  const others = [...PIDX.values()].filter((x) => x.t.code === e.t.code && x.p !== e.p)
+    .sort((a, b) => b.ranks.length - a.ranks.length);
   if (!others.length) return "";
-  return `<section><h2>${esc(e.t.zh)}其他上榜選手</h2><p class="mates">${
-    others.sort((a, b) => b.ranks.length - a.ranks.length)
-      .map((x) => `<a href="${BASE}player/${encodeURIComponent(x.slug)}/">${esc(x.zh)}</a>`).join("")
-  }</p></section>`;
+  // 放寬門檻之後一隊可能有三十幾個人,全部列出來會變成一面名字牆。
+  // 上榜的排前面,最多 18 個,其餘到球隊頁看。
+  const show = others.slice(0, 18);
+  return `<section><h2>${esc(e.t.zh)}其他選手</h2><p class="mates">${
+    show.map((x) => `<a href="${BASE}player/${encodeURIComponent(x.slug)}/">${esc(x.zh)}</a>`).join("")
+  }${others.length > show.length ? `<a href="${BASE}team/${e.t.code}/">⋯其餘 ${others.length - show.length} 人</a>` : ""}</p></section>`;
 }
 
 function playerPage(e) {
@@ -639,10 +690,10 @@ function playersIndex() {
   page({
     path: "/players/",
     jsonLd: [crumbs([["日本職棒情報站", "/"], ["選手", "/players/"]])],
-    title: `${SEASON} 年日職上榜選手 ${PIDX.size} 人成績一覽｜日本職棒情報站`,
-    h1: `${SEASON} 年上榜選手`,
-    desc: `${SEASON} 年進入日本職棒兩聯盟各項個人排行前十的 ${PIDX.size} 位選手,依球團整理。點名字可看該選手的一軍、二軍與 2022 年以來的逐年成績。`,
-    body: `<p class="lead">這裡收的是 ${SEASON} 年進入各項排行前十的 ${PIDX.size} 位選手。
+    title: `${SEASON} 年日職選手成績一覽 ${PIDX.size} 人｜日本職棒情報站`,
+    h1: `${SEASON} 年選手一覽`,
+    desc: `${SEASON} 年日本職棒一軍主力 ${PIDX.size} 位選手,依球團整理。點名字可看該選手的一軍、二軍成績,以及 ${pastYears[pastYears.length - 1]} 年以來的逐年紀錄與合計。`,
+    body: `<p class="lead">這裡收的是 ${SEASON} 年一軍有足夠出場的 ${PIDX.size} 位選手(100 打席或 20 投球局以上,加上進入各項排行前十的人)。
 全部 ${league.teams.reduce((a, t) => a + t.players.length, 0)} 位選手的成績在各球團頁上。</p>
 ${standings.leagues.map((lg) => `<section><h2>${esc(lg.name)}</h2>${block(lg.id)}</section>`).join("")}`,
   });
@@ -699,7 +750,8 @@ function about() {
     desc: `日本職棒情報站的資料來源、更新頻率、名字寫法的原則,以及這個站沒有收錄哪些資料與原因。`,
     body: `<section><h2>資料從哪裡來</h2>
 <p class="lead">全部取自日本野球機構(npb.jp)的官方成績頁:12 球團的選手名冊、一軍與二軍的個人打擊與投手成績、兩聯盟戰績與各項個人排行。
-目前收錄 ${n} 位選手的 ${SEASON} 年成績,其中 ${PIDX.size} 位有個人頁;逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+目前收錄 ${n} 位選手的 ${SEASON} 年成績,其中 ${PIDX.size} 位有個人頁(${TIER.name},以及進入各項排行前十的人);逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+個人頁是分階段開的 —— 一次把一千多人全開,等於一天多出近千頁薄內容,所以先開一軍主力,之後再依實際的搜尋狀況往下放寬。
 每天台灣時間清晨自動更新一次,頁尾會寫擷取時間。</p></section>
 
 <section><h2>名字為什麼長這樣</h2>
@@ -768,7 +820,7 @@ function main() {
   const nAll = league.teams.reduce((a, t) => a + t.players.length, 0);
   writeFileSync(join(DIST, "llms.txt"), `# 日本職棒情報站(npb.clutchgtime.com)
 
-> 日本職棒(NPB)12 球團的繁體中文資料庫。收錄 ${nAll} 位選手的 ${SEASON} 年一軍與二軍季賽成績、兩聯盟戰績與各項個人排行;其中 ${PIDX.size} 位上榜選手有個人頁,逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+> 日本職棒(NPB)12 球團的繁體中文資料庫。收錄 ${nAll} 位選手的 ${SEASON} 年一軍與二軍季賽成績、兩聯盟戰績與各項個人排行;其中 ${PIDX.size} 位一軍主力有個人頁,逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
 
 資料來源:日本野球機構(npb.jp)官方成績頁,每天台灣時間清晨自動更新一次,擷取時間 ${(league.fetched_at || "").slice(0, 10)}。
 頁面上的數字全部由來源資料直接生成,不含人工推估。
@@ -784,7 +836,7 @@ function main() {
 - [首頁:${SEASON} 年兩聯盟戰績與個人排行](${ORIGIN}/)
 - [個人排行榜](${ORIGIN}/leaders/): 兩聯盟 11 個項目的前十名
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
-- [上榜選手一覽](${ORIGIN}/players/): ${PIDX.size} 位選手,依球團整理
+- [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
 - [關於本站與資料來源](${ORIGIN}/about/)
 ${league.teams.map((t) => `- [${t.zh}](${ORIGIN}/team/${t.code}/): ${t.players.length} 位選手的一軍、二軍成績`).join("\n")}
 ${pastYears.map((y) => `- [${y} 年戰績](${ORIGIN}/standings/${y}/)`).join("\n")}
