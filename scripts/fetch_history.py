@@ -51,6 +51,17 @@ def main():
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
 
+    defs = json.loads((Path(__file__).resolve().parent / "teams.json").read_text(encoding="utf-8"))["teams"]
+    code_hist = {t["code"]: t.get("codes_by_year", []) for t in defs}
+
+    def code_for(code, year):
+        """npb.jp 的球隊代碼會變(歐力士 2017 以前是 bs)。用錯只會拿到 404,
+        而那跟「這一年沒有這份資料」長得一模一樣,所以一定要查表。"""
+        for row in code_hist.get(code, []):
+            if year <= row["until"]:
+                return row["code"]
+        return code
+
     teams = [{"code": t["code"], "zh": t["zh"], "short": t["short"]} for t in league["teams"]]
     # 名字 → (球員 id, 目前球隊)。同名的人先記下來,之後遇到就跳過不猜。
     byname, dupes = {}, set()
@@ -65,21 +76,35 @@ def main():
     if dupes:
         print(f"同名球員 {len(dupes)} 人,歷年成績無法確定是誰,略過:{'、'.join(sorted(dupes))}")
 
-    hist = {}
-    if OUT.exists() and not args.force:
-        hist = json.loads(OUT.read_text(encoding="utf-8")).get("players", {})
+    # **--force 只是重抓指定的年份,不是把整個檔案倒掉。** 原本的寫法在 --force 時
+    # 連既有資料都不讀,寫回去就會把其他年份一起弄丟 —— 那是個只要按錯一次就
+    # 損失十分鐘抓取的地雷,所以改成:永遠讀舊檔,force 時只清掉要重抓的那幾年。
+    hist, missing = {}, []
+    years = [str(y) for y in args.years]
+    if OUT.exists():
+        prev = json.loads(OUT.read_text(encoding="utf-8"))
+        hist = prev.get("players", {})
+        missing = [m for m in prev.get("missing", []) if m["year"] not in years]
+        if args.force:
+            for h in hist.values():
+                for y in years:
+                    h.pop(y, None)
 
     for year in args.years:
-        if not args.force and any(str(year) in v for v in hist.values()):
+        if any(str(year) in v for v in hist.values()):
             print(f"{year}:已有資料,跳過(要重抓加 --force)")
             continue
         hit = 0
         for t in teams:
             for level, suffix in (("一軍", "1"), ("二軍", "2")):
                 for grp, letter in (("hitting", "idb"), ("pitching", "idp")):
-                    html = N.get(f"{N.BASE}/bis/{year}/stats/{letter}{suffix}_{t['code']}.html")
+                    html = N.get(f"{N.BASE}/bis/{year}/stats/{letter}{suffix}_{code_for(t['code'], year)}.html")
                     time.sleep(0.3)
                     if not html:
+                        # 抓不到就記下來。不記的話這種缺漏只活在一行 log 裡,
+                        # 跑完就消失 —— 下次再缺幾頁,沒有人會知道。
+                        missing.append({"year": str(year), "team": t["zh"], "level": level,
+                                        "group": "投手" if grp == "pitching" else "打擊"})
                         continue
                     for name, rec in N.parse_stats_table(html, grp == "pitching").items():
                         pid = byname.get(key(name))
@@ -99,10 +124,16 @@ def main():
     OUT.write_text(json.dumps({
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": "npb.jp",
+        "_missing 說明": "npb.jp 上不存在或抓不到的球團成績頁。這些格子在站上會是空的,"
+                         "不是球員沒出賽。audit.mjs 會把它印出來,/about/ 也會列。",
+        "missing": sorted(missing, key=lambda m: (m["year"], m["team"], m["level"])),
         "players": hist,
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     yrs = sorted({y for v in hist.values() for y in v})
-    print(f"\n寫入 {OUT}:{len(hist)} 位球員、年份 {', '.join(yrs)}")
+    print(f"\n寫入 {OUT}:{len(hist)} 位球員、年份 {', '.join(yrs)}"
+          + (f"、抓不到 {len(missing)} 頁" if missing else ""))
+    for m in missing:
+        print(f"  缺:{m['year']} {m['team']} {m['level']}{m['group']}")
     return 0
 
 

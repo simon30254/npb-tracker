@@ -87,8 +87,8 @@ def roster(code, season):
     return out
 
 
-def team_stats(code, season):
-    """一隊的季賽累積。回傳 {(level, grp): {登録名: rec}}。"""
+def team_stats(code, season, missing=None, zh=""):
+    """一隊的季賽累積。回傳 {(level, grp): {登録名: rec}};抓不到的頁記進 missing。"""
     cache = {}
     for level, suffix in (("一軍", "1"), ("二軍", "2")):
         for grp, letter in (("hitting", "idb"), ("pitching", "idp")):
@@ -96,6 +96,9 @@ def team_stats(code, season):
             time.sleep(0.3)
             if html:
                 cache[(level, grp)] = N.parse_stats_table(html, grp == "pitching")
+            elif missing is not None:
+                missing.append({"year": str(season), "team": zh, "level": level,
+                                "group": "投手" if grp == "pitching" else "打擊"})
     return cache
 
 
@@ -111,9 +114,10 @@ def main():
         defs = [t for t in defs if t["code"] in want]
 
     teams, miss_total, stat_total = [], 0, 0
+    missing = []
     for t in defs:
         ros = roster(t["code"], args.season)
-        st = team_stats(t["code"], args.season)
+        st = team_stats(t["code"], args.season, missing, t["zh"])
         # 成績頁的登録名 → 名冊的人。對不上的另外列出來,不要默默吞掉:
         # 季中離隊、登録名與名冊不同(片假名登録)都會落在這裡,是要人看的訊號。
         by_name = {key(p["name_ja"]): p for p in ros}
@@ -147,6 +151,9 @@ def main():
         "season": args.season,
         "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "source": "npb.jp",
+        "_missing 說明": "這次抓不到的球團成績頁(npb.jp 上不存在,或當下連不上)。"
+                         "站上那幾格會是空的,不是球員沒出賽。",
+        "missing": missing,
         "teams": teams,
     }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     tot = sum(len(t["players"]) for t in teams)

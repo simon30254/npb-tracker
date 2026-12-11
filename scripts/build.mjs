@@ -30,6 +30,11 @@ const twPlayers = existsSync(join(ROOT, "scripts/tw_players.json"))
   ? JSON.parse(readFileSync(join(ROOT, "scripts/tw_players.json"), "utf8")).players || []
   : [];
 const league = JSON.parse(readFileSync(join(ROOT, "public/data/league.json"), "utf8"));
+// 抓取時記下的來源缺漏。頁面上要講出來 —— 空白格子跟「沒出賽」長得一樣,
+// 不講的話讀者會把缺漏當成事實。
+const gaps = [...(league.missing || []),
+  ...(existsSync(join(ROOT, "public/data/history.json"))
+    ? JSON.parse(readFileSync(join(ROOT, "public/data/history.json"), "utf8")).missing || [] : [])];
 // 歷年成績(scripts/fetch_history.py,不進每日流程)。沒有這個檔站也要建得起來 ——
 // 它是補強,不是必需品,缺了就只是少一張逐年表。
 const history = existsSync(join(ROOT, "public/data/history.json"))
@@ -702,6 +707,12 @@ function about() {
 (髙橋→高橋、上沢→上澤、武内→武內、佐々木→佐佐木)。這不是翻譯,是同一個字的不同寫法。</p>
 <p class="lead">片假名登録名(多數是外籍球員)則一律保留原文 —— 沒有查證過的通用中文譯名之前,
 自己音譯只會製造一個查不到也對不上的名字。各選手頁上同時列出日文原名。</p></section>
+
+<section><h2>已知的資料缺漏</h2>
+<p class="lead">${gaps.length
+      ? `以下的球團成績頁在 npb.jp 上抓不到,站上那幾格是空的,不代表球員沒有出賽:${
+        gaps.map((g) => `${g.year} 年${g.team}${g.level}${g.group}`).join("、")}。`
+      : "目前沒有。每次抓取都會記錄抓不到的來源頁,有缺漏會列在這裡。"}</p></section>
 
 <section><h2>這個站沒有什麼</h2>
 <p class="lead"><b>年薪與球速。</b>這兩個是搜尋量很高的題目,但 npb.jp 不公布,

@@ -65,6 +65,15 @@ for (const f of htmls) {
 const orphans = htmls.map(pageOf).filter((p) => p !== "/" && isPage(p) && !linked.has(p));
 for (const o of orphans) problems.push(`孤島頁(沒有任何一頁連過去):${o}`);
 
+// 來源缺漏:抓取時記下的「npb.jp 上抓不到的球團成績頁」。這種缺漏在頁面上看起來
+// 就是一格空白,跟「這個人那年沒出賽」分不出來,所以一定要有人主動把它印出來。
+for (const f of ["league.json", "history.json"]) {
+  const path = join(DIST, "..", "public", "data", f);
+  if (!existsSync(path)) continue;
+  const miss = JSON.parse(readFileSync(path, "utf8")).missing || [];
+  for (const m of miss) problems.push(`來源缺漏:${m.year} ${m.team} ${m.level}${m.group}成績頁抓不到`);
+}
+
 console.log(`稽核:${htmls.length} 頁、${linked.size} 個站內連結目標`);
 if (!problems.length) console.log("  沒有發現問題 ✓");
 else { console.log(`  ${problems.length} 項:`); for (const p of problems.slice(0, 25)) console.log("   - " + p); }
