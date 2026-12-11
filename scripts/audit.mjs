@@ -23,6 +23,12 @@ const htmls = [];
 })(DIST);
 
 const pageOf = (f) => "/" + f.slice(DIST.length + 1).replace(/index\.html$/, "");
+
+// 「本站的頁面」以 sitemap 為準。404.html、搜尋引擎驗證檔(static/ 複製過來的)
+// 這些是檔案不是頁面 —— 對它們查 title/description/孤島只會製造每天都出現、
+// 而且每天都要忽略的警告,那種警告很快就會沒有人看。死鏈仍然全部檢查。
+const sitemap = readFileSync(join(DIST, "sitemap.xml"), "utf8");
+const isPage = (p) => sitemap.includes(`<loc>${(process.env.SITE_ORIGIN || "https://npb.clutchgtime.com").replace(/\/+$/, "")}${encodeURI(p)}</loc>`);
 const linked = new Set();
 const problems = [];
 const titles = new Map();
@@ -30,12 +36,14 @@ const titles = new Map();
 for (const f of htmls) {
   const h = readFileSync(f, "utf8");
   const here = pageOf(f);
-  const t = (h.match(/<title>(.*?)<\/title>/) || [])[1] || "";
-  if (titles.has(t)) problems.push(`title 重複:「${t}」 ${titles.get(t)} 與 ${here}`);
-  titles.set(t, here);
-  const d = (h.match(/name="description" content="(.*?)"/) || [])[1] || "";
-  if (!d) problems.push(`沒有 description:${here}`);
-  else if (d.length > 160) problems.push(`description ${d.length} 字(>160,會被切):${here}`);
+  if (isPage(here)) {
+    const t = (h.match(/<title>(.*?)<\/title>/) || [])[1] || "";
+    if (titles.has(t)) problems.push(`title 重複:「${t}」 ${titles.get(t)} 與 ${here}`);
+    titles.set(t, here);
+    const d = (h.match(/name="description" content="(.*?)"/) || [])[1] || "";
+    if (!d) problems.push(`沒有 description:${here}`);
+    else if (d.length > 160) problems.push(`description ${d.length} 字(>160,會被切):${here}`);
+  }
   for (const m of h.matchAll(/href="(\/[^"#]*)"/g)) {
     const url = decodeURIComponent(m[1]);
     if (/\.(css|js|xml|txt)$/.test(url)) continue;
@@ -45,7 +53,7 @@ for (const f of htmls) {
   }
 }
 // 404.html 本來就不該有人連過去(GitHub Pages 自己會在找不到頁面時送出它)
-const orphans = htmls.map(pageOf).filter((p) => p !== "/" && p !== "/404.html" && !linked.has(p));
+const orphans = htmls.map(pageOf).filter((p) => p !== "/" && isPage(p) && !linked.has(p));
 for (const o of orphans) problems.push(`孤島頁(沒有任何一頁連過去):${o}`);
 
 console.log(`稽核:${htmls.length} 頁、${linked.size} 個站內連結目標`);
