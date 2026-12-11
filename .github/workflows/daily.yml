@@ -25,8 +25,10 @@ jobs:
 
       # 產出只是為了擋下壞資料 —— build 掛掉就不要 commit,
       # 不然 Cloudflare Pages 會拿著壞資料重建一次站台
-      - name: 試建一次(不提交 dist)
-        run: node scripts/build.mjs
+      - name: 試建一次並稽核(不提交 dist)
+        run: |
+          node scripts/build.mjs
+          node scripts/audit.mjs
 
       - name: 有變動才提交
         run: |

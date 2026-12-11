@@ -125,3 +125,12 @@ footer p { margin: 4px 0; }
 .jump a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
 section.lvl { scroll-margin-top: 56px; }  /* 置頂列是 sticky,不留這個會被蓋住標題 */
 #roster { scroll-margin-top: 56px; }
+
+/* 個人頁 */
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; margin: 0 0 6px; }
+.kv > div { background: var(--panel); border-radius: 8px; padding: 6px 10px; }
+.kv dt { font-size: 11px; color: var(--ink-3); margin: 0; }
+.kv dd { margin: 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+ul.ranks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+ul.ranks li { background: var(--panel); border-left: 3px solid var(--accent-2); border-radius: 6px; padding: 6px 10px; font-size: 13px; }

@@ -23,6 +23,7 @@ const DIST = join(ROOT, "dist");
 const ORIGIN = process.env.SITE_ORIGIN || "https://npb.clutchgtime.com";
 const BASE = process.env.BASE_PATH || "/";
 
+const kanji = JSON.parse(readFileSync(join(ROOT, "scripts/kanji_zh.json"), "utf8"));
 const league = JSON.parse(readFileSync(join(ROOT, "public/data/league.json"), "utf8"));
 const standings = JSON.parse(readFileSync(join(ROOT, "public/data/standings.json"), "utf8"));
 const SEASON = standings.season;
@@ -30,6 +31,26 @@ const LG = { c: "中央聯盟", p: "太平洋聯盟" };
 
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pages = [];
+
+// 還沒收進 kanji_zh.json、但一出現就要有人決定的日本新字體。出現了就在 build 時喊一聲 ——
+// 不喊的話,名字會靜悄悄地用日文字形印出去,而那正好是台灣人搜尋時打不出來的那一種。
+const WATCH = "桜県両営円対価徳歳渓巌駆顕随経単応届帰号宝庁従戦挙拡涙鴎";
+const warned = new Set();
+
+/** 日文登録名 → 台灣字形。々 展開 + NFKC + 字形對照(見 scripts/kanji_zh.json)。
+ *  片假名原封不動 —— 那是音譯問題,要有可查證的中文譯名才動,這裡不碰。 */
+function zhName(ja) {
+  let out = "";
+  for (const ch of (ja || "").normalize("NFKC")) {
+    if (ch === "々") { out += out.slice(-1); continue; }   // 佐々木 → 佐佐木
+    if (WATCH.includes(ch) && !warned.has(ch)) {
+      warned.add(ch);
+      console.log(`  [字形] 「${ch}」(出現在 ${ja})還沒收進 kanji_zh.json,先照原字輸出`);
+    }
+    out += kanji.map[ch] || ch;
+  }
+  return out;
+}
 
 function page({ path, title, desc, body, h1 }) {
   const url = ORIGIN + (path === "/" ? "/" : path);
@@ -65,7 +86,11 @@ ${body}
 </body>
 </html>
 `;
-  const out = join(DIST, path === "/" ? "index.html" : join(path, "index.html"));
+  // 檔案系統上用原字(dist/player/佐藤輝明/),網址與 sitemap 用百分比編碼。
+  // 兩邊都做的話會變成 dist/player/%E4%BD%90.../ 這種目錄名:靜態主機雖然也能對上,
+  // 但任何一層多編碼一次就 404,而且 ls 出來沒有人看得懂。
+  const fsPath = decodeURIComponent(path);
+  const out = join(DIST, path === "/" ? "index.html" : join(fsPath, "index.html"));
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html);
 }
@@ -91,6 +116,13 @@ const PIT_COLS = [
  *  (二軍成績頁就沒有中繼欄,旅外站 season_pitching 的註解記過這件事)。 */
 const cell = (v) => (v === null || v === undefined || v === "" ? "—" : esc(v));
 
+/** 表格與名單裡的名字:有個人頁就連過去,並且印台灣字形(日文原名留在個人頁上) */
+function nameLink(p) {
+  const h = href(p);
+  const zh = zhName(p.name_ja);
+  return h ? `<a href="${h}">${esc(zh)}</a>` : esc(zh);
+}
+
 function statTable(rows, cols, kind) {
   if (!rows.length) return "";
   // 投手表不放「位置」欄 —— 整欄都是「投手」,只是在每一列重複同一個詞。
@@ -99,11 +131,58 @@ function statTable(rows, cols, kind) {
   return `<div class="tw"><table class="stat" data-sortable>
 <thead><tr><th class="sticky-l">選手</th>${withPos ? "<th>位置</th>" : ""}${cols.map(([k, n, asc]) => `<th data-k="${k}"${asc ? ' data-asc="1"' : ""}>${esc(n)}</th>`).join("")}</tr></thead>
 <tbody>${rows.map(({ p, s }) => `<tr>
-<th class="sticky-l">${esc(p.name_ja)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}<span class="no">#${esc(p.no)}</span></th>
-${withPos ? `<td>${esc(p.pos || "")}</td>` : ""}
+<th class="sticky-l">${nameLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}<span class="no">#${esc(p.no)}</span></th>
+${withPos ? `<td>${esc(zhName(p.pos || ""))}</td>` : ""}
 ${cols.map(([k]) => `<td class="n">${cell(s[k])}</td>`).join("")}
 </tr>`).join("")}</tbody></table></div>`;
 }
+
+// ---------------------------------------------------------------------------
+// 哪些人有個人頁:**只做上過排行榜的人**。
+// 理由是搜尋量,不是工程量 —— 1083 人全開等於一次生出一千頁沒有人搜的孤島,
+// 而且每一頁內容都一樣薄。排行榜那 120 幾個人是這個聯盟真的有人在找的名字。
+// 要放寬(例如一軍 300 打席以上)就改 playerIndex() 這一個函式。
+// ---------------------------------------------------------------------------
+const nkey = (s) => String(s || "").replace(/\s/g, "").normalize("NFKC");
+
+function playerIndex() {
+  const byName = new Map();
+  for (const t of league.teams) {
+    for (const pl of t.players) {
+      const k = nkey(pl.name_ja);
+      if (!byName.has(k)) byName.set(k, []);
+      byName.get(k).push({ t, p: pl });
+    }
+  }
+  const idx = new Map();      // player 物件 → { t, p, zh, slug, ranks[] }
+  const missed = [];
+  for (const lg of standings.leagues) {
+    for (const cat of lg.leaders) {
+      for (const r of cat.rows) {
+        const hit = byName.get(nkey(r.name));
+        if (!hit) { missed.push(`${r.name}(${r.team}・${cat.name})`); continue; }
+        // 同名時用球隊挑人(排行頁只給隊伍簡稱)
+        const one = hit.find((x) => x.t.short === r.team) || hit[0];
+        if (!idx.has(one.p)) idx.set(one.p, { ...one, zh: zhName(one.p.name_ja), ranks: [] });
+        idx.get(one.p).ranks.push({ lg: lg.name, cat: cat.name, rank: r.rank, value: r.value });
+      }
+    }
+  }
+  // slug 用台灣字形的名字(網址列與搜尋結果都看得懂);同名時加隊代碼
+  const used = new Map();
+  for (const e of idx.values()) {
+    const base = e.zh;
+    const n = (used.get(base) || 0) + 1;
+    used.set(base, n);
+    e.slug = n === 1 ? base : `${base}-${e.t.code}`;
+  }
+  if (missed.length) console.log(`  [排行榜] 對不到名單的 ${missed.length} 筆:${missed.join("、")}`);
+  return idx;
+}
+const PIDX = playerIndex();
+const href = (p) => (PIDX.has(p) ? `${BASE}player/${encodeURIComponent(PIDX.get(p).slug)}/` : null);
+/** 排行榜那一列(只有名字字串)要連到個人頁,得先找回是誰 */
+const byNameTeam = new Map([...PIDX.values()].map((e) => [`${nkey(e.p.name_ja)}|${e.t.short}`, e]));
 
 // ---------------------------------------------------------------------------
 // 首頁
@@ -120,8 +199,11 @@ function standingsTable(lg) {
 function leaderCard(cat, n) {
   const rows = cat.rows.slice(0, n);
   if (!rows.length) return "";
-  return `<div class="lcard"><h3>${esc(cat.name)}</h3><ol>${rows.map((r) =>
-    `<li><span class="lv">${esc(r.value)}</span> ${esc(r.name)}<span class="lt">${esc(r.team)}</span></li>`).join("")}</ol></div>`;
+  return `<div class="lcard"><h3>${esc(cat.name)}</h3><ol>${rows.map((r) => {
+    const e = byNameTeam.get(`${nkey(r.name)}|${r.team}`);
+    const nm = e ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>` : esc(r.name);
+    return `<li><span class="lv">${esc(r.value)}</span> ${nm}<span class="lt">${esc(r.team)}</span></li>`;
+  }).join("")}</ol></div>`;
 }
 
 function home() {
@@ -198,8 +280,8 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
   const roster = POS_ORDER.map((pos) => {
     const ps = t.players.filter((p) => (p.pos || "") === pos);
     if (!ps.length) return "";
-    return `<div class="rgrp"><h3>${esc(pos || "其他")}(${ps.length})</h3><ul class="rlist">${ps.map((p) =>
-      `<li><span class="no">#${esc(p.no)}</span>${esc(p.name_ja)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}` +
+    return `<div class="rgrp"><h3>${esc(zhName(pos) || "其他")}(${ps.length})</h3><ul class="rlist">${ps.map((p) =>
+      `<li><span class="no">#${esc(p.no)}</span>${nameLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}` +
       `<span class="meta">${p.age ? `${p.age} 歲・` : ""}${esc(p.throws)}投${esc(p.bats)}打${p.ht ? `・${p.ht}cm` : ""}</span></li>`).join("")}</ul></div>`;
   }).join("");
 
@@ -217,6 +299,68 @@ ${blocks.join("")}
 }
 
 // ---------------------------------------------------------------------------
+// 個人頁。刻意比旅外站的球員頁薄很多:那邊一個人有逐場、進階數據、合約、事件摘要,
+// 這裡只有「這一季打成怎樣、上了哪些榜、人長什麼樣子」。
+// 欄位是照 Search Console 實測的查詢挑的 —— 同一個帳號近半年的資料裡,體育類查詢
+// 幾乎都是「{名}成績」「{名}數據」「{名}打擊率/防禦率」「{名}身高」「{名}幾歲」,
+// 所以這幾樣都要在頁面上直接看得到(年薪與球速也是熱門查詢,但 npb.jp 沒有這兩種
+// 資料,**不編**)。
+// ---------------------------------------------------------------------------
+const kv = (pairs) => `<dl class="kv">${pairs.filter(([, v]) => v !== null && v !== undefined && v !== "")
+  .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+
+/** 一句話摘要,給 meta description 與頁面開頭共用 */
+function oneLine(s, isPitcher) {
+  if (!s) return "";
+  return isPitcher
+    ? `${s.g} 場登板、${s.w} 勝 ${s.l} 敗、防禦率 ${s.era || "—"}、${s.ip} 局、${s.so} 次三振`
+    : `${s.g} 場出賽、打擊率 ${s.avg || "—"}、${s.hr} 支全壘打、${s.rbi} 分打點、OPS ${s.ops || "—"}`;
+}
+
+function playerPage(e) {
+  const { p, t, zh, ranks } = e;
+  const isPitcher = p.pos === "投手";
+  const first = p.stats?.["一軍"] || null;
+  const farm = p.stats?.["二軍"] || null;
+  const main1 = first && (isPitcher ? first.pitching : first.hitting);
+  const sum = oneLine(main1, isPitcher);
+
+  const statBlock = (level, st) => {
+    if (!st) return "";
+    const parts = [];
+    if (st.pitching) parts.push(`<h3>投手成績</h3>${kv(PIT_COLS.map(([k, n]) => [n, st.pitching[k]]))}`);
+    if (st.hitting && (st.hitting.pa || 0) > 0) parts.push(`<h3>打擊成績</h3>${kv(BAT_COLS.map(([k, n]) => [n, st.hitting[k]]))}`);
+    if (!parts.length) return "";
+    return `<section><h2>${esc(level)}　${SEASON} 年</h2>${parts.join("")}</section>`;
+  };
+
+  const rankBlock = ranks.length ? `<section><h2>${SEASON} 年排行榜</h2><ul class="ranks">${
+    ranks.sort((a, b) => (a.rank || 99) - (b.rank || 99))
+      .map((r) => `<li><b>${esc(r.lg)}${esc(r.cat)}第 ${esc(r.rank)} 名</b>　${esc(r.value)}</li>`).join("")
+  }</ul></section>` : "";
+
+  page({
+    path: `/player/${encodeURIComponent(e.slug)}/`,
+    title: `${zh} ${SEASON} 年成績與數據｜${t.zh}｜日職資料庫`,
+    h1: zh,
+    desc: `${zh}${zh === p.name_ja ? "" : `(日文原名 ${p.name_ja})`} ${SEASON} 年效力${t.zh}${sum ? `,一軍 ${sum}` : ""}。背號 ${p.no}、${zhName(p.pos)}`
+      + `${p.age ? `、${p.age} 歲` : ""}${p.ht ? `、身高 ${p.ht} 公分` : ""}${p.wt ? `、體重 ${p.wt} 公斤` : ""}、${p.throws}投${p.bats}打。`,
+    body: `<p class="lead"><a href="${BASE}team/${t.code}/">${esc(t.zh)}</a>・${esc(zhName(p.pos))}・背號 ${esc(p.no)}`
+      + `${p.reg === "育成" ? "・<b>育成選手</b>" : ""}${sum ? `<br>${SEASON} 年一軍:<b>${esc(sum)}</b>` : ""}</p>
+${rankBlock}
+${statBlock("一軍", first)}
+${statBlock("二軍", farm)}
+<section><h2>選手資料</h2>${kv([
+      ["日文原名", zh === p.name_ja ? "" : p.name_ja], ["球隊", t.zh], ["守備位置", zhName(p.pos)], ["背號", p.no],
+      ["年齡", p.age ? `${p.age} 歲` : ""], ["生日", p.birth], ["投打", `${p.throws}投${p.bats}打`],
+      ["身高", p.ht ? `${p.ht} 公分` : ""], ["體重", p.wt ? `${p.wt} 公斤` : ""],
+      ["契約", p.reg], ["備註", p.note],
+    ])}</section>
+<p class="more"><a href="${BASE}team/${t.code}/">${esc(t.zh)}全隊成績 →</a></p>`,
+  });
+}
+
+// ---------------------------------------------------------------------------
 function main() {
   if (existsSync(DIST)) rmSync(DIST, { recursive: true });
   mkdirSync(DIST, { recursive: true });
@@ -226,6 +370,7 @@ function main() {
   home();
   leaders();
   for (const t of league.teams) teamPage(t);
+  for (const e of PIDX.values()) playerPage(e);
 
   const urls = pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`).join("\n");
   writeFileSync(join(DIST, "sitemap.xml"),
@@ -233,7 +378,8 @@ function main() {
   writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 
   const players = league.teams.reduce((a, t) => a + t.players.length, 0);
-  console.log(`產生 ${pages.length} 頁(首頁 + 排行 + ${league.teams.length} 隊)、${players} 位選手、sitemap ${pages.length} 筆`);
+  console.log(`產生 ${pages.length} 頁(首頁 + 排行 + ${league.teams.length} 隊 + ${PIDX.size} 個人頁)、`
+    + `資料庫 ${players} 位選手、sitemap ${pages.length} 筆`);
 }
 
 main();

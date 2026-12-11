@@ -1,0 +1,52 @@
+/**
+ * 產出後的自我檢查。node scripts/audit.mjs(要先 build)
+ * 旅外站那支 audit_dist.py 的精簡版,只留這個站現在真的會踩到的四條:
+ *   ① 站內連結指到不存在的頁(連結數一多就一定會發生,而且沒人會手動點)
+ *   ② 孤島頁:sitemap 裡有、但沒有任何一頁連過去 —— 1083 人裡只開 124 個人頁,
+ *      就是為了不要製造這種頁;真的出現要馬上知道
+ *   ③ title 重複(同名球員沒加隊代碼的話會撞)
+ *   ④ meta description 過長(超過 160 字會被 Google 切掉)
+ * 警告就是警告,不讓 CI 失敗 —— 失敗會擋住資料更新,代價比一條警告大。
+ */
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, dirname } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
+const htmls = [];
+(function walk(d) {
+  for (const f of readdirSync(d)) {
+    const full = join(d, f);
+    if (statSync(full).isDirectory()) walk(full);
+    else if (f.endsWith(".html")) htmls.push(full);
+  }
+})(DIST);
+
+const pageOf = (f) => "/" + f.slice(DIST.length + 1).replace(/index\.html$/, "");
+const linked = new Set();
+const problems = [];
+const titles = new Map();
+
+for (const f of htmls) {
+  const h = readFileSync(f, "utf8");
+  const here = pageOf(f);
+  const t = (h.match(/<title>(.*?)<\/title>/) || [])[1] || "";
+  if (titles.has(t)) problems.push(`title 重複:「${t}」 ${titles.get(t)} 與 ${here}`);
+  titles.set(t, here);
+  const d = (h.match(/name="description" content="(.*?)"/) || [])[1] || "";
+  if (!d) problems.push(`沒有 description:${here}`);
+  else if (d.length > 160) problems.push(`description ${d.length} 字(>160,會被切):${here}`);
+  for (const m of h.matchAll(/href="(\/[^"#]*)"/g)) {
+    const url = decodeURIComponent(m[1]);
+    if (/\.(css|js|xml|txt)$/.test(url)) continue;
+    linked.add(url);
+    const target = join(DIST, url, "index.html");
+    if (!existsSync(target)) problems.push(`連到不存在的頁:${here} → ${m[1]}`);
+  }
+}
+const orphans = htmls.map(pageOf).filter((p) => p !== "/" && !linked.has(p));
+for (const o of orphans) problems.push(`孤島頁(沒有任何一頁連過去):${o}`);
+
+console.log(`稽核:${htmls.length} 頁、${linked.size} 個站內連結目標`);
+if (!problems.length) console.log("  沒有發現問題 ✓");
+else { console.log(`  ${problems.length} 項:`); for (const p of problems.slice(0, 25)) console.log("   - " + p); }
