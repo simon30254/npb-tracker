@@ -46,10 +46,16 @@ for (const f of htmls) {
   }
   for (const m of h.matchAll(/href="(\/[^"#]*)"/g)) {
     const url = decodeURIComponent(m[1]);
-    if (/\.(css|js|xml|txt)$/.test(url)) continue;
+    // 有副檔名的是檔案(logo.svg、apple-touch-icon.png、site.css⋯),直接查檔案在不在;
+    // 沒有副檔名的才是頁面,查目錄下的 index.html。
+    // 原本只跳過 css/js/xml/txt,所以加了站標之後 <link rel="icon"> 被當成死連結。
+    const isFile = /\.[a-z0-9]{2,5}$/i.test(url);
+    if (isFile) {
+      if (!existsSync(join(DIST, url))) problems.push(`連到不存在的檔案:${here} → ${m[1]}`);
+      continue;
+    }
     linked.add(url);
-    const target = join(DIST, url, "index.html");
-    if (!existsSync(target)) problems.push(`連到不存在的頁:${here} → ${m[1]}`);
+    if (!existsSync(join(DIST, url, "index.html"))) problems.push(`連到不存在的頁:${here} → ${m[1]}`);
   }
 }
 // 404.html 本來就不該有人連過去(GitHub Pages 自己會在找不到頁面時送出它)
