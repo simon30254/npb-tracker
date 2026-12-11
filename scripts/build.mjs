@@ -95,7 +95,7 @@ ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</sc
 <body>
 <header class="top">
   <a class="brand" href="${BASE}">日本職棒情報站</a>
-  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a></nav>
+  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a><a href="${BASE}players/">選手</a><a href="${BASE}about/">關於</a></nav>
 </header>
 <main>
 <h1>${esc(h1 || title)}</h1>
@@ -480,6 +480,112 @@ ${mates(e)}
 }
 
 // ---------------------------------------------------------------------------
+// 選手索引 /players/
+// 為什麼要有:124 個個人頁原本只能從排行榜或球隊表格點進去,少了一個「全部在這裡」
+// 的入口 —— 對讀者是,對爬蟲也是(每多一條合理的內鏈,那一頁就多一條被爬到的路)。
+// ---------------------------------------------------------------------------
+function playersIndex() {
+  const byTeam = new Map();
+  for (const e of PIDX.values()) {
+    if (!byTeam.has(e.t.code)) byTeam.set(e.t.code, []);
+    byTeam.get(e.t.code).push(e);
+  }
+  const block = (lg) => league.teams.filter((t) => t.league === lg).map((t) => {
+    const es = (byTeam.get(t.code) || []).sort((a, b) => b.ranks.length - a.ranks.length);
+    if (!es.length) return "";
+    return `<div class="rgrp"><h3><a href="${BASE}team/${t.code}/">${esc(t.zh)}</a>(${es.length})</h3>
+<p class="mates">${es.map((e) => `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>`).join("")}</p></div>`;
+  }).join("");
+  page({
+    path: "/players/",
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["選手", "/players/"]])],
+    title: `${SEASON} 年日職上榜選手一覽｜${PIDX.size} 位選手成績｜日本職棒情報站`,
+    h1: `${SEASON} 年上榜選手`,
+    desc: `${SEASON} 年進入日本職棒兩聯盟各項個人排行前十的 ${PIDX.size} 位選手,依球團整理。點名字可看該選手的一軍、二軍與 2022 年以來的逐年成績。`,
+    body: `<p class="lead">這裡收的是 ${SEASON} 年進入各項排行前十的 ${PIDX.size} 位選手。
+全部 ${league.teams.reduce((a, t) => a + t.players.length, 0)} 位選手的成績在各球團頁上。</p>
+${standings.leagues.map((lg) => `<section><h2>${esc(lg.name)}</h2>${block(lg.id)}</section>`).join("")}`,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 歷年王者 /champions/
+// ---------------------------------------------------------------------------
+function champions() {
+  const years = [String(SEASON), ...pastYears];
+  const data = Object.fromEntries(years.map((y) => [y, y === String(SEASON)
+    ? standings
+    : JSON.parse(readFileSync(join(ARCHIVE, `npb_standings_${y}.json`), "utf8"))]));
+  const cats = standings.leagues[0].leaders.map((c) => [c.key, c.name]);
+
+  const nameLinkOf = (raw, team) => {
+    const e = byNameTeam.get(`${nkey(raw)}|${team}`);
+    return e ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>` : esc(zhName(nkey(raw)));
+  };
+  const tbl = (lgId) => `<div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">年度</th>${cats.map(([, n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
+<tbody>${years.map((y) => {
+    const lg = data[y].leagues.find((l) => l.id === lgId);
+    return `<tr><th class="sticky-l">${y === String(SEASON) ? `${y}` : `<a href="${BASE}standings/${y}/">${y}</a>`}</th>`
+      + cats.map(([k]) => {
+        const rows = (lg?.leaders.find((c) => c.key === k)?.rows || []).filter((r) => r.rank === 1);
+        if (!rows.length) return `<td>—</td>`;
+        return `<td>${rows.map((r) => `${nameLinkOf(r.name, r.team)}<span class="lv"> ${esc(r.value)}</span>`).join("、")}</td>`;
+      }).join("") + `</tr>`;
+  }).join("")}</tbody></table></div>`;
+
+  page({
+    path: "/champions/",
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["歷年王者", "/champions/"]])],
+    title: `日職歷年各項王者 ${pastYears[pastYears.length - 1]}–${SEASON}｜全壘打王、打擊王、防禦率王｜日本職棒情報站`,
+    h1: `歷年各項王者(${pastYears[pastYears.length - 1]}–${SEASON})`,
+    desc: `日本職棒中央聯盟、太平洋聯盟 ${pastYears[pastYears.length - 1]} 至 ${SEASON} 年各項個人排行第一名:打擊率、全壘打、打點、安打、盜壘、上壘率、防禦率、勝投、三振、救援成功、中繼成功點。`,
+    body: standings.leagues.map((lg) => `<section><h2>${esc(lg.name)}</h2>${tbl(lg.id)}</section>`).join("")
+      + `<p class="note">同一項有兩人以上並列第一時全部列出。名字為台灣通行字形,日文原名在各選手頁上。
+資料取自 npb.jp 各年度官方排行頁。</p>`,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// 關於 /about/
+// ---------------------------------------------------------------------------
+function about() {
+  const n = league.teams.reduce((a, t) => a + t.players.length, 0);
+  page({
+    path: "/about/",
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["關於", "/about/"]])],
+    title: `關於本站與資料來源｜日本職棒情報站`,
+    h1: "關於本站與資料來源",
+    desc: `日本職棒情報站的資料來源、更新頻率、名字寫法的原則,以及這個站沒有收錄哪些資料與原因。`,
+    body: `<section><h2>資料從哪裡來</h2>
+<p class="lead">全部取自日本野球機構(npb.jp)的官方成績頁:12 球團的選手名冊、一軍與二軍的個人打擊與投手成績、兩聯盟戰績與各項個人排行。
+目前收錄 ${n} 位選手的 ${SEASON} 年成績,其中 ${PIDX.size} 位有個人頁;逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+每天台灣時間清晨自動更新一次,頁尾會寫擷取時間。</p></section>
+
+<section><h2>名字為什麼長這樣</h2>
+<p class="lead">日本選手的漢字名在中文裡本來就是同樣的字,所以直接使用,只把日本新字體換成台灣通行字形
+(髙橋→高橋、上沢→上澤、武内→武內、佐々木→佐佐木)。這不是翻譯,是同一個字的不同寫法。</p>
+<p class="lead">片假名登録名(多數是外籍球員)則一律保留原文 —— 沒有查證過的通用中文譯名之前,
+自己音譯只會製造一個查不到也對不上的名字。各選手頁上同時列出日文原名。</p></section>
+
+<section><h2>這個站沒有什麼</h2>
+<p class="lead"><b>年薪與球速。</b>這兩個是搜尋量很高的題目,但 npb.jp 不公布,
+而媒體的推定年俸各家不同 —— 與其填一個不知道哪來的數字,不如空著。</p>
+<p class="lead"><b>逐場成績。</b>目前只有球季累積。</p>
+<p class="lead"><b>三軍與教育聯盟。</b>不在 npb.jp 的公式戦統計裡,沒有可抓的紀錄。</p></section>
+
+<section><h2>幾個名詞</h2>
+${kv([["一軍", "正式比賽的最高層級"], ["二軍", "イースタン/ウエスタン,相當於小聯盟"],
+      ["支配下選手", "正式登錄、可以上一軍的選手(各隊上限 70 人)"],
+      ["育成選手", "培養合約,要升格支配下才能上一軍"], ["中繼成功點", "中繼成功 + 中繼勝投"]])}</section>
+
+<section><h2>相關站台</h2>
+<p class="lead">追蹤台灣旅外球員(美國職棒、日職、韓職)的每日戰報與逐場紀錄,在姊妹站
+<a href="https://players.clutchgtime.com/">旅外球員情報站</a>。</p></section>`,
+  });
+}
+
+// ---------------------------------------------------------------------------
 function main() {
   if (existsSync(DIST)) rmSync(DIST, { recursive: true });
   mkdirSync(DIST, { recursive: true });
@@ -491,6 +597,9 @@ function main() {
   home();
   leaders();
   for (const y of pastYears) yearPage(y);
+  champions();
+  playersIndex();
+  about();
   for (const t of league.teams) teamPage(t);
   for (const e of PIDX.values()) playerPage(e);
 
@@ -514,10 +623,19 @@ function main() {
 
   // GitHub Pages 的 404。個人頁的網址帶中文,打錯一個字就會掉到這裡 ——
   // 與其給 GitHub 的預設頁,不如給一條回首頁與球隊列表的路。
-  const notFound = join(DIST, "404.html");
-  writeFileSync(notFound, readFileSync(join(DIST, "index.html"), "utf8")
-    .replace(/<title>.*?<\/title>/, "<title>找不到這一頁｜日本職棒情報站</title>")
-    .replace("<h1>", "<h1 data-404>"));
+  // 404 要是一頁真的 404,不是把首頁換個標題 —— 掉到這裡的人需要的是「往哪走」,
+  // 不是再看一次戰績表。
+  // 變數不能叫 home —— 同一個函式裡有 home() 這個函式,const 會把整個 scope 遮掉,
+  // 連前面幾行的 home() 呼叫都會變成 TDZ 錯誤(剛才就踩了一次)
+  const homeHtml = readFileSync(join(DIST, "index.html"), "utf8");
+  const head = homeHtml.slice(0, homeHtml.indexOf("<main>"));
+  writeFileSync(join(DIST, "404.html"),
+    head.replace(/<title>.*?<\/title>/, "<title>找不到這一頁｜日本職棒情報站</title>")
+    + `<main><h1>找不到這一頁</h1>
+<p class="lead">網址可能打錯了,或那一頁已經不在。選手頁的網址帶中文,複製貼上時容易斷掉。</p>
+<nav class="jump"><a href="${BASE}">${SEASON} 年戰績</a><a href="${BASE}leaders/">個人排行</a>`
+    + `<a href="${BASE}players/">選手一覽</a><a href="${BASE}champions/">歷年王者</a></nav>
+</main></body></html>`);
 
   const players = league.teams.reduce((a, t) => a + t.players.length, 0);
   console.log(`產生 ${pages.length} 頁(首頁 + 排行 + 歷年 ${pastYears.length} + ${league.teams.length} 隊 + ${PIDX.size} 個人頁)、`
