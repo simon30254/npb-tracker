@@ -308,7 +308,7 @@ ${standingsTable(lg)}
   page({
     path: `/standings/${y}/`,
     jsonLd: [crumbs([["日本職棒情報站", "/"], [`${y} 年戰績`, `/standings/${y}/`]])],
-    title: `${y} 年日本職棒戰績排名｜央聯・洋聯最終戰績與個人排行｜日本職棒情報站`,
+    title: `${y} 年日職戰績排名與個人排行｜日本職棒情報站`,
     h1: `${y} 年日本職棒戰績`,
     desc: `${y} 年日本職棒中央聯盟、太平洋聯盟最終戰績表與各項個人排行前十。該年度冠軍:${champs}。資料取自 npb.jp 官方成績頁。`,
     body,
@@ -326,7 +326,7 @@ function leaders() {
   page({
     path: "/leaders/",
     jsonLd: [crumbs([["日本職棒情報站", "/"], ["個人排行榜", "/leaders/"]])],
-    title: `${SEASON} 年日職個人排行榜:打擊率、全壘打、防禦率｜日本職棒情報站`,
+    title: `${SEASON} 年日職個人排行:打擊率、全壘打、防禦率｜日本職棒情報站`,
     h1: `${SEASON} 年個人排行榜`,
     desc: `${SEASON} 年日本職棒兩聯盟各項個人排行前十:打擊率、全壘打、打點、安打、盜壘、上壘率、防禦率、勝投、三振、救援成功、中繼成功點。`,
     body,
@@ -523,7 +523,10 @@ function playerPage(e) {
       },
     ],
     image: `og/p-${p.id}.png`,
-    title: `${zh} ${SEASON} 年成績與數據｜${t.zh}｜日本職棒情報站`,
+    // 標題用球隊**短名**(DeNA、軟銀、日本火腿),不用全名:
+    // 「橫濱DeNA海灣之星」九個字會把標題推過搜尋結果的截斷點,而台灣球迷查的
+    // 本來就是短名。全名留在 h1 旁與描述裡。
+    title: `${zh} ${SEASON} 年成績與數據｜${t.short}｜日本職棒情報站`,
     h1: zh,
     desc: `${zh}${zh === p.name_ja ? "" : `(日文原名 ${p.name_ja})`} ${SEASON} 年效力${t.zh}${sum ? `,一軍 ${sum}` : ""}。背號 ${p.no}、${zhName(p.pos)}`
       + `${p.age ? `、${p.age} 歲` : ""}${p.ht ? `、身高 ${p.ht} 公分` : ""}${p.wt ? `、體重 ${p.wt} 公斤` : ""}、${p.throws}投${p.bats}打。`,
@@ -565,7 +568,7 @@ function playersIndex() {
   page({
     path: "/players/",
     jsonLd: [crumbs([["日本職棒情報站", "/"], ["選手", "/players/"]])],
-    title: `${SEASON} 年日職上榜選手一覽｜${PIDX.size} 位選手成績｜日本職棒情報站`,
+    title: `${SEASON} 年日職上榜選手 ${PIDX.size} 人成績一覽｜日本職棒情報站`,
     h1: `${SEASON} 年上榜選手`,
     desc: `${SEASON} 年進入日本職棒兩聯盟各項個人排行前十的 ${PIDX.size} 位選手,依球團整理。點名字可看該選手的一軍、二軍與 2022 年以來的逐年成績。`,
     body: `<p class="lead">這裡收的是 ${SEASON} 年進入各項排行前十的 ${PIDX.size} 位選手。
@@ -603,7 +606,7 @@ function champions() {
   page({
     path: "/champions/",
     jsonLd: [crumbs([["日本職棒情報站", "/"], ["歷年王者", "/champions/"]])],
-    title: `日職歷年各項王者 ${pastYears[pastYears.length - 1]}–${SEASON}｜全壘打王、打擊王、防禦率王｜日本職棒情報站`,
+    title: `日職歷年全壘打王、打擊王、防禦率王｜日本職棒情報站`,
     h1: `歷年各項王者(${pastYears[pastYears.length - 1]}–${SEASON})`,
     desc: `日本職棒中央聯盟、太平洋聯盟 ${pastYears[pastYears.length - 1]} 至 ${SEASON} 年各項個人排行第一名:打擊率、全壘打、打點、安打、盜壘、上壘率、防禦率、勝投、三振、救援成功、中繼成功點。`,
     body: standings.leagues.map((lg) => `<section><h2>${esc(lg.name)}</h2>${tbl(lg.id)}</section>`).join("")

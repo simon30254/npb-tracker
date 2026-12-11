@@ -40,6 +40,9 @@ for (const f of htmls) {
     const t = (h.match(/<title>(.*?)<\/title>/) || [])[1] || "";
     if (titles.has(t)) problems.push(`title 重複:「${t}」 ${titles.get(t)} 與 ${here}`);
     titles.set(t, here);
+    // 中文的搜尋結果標題大約 30 出頭個字就會被切掉(是按像素算的),而尾綴
+    // 「｜日本職棒情報站」就吃掉 8 個字 —— 超過 34 代表前面那段有東西看不到。
+    if (t.length > 34) problems.push(`title ${t.length} 字(>34,搜尋結果會被切):${here}`);
     const d = (h.match(/name="description" content="(.*?)"/) || [])[1] || "";
     if (!d) problems.push(`沒有 description:${here}`);
     else if (d.length > 160) problems.push(`description ${d.length} 字(>160,會被切):${here}`);
