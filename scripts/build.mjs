@@ -376,6 +376,9 @@ function main() {
   writeFileSync(join(DIST, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+  // GitHub Pages 的自訂網域靠 dist 根目錄這個檔(與旅外站 public/CNAME 同一套做法)。
+  // 從 SITE_ORIGIN 推出來,不另外寫死 —— 兩個地方各寫一次網域,遲早有一天會不一樣。
+  writeFileSync(join(DIST, "CNAME"), new URL(ORIGIN).host + "\n");
 
   const players = league.teams.reduce((a, t) => a + t.players.length, 0);
   console.log(`產生 ${pages.length} 頁(首頁 + 排行 + ${league.teams.length} 隊 + ${PIDX.size} 個人頁)、`

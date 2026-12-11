@@ -6,9 +6,20 @@ NPB 12 球團的戰績、個人排行與全體選手季賽成績，繁體中文�
 ```
 python3 scripts/fetch_standings.py   # 兩聯盟戰績 + 22 份個人排行 → public/data/standings.json
 python3 scripts/fetch_league.py      # 12 隊名單 + 一軍/二軍打擊投手成績 → public/data/league.json
-node scripts/build.mjs               # → dist/（14 頁）
+node scripts/build.mjs               # → dist/（138 頁）
 python3 -m http.server 8311 --directory dist
 ```
+
+## 部署：GitHub Pages（跟旅外站同一套）
+
+`npb.clutchgtime.com` 走 GitHub Pages，不是 Cloudflare Pages —— 旅外站
+`players.clutchgtime.com` 就是這樣跑的（`actions/deploy-pages@v4` + `CNAME` 檔），
+而 clutchgtime.com 的 DNS 在 **Bluehost**（`ns1/ns2.bluehost.com`），不在 Cloudflare。
+
+- `.github/workflows/deploy.yml`：push 到 main 或每日資料更新跑完 → build → 稽核 → 發佈
+- `dist/CNAME` 由 `build.mjs` 從 `SITE_ORIGIN` 推出來，不另外寫死網域
+- DNS 那一筆要在 Bluehost 加：`npb` CNAME → `simon30254.github.io`
+- **repo 必須是 public**：免費方案的 GitHub Pages 不支援 private repo
 
 ## 這個站跟「旅外球員情報站」的關係
 

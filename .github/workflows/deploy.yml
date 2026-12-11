@@ -1,0 +1,55 @@
+name: 部署到 GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: {}
+  # 每日資料更新跑完後自動部署。必要:data-bot 用內建 GITHUB_TOKEN 推的 commit
+  # 不會觸發 push 事件,少了這段,資料進了 repo 但正式站停在舊版
+  # (旅外站 deploy.yml 的註解記過這個坑)。
+  workflow_run:
+    workflows: ["每日更新 NPB 資料"]
+    types: [completed]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      # 沒有任何相依套件,所以不跑 npm ci(也沒有 lockfile)
+      - name: 產生靜態站
+        run: node scripts/build.mjs
+        env:
+          SITE_ORIGIN: https://npb.clutchgtime.com
+
+      # 只示警不擋部署:中斷會讓線上停在舊版,那比有瑕疵更糟
+      - name: 稽核(死鏈、孤島頁、title 重複、description 過長)
+        continue-on-error: true
+        run: node scripts/audit.mjs
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
