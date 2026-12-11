@@ -162,3 +162,8 @@ ul.ranks li { background: var(--panel); border-left: 3px solid var(--accent-2); 
 .mates { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; }
 .mates a { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); }
 .mates a:hover { border-color: var(--accent); text-decoration: none; }
+
+/* 麵包屑 */
+.crumb { font-size: 13px; color: var(--ink-3); margin: 0 0 6px; }
+.crumb .sep { margin: 0 6px; }
+.crumb a { color: var(--ink-2); }

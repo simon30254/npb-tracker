@@ -49,6 +49,24 @@ const crumbs = (items) => ({
   })),
 });
 
+/** 常見問題。答案一律從資料生出來,不自己編 —— 這一段的用處不是「FAQ 複合式搜尋結果」
+ *  (Google 2023 年起只剩政府與醫療類網站會顯示),是回答長尾的問句查詢,
+ *  以及讓 AI 問答引擎有一段可以直接引用的文字。 */
+function faq(items) {
+  const qs = items.filter(([, a]) => a);
+  if (!qs.length) return { html: "", ld: null };
+  return {
+    html: `<section><h2>常見問題</h2>${qs.map(([q, a]) => `<h3>${esc(q)}</h3><p class="lead">${esc(a)}</p>`).join("")}</section>`,
+    ld: {
+      "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: qs.map(([q, a]) => ({
+        "@type": "Question", name: q,
+        acceptedAnswer: { "@type": "Answer", text: a },
+      })),
+    },
+  };
+}
+
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pages = [];
 
@@ -72,7 +90,7 @@ function zhName(ja) {
   return out;
 }
 
-function page({ path, title, desc, body, h1, jsonLd = [], image = "og/home.png" }) {
+function page({ path, title, desc, body, h1, jsonLd = [], image = "og/home.png", crumb = null }) {
   const url = ORIGIN + (path === "/" ? "/" : path);
   pages.push(path);
   const html = `<!doctype html>
@@ -100,6 +118,8 @@ ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</sc
   <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a><a href="${BASE}players/">選手</a><a href="${BASE}about/">關於</a></nav>
 </header>
 <main>
+${crumb ? `<nav class="crumb" aria-label="breadcrumb">${crumb.map(([n, u], i) =>
+    i === crumb.length - 1 ? `<span>${esc(n)}</span>` : `<a href="${BASE}${u.replace(/^\//, "")}">${esc(n)}</a><span class="sep">›</span>`).join("")}</nav>` : ""}
 <h1>${esc(h1 || title)}</h1>
 ${body}
 </main>
@@ -233,6 +253,14 @@ function leaderCard(cat, n) {
 }
 
 function home() {
+  const champ = standings.leagues.map((lg) => `${lg.name}${lg.teams[0].team}(${lg.teams[0].w} 勝 ${lg.teams[0].l} 敗)`).join("、");
+  const hq = faq([
+    [`${SEASON} 年日本職棒戰績第一是哪一隊?`, `${champ}。`],
+    ["日職的勝率怎麼算?和局算不算?", "勝率 = 勝場 ÷(勝場 + 敗場),和局不列入計算。所以和局多的球隊,勝場少一點也可能排在前面。"],
+    ["一軍和二軍差在哪裡?", "一軍是正式比賽的最高層級;二軍是育成層級的イースタン・リーグ與ウエスタン・リーグ,相當於小聯盟。本站兩種成績都收,分開列。"],
+    ["育成選手是什麼?", "培養合約的選手,背號通常是三位數,要先升格為支配下選手才能登錄一軍。支配下每隊上限 70 人,育成不佔這個名額。"],
+    [`這個站的資料多久更新一次?`, `每天台灣時間清晨自動從 npb.jp 官方成績頁抓一次,頁尾寫著最後擷取時間(目前 ${(league.fetched_at || "").slice(0, 10)})。`],
+  ]);
   const body = yearNav(SEASON) + standings.leagues.map((lg) => `<section>
 <h2>${esc(lg.name)}　${SEASON} 年戰績${standings.final ? "(例行賽已結束)" : ""}</h2>
 ${standingsTable(lg)}
@@ -243,10 +271,10 @@ ${standingsTable(lg)}
 <h2>12 球團成績</h2>
 <div class="tgrid">${league.teams.map((t) => `<a class="tcard" href="${BASE}team/${t.code}/">
 <span class="tz">${esc(t.zh)}</span><span class="tm">${esc(LG[t.league])}・${t.players.length} 人</span></a>`).join("")}</div>
-</section>`;
+</section>` + hq.html;
   page({
     path: "/",
-    jsonLd: [crumbs([["日本職棒情報站", "/"]])],
+    jsonLd: [crumbs([["日本職棒情報站", "/"]]), ...(hq.ld ? [hq.ld] : [])],
     title: `日本職棒 ${SEASON} 年戰績與個人成績｜日本職棒情報站`,
     h1: `日本職棒 ${SEASON} 年`,
     desc: `${SEASON} 年日本職棒中央聯盟、太平洋聯盟完整戰績表與打擊、投手個人排行,以及 12 球團 ${league.teams.reduce((a, t) => a + t.players.length, 0)} 位選手的一軍、二軍季賽成績。資料取自 npb.jp 官方成績頁。`,
@@ -346,10 +374,33 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
       `<span class="meta">${p.age ? `${p.age} 歲・` : ""}${esc(p.throws)}投${esc(p.bats)}打${p.ht ? `・${p.ht}cm` : ""}</span></li>`).join("")}</ul></div>`;
   }).join("");
 
-  const dev = t.players.filter((p) => p.reg === "育成").length;
+  const dev = t.players.filter((x) => x.reg === "育成").length;
+  // 隊內之最。只用一軍、打者設 100 打席門檻 —— 不設的話「全壘打最多」會被
+  // 一個打 3 打席打 1 轟的人拿走,那不是讀者問這題時想知道的事。
+  // 日職的投球局數寫成 56.2 = 56⅔,直接當小數比大小會把 56.2 看成比 56.1 多一點點,
+  // 幸好門檻只是粗略比較,但還是照規矩換算,免得之後有人拿這個函式去算別的東西。
+  const ipNum = (ip) => { const [a, b = "0"] = String(ip ?? "0").split("."); return Number(a) + Number(b) / 3; };
+  const topOf = (grp, key, asc) => {
+    const rows = t.players
+      .filter((x) => x.stats?.["一軍"]?.[grp]
+        && (grp === "hitting" ? (x.stats["一軍"][grp].pa || 0) >= 100 : ipNum(x.stats["一軍"][grp].ip) >= 30))
+      .map((x) => ({ x, raw: x.stats["一軍"][grp][key], v: parseFloat(String(x.stats["一軍"][grp][key]).replace(/^\./, "0.")) }))
+      .filter((r) => !Number.isNaN(r.v))
+      .sort((a, b) => (asc ? a.v - b.v : b.v - a.v));
+    return rows.length ? { name: zhName(rows[0].x.name_ja), v: rows[0].raw } : null;
+  };
+  const hr = topOf("hitting", "hr", false);
+  const era = topOf("pitching", "era", true);
+  const tq = faq([
+    [`${t.zh} ${SEASON} 年戰績如何?`, st ? `${st.w} 勝 ${st.l} 敗 ${st.t} 和、勝率 ${st.pct},${rank}。` : ""],
+    [`${t.zh}隊內全壘打最多的是誰?`, hr ? `${hr.name},${SEASON} 年一軍 ${hr.v} 支(只計 100 打席以上的打者)。` : ""],
+    [`${t.zh}防禦率最好的投手是誰?`, era ? `${era.name},${SEASON} 年一軍防禦率 ${era.v}(只計一軍投滿 30 局以上者 —— 不設門檻的話答案會是某個只投一局沒失分的人)。` : ""],
+    [`${t.zh}有幾位選手?`, `${SEASON} 年球季結束時名冊上 ${t.players.length} 人,其中育成選手 ${dev} 人。支配下選手每隊上限 70 人,育成選手不佔這個名額。`],
+  ]);
   page({
     path: `/team/${t.code}/`,
-    jsonLd: [crumbs([["日本職棒情報站", "/"], [t.zh, `/team/${t.code}/`]])],
+    crumb: [["首頁", "/"], [t.zh, ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], [t.zh, `/team/${t.code}/`]]), ...(tq.ld ? [tq.ld] : [])],
     image: `og/t-${t.code}.png`,
     title: `${t.zh} ${SEASON} 年成績與選手名單｜日本職棒情報站`,
     h1: `${t.zh}`,
@@ -357,7 +408,8 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
     body: `<p class="lead">${esc(t.ja)}・${esc(LG[t.league])}${st ? `　${SEASON} 年 <b>${st.w} 勝 ${st.l} 敗 ${st.t} 和</b>(勝率 ${esc(st.pct)}、${esc(rank)})` : ""}</p>
 <nav class="jump">${blocks.map((_, i) => `<a href="#lv${i}">${["一軍", "二軍"][i]}成績</a>`).join("")}<a href="#roster">選手名單</a></nav>
 ${blocks.join("")}
-<section id="roster"><h2>選手名單(${t.players.length} 人,育成 ${dev} 人)</h2>${roster}</section>`,
+<section id="roster"><h2>選手名單(${t.players.length} 人,育成 ${dev} 人)</h2>${roster}</section>
+${tq.html}`,
   });
 }
 
@@ -446,10 +498,20 @@ function playerPage(e) {
       .map((r) => `<li><b>${esc(r.lg)}${esc(r.cat)}第 ${esc(r.rank)} 名</b>　${esc(r.value)}</li>`).join("")
   }</ul></section>` : "";
 
+  const best = ranks.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99))[0];
+  const q = faq([
+    [`${zh} ${SEASON} 年成績如何?`, sum ? `${SEASON} 年在${t.zh}的一軍成績是${sum}。` : ""],
+    [`${zh}效力哪一隊?`, `${SEASON} 年球季結束時隸屬${t.zh}(${t.ja}),守備位置${zhName(p.pos)}、背號 ${p.no}${p.reg === "育成" ? ",身分是育成選手" : ""}。`],
+    [`${zh}幾歲?身高體重多少?`, p.age ? `${p.age} 歲${p.birth ? `(${p.birth} 生)` : ""}${p.ht ? `、身高 ${p.ht} 公分` : ""}${p.wt ? `、體重 ${p.wt} 公斤` : ""},${p.throws}投${p.bats}打。` : ""],
+    [`${zh} ${SEASON} 年有進入哪些排行?`, best ? `${ranks.map((r) => `${r.lg}${r.cat}第 ${r.rank} 名(${r.value})`).join("、")}。` : ""],
+    [`${zh}的日文原名怎麼寫?`, zh === p.name_ja ? "" : `npb.jp 的登録名寫作「${p.name_ja}」;本站把日本新字體換成台灣通行字形,所以顯示為「${zh}」。`],
+  ]);
   page({
     path: `/player/${encodeURIComponent(e.slug)}/`,
+    crumb: [["首頁", "/"], [t.zh, `team/${t.code}/`], [zh, ""]],
     jsonLd: [
       crumbs([["日本職棒情報站", "/"], [t.zh, `/team/${t.code}/`], [zh, `/player/${encodeURIComponent(e.slug)}/`]]),
+      ...(q.ld ? [q.ld] : []),
       // Person:名字的兩種寫法都寫進去(alternateName = 日文原名),讓實體對得起來
       {
         "@context": "https://schema.org", "@type": "Person", name: zh,
@@ -477,6 +539,7 @@ ${careerTables(p)}
       ["身高", p.ht ? `${p.ht} 公分` : ""], ["體重", p.wt ? `${p.wt} 公斤` : ""],
       ["契約", p.reg], ["備註", p.note],
     ])}</section>
+${q.html}
 ${mates(e)}
 <p class="more"><a href="${BASE}team/${t.code}/">${esc(t.zh)}全隊成績 →</a></p>`,
   });
@@ -619,6 +682,36 @@ function main() {
   const urls = pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n");
   writeFileSync(join(DIST, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  // llms.txt:給語言模型看的站台說明(旅外站也有一份)。它不是標準、Google 不讀,
+  // 但 AI 問答引擎抓到時,這一頁決定它怎麼描述這個站 —— 與其讓它自己猜,不如寫清楚
+  // 資料來源、更新頻率,以及**我們沒有什麼**(年薪與球速)。
+  const nAll = league.teams.reduce((a, t) => a + t.players.length, 0);
+  writeFileSync(join(DIST, "llms.txt"), `# 日本職棒情報站(npb.clutchgtime.com)
+
+> 日本職棒(NPB)12 球團的繁體中文資料庫。收錄 ${nAll} 位選手的 ${SEASON} 年一軍與二軍季賽成績、兩聯盟戰績與各項個人排行;其中 ${PIDX.size} 位上榜選手有個人頁,逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+
+資料來源:日本野球機構(npb.jp)官方成績頁,每天台灣時間清晨自動更新一次,擷取時間 ${(league.fetched_at || "").slice(0, 10)}。
+頁面上的數字全部由來源資料直接生成,不含人工推估。
+
+## 名字的寫法
+日本選手的漢字名直接使用,只把日本新字體換成台灣通行字形(髙橋→高橋、上沢→上澤、佐々木→佐佐木)。
+片假名登録名(多為外籍球員)保留原文,沒有查證過的通用中文譯名之前不自行音譯;各選手頁同時列出日文原名。
+
+## 這個站沒有收錄
+年薪與球速(npb.jp 不公布,媒體推定各家不同)、逐場成績、三軍與教育聯盟成績(不在官方公式戦統計內)。
+
+## 主要頁面
+- [首頁:${SEASON} 年兩聯盟戰績與個人排行](${ORIGIN}/)
+- [個人排行榜](${ORIGIN}/leaders/): 兩聯盟 11 個項目的前十名
+- [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
+- [上榜選手一覽](${ORIGIN}/players/): ${PIDX.size} 位選手,依球團整理
+- [關於本站與資料來源](${ORIGIN}/about/)
+${league.teams.map((t) => `- [${t.zh}](${ORIGIN}/team/${t.code}/): ${t.players.length} 位選手的一軍、二軍成績`).join("\n")}
+${pastYears.map((y) => `- [${y} 年戰績](${ORIGIN}/standings/${y}/)`).join("\n")}
+
+## 相關站台
+- [旅外球員情報站](https://players.clutchgtime.com/): 同一個維護者的姊妹站,追蹤台灣旅外球員(美國職棒、日職、韓職)的逐場與每日戰報
+`);
   writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
   // GitHub Pages 的自訂網域靠 dist 根目錄這個檔(與旅外站 public/CNAME 同一套做法)。
   // 從 SITE_ORIGIN 推出來,不另外寫死 —— 兩個地方各寫一次網域,遲早有一天會不一樣。
