@@ -434,6 +434,8 @@ function main() {
   mkdirSync(DIST, { recursive: true });
   cpSync(join(ROOT, "src/site.css"), join(DIST, "site.css"));
   cpSync(join(ROOT, "src/site.js"), join(DIST, "site.js"));
+  // static/ 原樣複製到根目錄:搜尋引擎的驗證檔那類「必須在根路徑、但不是頁面」的東西
+  if (existsSync(join(ROOT, "static"))) cpSync(join(ROOT, "static"), DIST, { recursive: true });
 
   home();
   leaders();
