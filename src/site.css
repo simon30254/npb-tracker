@@ -175,3 +175,6 @@ ul.ranks li { background: var(--panel); border-left: 3px solid var(--accent-2); 
 
 /* 可捲動區塊的鍵盤焦點要看得見(加了 tabindex 就一定要給 focus 樣式) */
 .tw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* 生涯通算列 */
+table.stat tr.total th.sticky-l, table.stat tr.total td { background: var(--panel); font-weight: 600; border-top: 2px solid var(--line); }

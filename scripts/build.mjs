@@ -458,6 +458,30 @@ function oneLine(s, isPitcher) {
  *  空的不要留一張空表格 —— 那會讓人以為資料壞了。 */
 const teamOf = (p) => (league.teams.find((t) => t.players.includes(p)) || {}).zh || "";
 
+/** 生涯通算。**不能把各年的比率平均起來** —— 打擊率要用總安打÷總打數,防禦率要用
+ *  總自責分與總局數重算。沒有分項資料的欄位(上壘率要犧牲打與觸身球、長打率要
+ *  二三壘安打)一律留「—」,不用近似值硬湊。投球局數是 56.2 = 56⅔ 的寫法,
+ *  所以先換成出局數再加,最後換回去。 */
+const ipToOuts = (ip) => { const [a, b = "0"] = String(ip ?? "0").split("."); return Number(a) * 3 + Number(b); };
+const outsToIp = (o) => `${Math.floor(o / 3)}${o % 3 ? `.${o % 3}` : ""}`;
+
+function careerRow(list, grp) {
+  if (list.length < 2) return null;
+  const sum = (k) => list.reduce((a, r) => a + (Number(r[k]) || 0), 0);
+  const anyNull = (k) => list.some((r) => r[k] === null || r[k] === undefined || r[k] === "");
+  if (grp === "hitting") {
+    const ab = sum("ab"), h = sum("h");
+    return { g: sum("g"), pa: sum("pa"), ab, h, hr: sum("hr"), rbi: sum("rbi"), r: sum("r"),
+      sb: sum("sb"), bb: sum("bb"), so: sum("so"),
+      avg: ab ? (h / ab).toFixed(3).replace(/^0/, "") : "—", obp: "—", slg: "—", ops: "—" };
+  }
+  const outs = list.reduce((a, r) => a + ipToOuts(r.ip), 0);
+  return { g: sum("g"), w: sum("w"), l: sum("l"), sv: sum("sv"),
+    hld: anyNull("hld") ? null : sum("hld"), ip: outsToIp(outs), h: sum("h"), hr: sum("hr"),
+    so: sum("so"), bb: sum("bb"),
+    era: outs && !anyNull("er") ? ((sum("er") * 27) / outs).toFixed(2) : "—" };
+}
+
 function careerTables(p) {
   const years = { ...(history[p.id] || {}) };
   if (p.stats) years[String(SEASON)] = p.stats;
@@ -477,12 +501,23 @@ function careerTables(p) {
         // 補上目前這一隊 —— 表格裡出現一格空白會讓人以為資料缺了
         return `<tr><th class="sticky-l">${esc(y)}</th><td>${esc(st.team || teamOf(p) || "")}</td>`
           + cols.map(([k]) => `<td class="n">${cell(st[k])}</td>`).join("") + `</tr>`;
-      }).join("")}</tbody></table></div>`);
+      }).join("")}${(() => {
+        const tot = careerRow(rows.map((y) => years[y][level][grp]), grp);
+        if (!tot) return "";
+        // **不要寫「通算」**:這是本站收錄的年份加起來,不是真正的生涯通算。
+        // 上澤直之 2014 年就出道,但本站從 2017 開始 —— 標成通算等於謊報一個
+        // 看起來很權威的數字,而讀者沒有辦法發現。標年份範圍,誰都看得懂涵蓋到哪。
+        return `<tr class="total"><th class="sticky-l">${rows[0]}–${rows[rows.length - 1]} 合計</th><td>${rows.length} 季</td>`
+          + cols.map(([k]) => `<td class="n">${cell(tot[k])}</td>`).join("") + `</tr>`;
+      })()}</tbody></table></div>`);
     }
   }
   if (!out.length) return "";
   return `<section><h2>逐年成績</h2>${out.join("")}
-<p class="note">2022–2025 由 npb.jp 各年度球團成績頁回補;當年效力的球隊以該年度為準。
+<p class="note">${pastYears[pastYears.length - 1]}–${SEASON - 1} 由 npb.jp 各年度球團成績頁回補;當年效力的球隊以該年度為準。
+合計那一列只涵蓋本站收錄的年份(最早 ${pastYears[pastYears.length - 1]} 年),球員在那之前的成績不在內;
+打擊率與防禦率是用加總後的安打/打數、自責分/局數重算,不是把各年的比率平均;
+上壘率、長打率、OPS 需要二三壘安打與犧牲打等分項,npb.jp 的球團成績頁沒有,所以留空。
 同名球員無法確定是哪一位的,一律不列(目前 12 人)。</p></section>`;
 }
 

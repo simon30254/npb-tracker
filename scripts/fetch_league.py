@@ -125,6 +125,10 @@ def main():
                     unmatched.setdefault(name, []).append(f"{level}{grp}")
                     continue
                 s = N.season_pitching(rec) if grp == "pitching" else N.season_hitting(rec)
+                if grp == "pitching":
+                    # 自責分。season_pitching() 沒有收(旅外站不需要),但生涯通算
+                    # 防禦率要用它重算 —— 把各年的防禦率平均起來是錯的。
+                    s["er"] = N.to_num(rec.get("自責点"))
                 p.setdefault("stats", {}).setdefault(level, {})[grp] = s
         with_stats = sum(1 for p in ros if p.get("stats"))
         stat_total += with_stats
