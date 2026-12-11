@@ -1,0 +1,38 @@
+name: 每日更新 NPB 資料
+
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 台灣時間 06:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # 戰績先抓:它抓不到會直接 exit,這時候名單那支也不用跑了
+      - name: 抓戰績與個人排行
+        run: python3 scripts/fetch_standings.py
+      - name: 抓 12 隊名單與季賽成績
+        run: python3 scripts/fetch_league.py
+
+      # 產出只是為了擋下壞資料 —— build 掛掉就不要 commit,
+      # 不然 Cloudflare Pages 會拿著壞資料重建一次站台
+      - name: 試建一次(不提交 dist)
+        run: node scripts/build.mjs
+
+      - name: 有變動才提交
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          git diff --cached --quiet && echo "資料沒有變動" && exit 0
+          git commit -m "data: update $(date -u +%Y-%m-%d)"
+          git push

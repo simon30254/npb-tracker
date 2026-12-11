@@ -1,0 +1,155 @@
+#!/usr/bin/env python3
+"""NPB 全聯盟名單與季賽成績 → public/data/league.json
+
+資料來源:npb.jp 官方(無 API,解析 HTML)。這個站跟旅外站的差別只有一個:
+**旅外站抓同樣的頁面、只挑 14 位台灣球員,其餘丟掉;這裡全部留下來。**
+抓取量幾乎一樣 —— 12 隊名冊頁 12 個網址 + 季賽成績頁 48 個網址。
+
+  名冊:/bis/teams/rst_{隊}.html       背號、登録名、生日、身高體重、投打、支配下/育成
+  成績:/bis/{年}/stats/id{b,p}{1,2}_{隊}.html   一軍/二軍 × 打擊/投手
+
+球員名一律照 npb.jp 原文(日文漢字或片假名),**不自行音譯**。漢字名在中文裡本來
+就是同樣的字,不需要翻;片假名(外籍球員與少數日本選手)要有可查證的中文或英文
+對照才會顯示譯名,對照表還沒建,所以現在一律原文 —— 這條規矩跟旅外站 team_zh.json
+的「查不到就別加,留原文反而顯眼好補」是同一條。
+
+用法:python3 scripts/fetch_league.py [--season 2026] [--teams t,g]
+"""
+import argparse
+import json
+import re
+import sys
+import time
+import unicodedata
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _npbsrc as N  # noqa: E402  (npb.jp 的解析器,從旅外站複製,見該檔檔頭)
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "public" / "data" / "league.json"
+TEAMS_PATH = Path(__file__).resolve().parent / "teams.json"
+ALIAS_PATH = Path(__file__).resolve().parent / "name_aliases.json"
+ALIAS = {k: v["to"] for k, v in json.loads(ALIAS_PATH.read_text(encoding="utf-8"))["aliases"].items()}
+
+
+def key(name):
+    """名冊頁與成績頁對人用的鍵。
+
+    **一定要 NFKC**:npb.jp 兩頁會混用 Unicode 相容漢字 —— 伊藤大海 的「海」在成績頁
+    是 U+FA45、名冊頁是 U+6D77,印出來一模一樣,直接比字串會漏掉一整個人,而且漏得
+    無聲無息(他只是沒有成績而已,頁面照常長出來)。NFKC 之後才查 name_aliases.json,
+    那份只收異體字與登録名不同的個案。"""
+    n = unicodedata.normalize("NFKC", name)
+    return ALIAS.get(n, n)
+
+
+def roster(code, season):
+    """一隊的名單。回傳 list[dict];抓不到回空 list(呼叫端自己決定要不要沿用舊檔)。"""
+    html = N.get(f"{N.BASE}/bis/teams/rst_{code}.html")
+    time.sleep(0.4)
+    if not html:
+        return []
+    # 支配下/育成的分界:頁面用 ■ 支配下選手 / ■ 育成選手 兩個小標,按出現位置切
+    dev_at = html.find("■ 育成選手")
+    dev_at = dev_at if dev_at >= 0 else len(html) + 1
+    out, pos = [], ""
+    # 守備位置寫在每個區塊的表頭列裡(<th class="rosterPos">投手</th>),不是獨立標題,
+    # 所以要逐列掃:碰到表頭列就換 pos,碰到球員列就套用目前的 pos。
+    for m in re.finditer(r'<tr[^>]*>(.*?)</tr>', html, re.S):
+        row = m.group(1)
+        ph = re.search(r'<th class="rosterPos"[^>]*>(.*?)</th>', row, re.S)
+        if ph:
+            pos = N.strip_tags(ph.group(1))
+            continue
+        link = re.search(r'players/(\d+)\.html">([^<]+)</a>', row)
+        if not link:
+            continue
+        cells = [N.strip_tags(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S)]
+        if len(cells) < 7:
+            continue
+        note = re.search(r'<td class="rosterdetail">(.*?)</td>', row, re.S)
+        out.append({
+            "id": link.group(1),
+            "no": cells[0],
+            "name_ja": N.norm_name(link.group(2)),
+            "pos": pos,
+            "reg": "育成" if m.start() > dev_at else "支配下",
+            "birth": N.iso_birth(cells[2]),
+            "age": N.age_from(cells[2]),
+            "ht": N.to_num(cells[3]) or None,
+            "wt": N.to_num(cells[4]) or None,
+            "throws": cells[5],
+            "bats": cells[6],
+            "note": N.strip_tags(note.group(1)) if note else "",
+        })
+    return out
+
+
+def team_stats(code, season):
+    """一隊的季賽累積。回傳 {(level, grp): {登録名: rec}}。"""
+    cache = {}
+    for level, suffix in (("一軍", "1"), ("二軍", "2")):
+        for grp, letter in (("hitting", "idb"), ("pitching", "idp")):
+            html = N.get(f"{N.BASE}/bis/{season}/stats/{letter}{suffix}_{code}.html")
+            time.sleep(0.3)
+            if html:
+                cache[(level, grp)] = N.parse_stats_table(html, grp == "pitching")
+    return cache
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--season", type=int, default=datetime.now(N.JST).year)
+    ap.add_argument("--teams", default="", help="只抓這幾隊(逗號分隔的 npb.jp 隊代碼),預設全部")
+    args = ap.parse_args()
+
+    defs = json.loads(TEAMS_PATH.read_text(encoding="utf-8"))["teams"]
+    if args.teams:
+        want = set(args.teams.split(","))
+        defs = [t for t in defs if t["code"] in want]
+
+    teams, miss_total, stat_total = [], 0, 0
+    for t in defs:
+        ros = roster(t["code"], args.season)
+        st = team_stats(t["code"], args.season)
+        # 成績頁的登録名 → 名冊的人。對不上的另外列出來,不要默默吞掉:
+        # 季中離隊、登録名與名冊不同(片假名登録)都會落在這裡,是要人看的訊號。
+        by_name = {key(p["name_ja"]): p for p in ros}
+        unmatched = {}
+        for (level, grp), table in st.items():
+            for name, rec in table.items():
+                p = by_name.get(key(name))
+                if not p:
+                    unmatched.setdefault(name, []).append(f"{level}{grp}")
+                    continue
+                s = N.season_pitching(rec) if grp == "pitching" else N.season_hitting(rec)
+                p.setdefault("stats", {}).setdefault(level, {})[grp] = s
+        with_stats = sum(1 for p in ros if p.get("stats"))
+        stat_total += with_stats
+        miss_total += len(unmatched)
+        teams.append({**t, "players": ros, "unmatched": sorted(unmatched)})
+        print(f"{t['zh']}({t['code']}):名單 {len(ros)} 人(育成 "
+              f"{sum(1 for p in ros if p['reg'] == '育成')})、有成績 {with_stats} 人"
+              f"、成績頁對不上名冊 {len(unmatched)} 人")
+
+    if N.host_down():
+        print("::warning::npb.jp 判定不可用,這次不覆寫 league.json")
+        return 1
+
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps({
+        "season": args.season,
+        "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "source": "npb.jp",
+        "teams": teams,
+    }, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    tot = sum(len(t["players"]) for t in teams)
+    print(f"\n寫入 {OUT}:{len(teams)} 隊、{tot} 人、其中 {stat_total} 人有季賽成績"
+          f"、成績頁對不上名冊共 {miss_total} 筆")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
