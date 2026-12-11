@@ -25,6 +25,11 @@ const BASE = process.env.BASE_PATH || "/";
 
 const kanji = JSON.parse(readFileSync(join(ROOT, "scripts/kanji_zh.json"), "utf8"));
 const league = JSON.parse(readFileSync(join(ROOT, "public/data/league.json"), "utf8"));
+// 歷年成績(scripts/fetch_history.py,不進每日流程)。沒有這個檔站也要建得起來 ——
+// 它是補強,不是必需品,缺了就只是少一張逐年表。
+const history = existsSync(join(ROOT, "public/data/history.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "public/data/history.json"), "utf8")).players || {}
+  : {};
 const standings = JSON.parse(readFileSync(join(ROOT, "public/data/standings.json"), "utf8"));
 const SEASON = standings.season;
 const LG = { c: "中央聯盟", p: "太平洋聯盟" };
@@ -330,6 +335,39 @@ function oneLine(s, isPitcher) {
     : `${s.g} 場出賽、打擊率 ${s.avg || "—"}、${s.hr} 支全壘打、${s.rbi} 分打點、OPS ${s.ops || "—"}`;
 }
 
+/** 逐年成績表。把 history.json 的 2022–2025 與 league.json 的當季併成一張。
+ *  只畫有資料的那幾種組合(一軍投手/一軍打擊/二軍投手/二軍打擊),
+ *  空的不要留一張空表格 —— 那會讓人以為資料壞了。 */
+const teamOf = (p) => (league.teams.find((t) => t.players.includes(p)) || {}).zh || "";
+
+function careerTables(p) {
+  const years = { ...(history[p.id] || {}) };
+  if (p.stats) years[String(SEASON)] = p.stats;
+  const ys = Object.keys(years).sort();
+  if (ys.length <= 1 && !history[p.id]) return "";   // 只有當季就不畫,上面已經有了
+  const out = [];
+  for (const level of ["一軍", "二軍"]) {
+    for (const [grp, cols, label] of [["pitching", PIT_COLS, "投手"], ["hitting", BAT_COLS, "打擊"]]) {
+      const rows = ys.filter((y) => years[y]?.[level]?.[grp])
+        .filter((y) => grp !== "hitting" || (years[y][level][grp].pa || 0) > 0);
+      if (!rows.length) continue;
+      out.push(`<h3>${esc(level)}　${esc(label)}</h3><div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">年度</th><th>球隊</th>${cols.map(([, n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
+<tbody>${rows.map((y) => {
+        const st = years[y][level][grp];
+        // 當季那一列的 team 是空的(league.json 的成績不帶隊名,它本來就在隊頁底下),
+        // 補上目前這一隊 —— 表格裡出現一格空白會讓人以為資料缺了
+        return `<tr><th class="sticky-l">${esc(y)}</th><td>${esc(st.team || teamOf(p) || "")}</td>`
+          + cols.map(([k]) => `<td class="n">${cell(st[k])}</td>`).join("") + `</tr>`;
+      }).join("")}</tbody></table></div>`);
+    }
+  }
+  if (!out.length) return "";
+  return `<section><h2>逐年成績</h2>${out.join("")}
+<p class="note">2022–2025 由 npb.jp 各年度球團成績頁回補;當年效力的球隊以該年度為準。
+同名球員無法確定是哪一位的,一律不列(目前 12 人)。</p></section>`;
+}
+
 function playerPage(e) {
   const { p, t, zh, ranks } = e;
   const isPitcher = p.pos === "投手";
@@ -375,6 +413,7 @@ function playerPage(e) {
 ${rankBlock}
 ${statBlock("一軍", first)}
 ${statBlock("二軍", farm)}
+${careerTables(p)}
 <section><h2>選手資料</h2>${kv([
       ["日文原名", zh === p.name_ja ? "" : p.name_ja], ["球隊", t.zh], ["守備位置", zhName(p.pos)], ["背號", p.no],
       ["年齡", p.age ? `${p.age} 歲` : ""], ["生日", p.birth], ["投打", `${p.throws}投${p.bats}打`],

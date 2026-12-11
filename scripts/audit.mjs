@@ -44,7 +44,8 @@ for (const f of htmls) {
     if (!existsSync(target)) problems.push(`連到不存在的頁:${here} → ${m[1]}`);
   }
 }
-const orphans = htmls.map(pageOf).filter((p) => p !== "/" && !linked.has(p));
+// 404.html 本來就不該有人連過去(GitHub Pages 自己會在找不到頁面時送出它)
+const orphans = htmls.map(pageOf).filter((p) => p !== "/" && p !== "/404.html" && !linked.has(p));
 for (const o of orphans) problems.push(`孤島頁(沒有任何一頁連過去):${o}`);
 
 console.log(`稽核:${htmls.length} 頁、${linked.size} 個站內連結目標`);
