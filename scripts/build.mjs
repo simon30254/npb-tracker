@@ -153,7 +153,8 @@ function statTable(rows, cols, kind) {
   // 投手表不放「位置」欄 —— 整欄都是「投手」,只是在每一列重複同一個詞。
   // 打擊表要放,因為投手也會出現在打擊表上(央聯沒有 DH),那時位置是有資訊的。
   const withPos = kind !== "pitching";
-  return `<div class="tw"><table class="stat" data-sortable>
+  // 超過 15 行才給 tall(見 site.css 的說明):短表不值得為它弄一個巢狀捲動區
+  return `<div class="tw${rows.length > 15 ? " tall" : ""}"><table class="stat" data-sortable>
 <thead><tr><th class="sticky-l">選手</th>${withPos ? "<th>位置</th>" : ""}${cols.map(([k, n, asc]) => `<th data-k="${k}"${asc ? ' data-asc="1"' : ""} tabindex="0" role="button" aria-sort="none">${esc(n)}</th>`).join("")}</tr></thead>
 <tbody>${rows.map(({ p, s }) => `<tr>
 <th class="sticky-l">${nameLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}<span class="no">#${esc(p.no)}</span></th>

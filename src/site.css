@@ -2,20 +2,20 @@
    深淺色都要能看:這個站大部分內容是數字表格,配色只做兩件事 —— 讓列與列分得開、
    讓第一欄(選手名)在橫向捲動時釘住。其餘不要花俏。 */
 :root {
-  --bg: #ffffff; --panel: #f6f7f9; --line: #e3e6ea;
+  --bg: #ffffff; --panel: #f6f7f9; --line: #e3e6ea; --row-alt: #f1f3f6;
   --ink: #16191d; --ink-2: #5b6470; --ink-3: #8b94a0;
   --accent: #0b4f9e; --accent-2: #c8102e; --dev: #8a6d00; --dev-bg: #fff6d6;
   --max: 1120px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #11151a; --panel: #171c23; --line: #262d36;
+    --bg: #11151a; --panel: #171c23; --line: #262d36; --row-alt: #151a21;
     --ink: #e8ecf1; --ink-2: #9aa5b1; --ink-3: #6c7682;
     --accent: #6ba8ff; --accent-2: #ff7a8a; --dev: #e9c86a; --dev-bg: #3a3112;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #11151a; --panel: #171c23; --line: #262d36;
+  --bg: #11151a; --panel: #171c23; --line: #262d36; --row-alt: #151a21;
   --ink: #e8ecf1; --ink-2: #9aa5b1; --ink-3: #6c7682;
   --accent: #6ba8ff; --accent-2: #ff7a8a; --dev: #e9c86a; --dev-bg: #3a3112;
 }
@@ -34,7 +34,7 @@ a:hover { text-decoration: underline; }
   padding: 10px 16px; border-bottom: 1px solid var(--line); position: sticky; top: 0;
   background: var(--bg); z-index: 5;
 }
-.brand { font-weight: 700; font-size: 17px; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; }
+.brand { font-weight: 700; font-size: 17px; color: var(--ink); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 .brand img { display: block; border-radius: 6px; }
 .top nav a { margin-left: 14px; color: var(--ink-2); font-size: 14px; }
 
@@ -74,7 +74,13 @@ table.std td.n, table.std thead th:not(:first-child) { text-align: right; font-v
 .tm { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
 
 /* 成績表:橫向捲動 + 第一欄釘住 */
+/* 表格外框。`overflow-x: auto` 讓它變成捲動容器,而 sticky 是相對最近的捲動容器
+   定位的 —— 所以 thead 的 sticky 一直都黏在這個框上,框本身不捲動,等於沒作用:
+   往下滑過 32 行投手表就看不到欄位名了(2026-12-11 實測:表頭被捲出畫面 846px)。
+   解法是只給「行數多的表」一個高度上限,讓它自己垂直捲動,表頭才黏得住。
+   短表不加 —— 頁面裡到處都是巢狀捲動區比看不到表頭更煩。 */
 .tw { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.tw.tall { max-height: 78vh; overflow-y: auto; overscroll-behavior: contain; }
 table.stat { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 13px; }
 table.stat th, table.stat td { padding: 6px 9px; white-space: nowrap; border-bottom: 1px solid var(--line); }
 table.stat thead th {
@@ -88,7 +94,11 @@ table.stat th.sticky-l {
 }
 table.stat thead th.sticky-l { background: var(--panel); }
 table.stat td.n { text-align: right; font-variant-numeric: tabular-nums; }
-table.stat tbody tr:nth-child(2n) th.sticky-l, table.stat tbody tr:nth-child(2n) td { background: color-mix(in srgb, var(--panel) 55%, transparent); }
+/* 隔行底色一定要**不透明**:第一欄是 sticky,橫向捲動時資料會從它底下穿過去。
+   原本用 color-mix(... 55%, transparent),半透明的那幾行就會看到名字跟數字疊在
+   一起(2026-12-11 的實測畫面:「石井大智」上面壓著後面幾欄的數字)。 */
+table.stat tbody tr:nth-child(2n) th.sticky-l,
+table.stat tbody tr:nth-child(2n) td { background: var(--row-alt); }
 th[aria-sort="descending"]::after { content: " ▾"; }
 th[aria-sort="ascending"]::after { content: " ▴"; }
 
@@ -112,6 +122,11 @@ footer {
 footer p { margin: 4px 0; }
 
 @media (max-width: 640px) {
+  .top { padding: 8px 12px; }
+  .brand { font-size: 15px; gap: 6px; }
+  .brand img { width: 22px; height: 22px; }
+  .top nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 12px; }
+  .top nav a { margin-left: 0; font-size: 13px; }
   h1 { font-size: 20px; }
   main { padding: 12px 16px 36px; }
   .lgrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
