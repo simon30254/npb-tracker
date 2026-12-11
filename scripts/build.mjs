@@ -66,7 +66,7 @@ function zhName(ja) {
   return out;
 }
 
-function page({ path, title, desc, body, h1, jsonLd = [] }) {
+function page({ path, title, desc, body, h1, jsonLd = [], image = "og/home.png" }) {
   const url = ORIGIN + (path === "/" ? "/" : path);
   pages.push(path);
   const html = `<!doctype html>
@@ -81,6 +81,8 @@ function page({ path, title, desc, body, h1, jsonLd = [] }) {
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${ORIGIN}/${image}">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${BASE}site.css">
 ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n")}
 </head>
@@ -306,6 +308,7 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
   page({
     path: `/team/${t.code}/`,
     jsonLd: [crumbs([["日本職棒情報站", "/"], [t.zh, `/team/${t.code}/`]])],
+    image: `og/t-${t.code}.png`,
     title: `${t.zh} ${SEASON} 年成績與選手名單｜日本職棒情報站`,
     h1: `${t.zh}`,
     desc: `${t.zh}(${t.ja})${SEASON} 年${st ? `戰績 ${st.w} 勝 ${st.l} 敗 ${st.t} 和、${rank}` : ""}。選手 ${t.players.length} 人(育成 ${dev} 人)的一軍與二軍打擊、投手個人成績。`,
@@ -404,6 +407,7 @@ function playerPage(e) {
         url: `${ORIGIN}/player/${encodeURIComponent(e.slug)}/`,
       },
     ],
+    image: `og/p-${p.id}.png`,
     title: `${zh} ${SEASON} 年成績與數據｜${t.zh}｜日本職棒情報站`,
     h1: zh,
     desc: `${zh}${zh === p.name_ja ? "" : `(日文原名 ${p.name_ja})`} ${SEASON} 年效力${t.zh}${sum ? `,一軍 ${sum}` : ""}。背號 ${p.no}、${zhName(p.pos)}`
@@ -439,6 +443,13 @@ function main() {
   // lastmod 用資料擷取日,不是 build 時間 —— build 每天都會跑,但資料沒變的話
   // 告訴爬蟲「今天改過」是假訊號,連著幾次之後它就不信了。
   const lastmod = (league.fetched_at || "").slice(0, 10);
+  // 給 make_og.py 的清單(它不重算一次「誰有個人頁」與字形轉換)。
+  // 這個檔只是 build 的中介產物,不是網站內容 —— 但留在 dist 裡無害,也方便查。
+  writeFileSync(join(DIST, "og-index.json"), JSON.stringify(
+    // pos 也要帶過去(已經轉成台灣字形的「內野手」)—— make_og.py 不重算一次字形,
+    // 不然卡片上會印日文的「内野手」,跟頁面不一致
+    [...PIDX.values()].map((e) => ({ id: e.p.id, zh: e.zh, slug: e.slug, pos: zhName(e.p.pos) }))));
+
   const urls = pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n");
   writeFileSync(join(DIST, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);

@@ -40,6 +40,19 @@ jobs:
         continue-on-error: true
         run: node scripts/audit.mjs
 
+      # 分享圖卡。**必須在 build 之後**(要寫進 dist/,而且要讀 build.mjs 寫的
+      # og-index.json),產物不進 git —— 一百多張 PNG 的二進位差異會把 repo 撐爆。
+      # runner 沒有中文字型,不裝的話整張圖是一排豆腐。
+      # 旅外站 2026-10-08 曾卡在 apt-get 十幾分鐘,所以設逾時 + 失敗不擋部署:
+      # 卡住就跳過圖卡,網站照常上線(沒有圖只是分享時沒有預覽,不是壞掉)。
+      - name: 產生分享圖卡(失敗不擋部署)
+        timeout-minutes: 4
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-dejavu-core fonts-liberation
+          python3 -m pip install --quiet --disable-pip-version-check Pillow
+          python3 scripts/make_og.py || true
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
