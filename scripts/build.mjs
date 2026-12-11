@@ -184,7 +184,10 @@ function statTable(rows, cols, kind) {
   // 打擊表要放,因為投手也會出現在打擊表上(央聯沒有 DH),那時位置是有資訊的。
   const withPos = kind !== "pitching";
   // 超過 15 行才給 tall(見 site.css 的說明):短表不值得為它弄一個巢狀捲動區
-  return `<div class="tw${rows.length > 15 ? " tall" : ""}"><table class="stat" data-sortable>
+  // 可捲動的區塊要能用鍵盤捲動(tabindex=0 + role/label),不然只有滑鼠與觸控
+  // 使用者看得到被捲掉的那幾欄。這是 WCAG 2.1.1 的要求,不是裝飾。
+  const tall = rows.length > 15;
+  return `<div class="tw${tall ? " tall" : ""}" tabindex="0" role="region" aria-label="${esc(kind === "pitching" ? "投手成績表" : "打擊成績表")}"><table class="stat" data-sortable>
 <thead><tr><th class="sticky-l">選手</th>${withPos ? "<th>位置</th>" : ""}${cols.map(([k, n, asc]) => `<th data-k="${k}"${asc ? ' data-asc="1"' : ""} tabindex="0" role="button" aria-sort="none">${esc(n)}</th>`).join("")}</tr></thead>
 <tbody>${rows.map(({ p, s }) => `<tr>
 <th class="sticky-l">${nameLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}<span class="no">#${esc(p.no)}</span></th>
@@ -419,7 +422,7 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
     title: `${t.zh} ${SEASON} 年成績與選手名單｜日本職棒情報站`,
     h1: `${t.zh}`,
     desc: `${t.zh}(${t.ja})${SEASON} 年${st ? `戰績 ${st.w} 勝 ${st.l} 敗 ${st.t} 和、${rank}` : ""}。選手 ${t.players.length} 人(育成 ${dev} 人)的一軍與二軍打擊、投手個人成績。`,
-    body: `<p class="lead">${esc(t.ja)}・${esc(LG[t.league])}${st ? `　${SEASON} 年 <b>${st.w} 勝 ${st.l} 敗 ${st.t} 和</b>(勝率 ${esc(st.pct)}、${esc(rank)})` : ""}</p>
+    body: `<p class="lead"><span lang="ja">${esc(t.ja)}</span>・${esc(LG[t.league])}${st ? `　${SEASON} 年 <b>${st.w} 勝 ${st.l} 敗 ${st.t} 和</b>(勝率 ${esc(st.pct)}、${esc(rank)})` : ""}</p>
 <nav class="jump">${blocks.map((_, i) => `<a href="#lv${i}">${["一軍", "二軍"][i]}成績</a>`).join("")}<a href="#roster">選手名單</a></nav>
 ${blocks.join("")}
 <section id="roster"><h2>選手名單(${t.players.length} 人,育成 ${dev} 人)</h2>${roster}</section>
@@ -436,8 +439,11 @@ ${tq.html}`,
 // 所以這幾樣都要在頁面上直接看得到(年薪與球速也是熱門查詢,但 npb.jp 沒有這兩種
 // 資料,**不編**)。
 // ---------------------------------------------------------------------------
+// 日文原名那一格標 lang="ja":螢幕閱讀器與瀏覽器朗讀才會用日文發音念它,
+// 對搜尋引擎也是一個明確的語言訊號(整頁是 zh-Hant-TW)。
+const JA_KEYS = new Set(["日文原名"]);
 const kv = (pairs) => `<dl class="kv">${pairs.filter(([, v]) => v !== null && v !== undefined && v !== "")
-  .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>`;
+  .map(([k, v]) => `<div><dt>${esc(k)}</dt><dd${JA_KEYS.has(k) ? ' lang="ja"' : ""}>${esc(v)}</dd></div>`).join("")}</dl>`;
 
 /** 一句話摘要,給 meta description 與頁面開頭共用 */
 function oneLine(s, isPitcher) {
@@ -562,7 +568,7 @@ ${statBlock("一軍", first)}
 ${statBlock("二軍", farm)}
 ${careerTables(p)}
 <section><h2>選手資料</h2>${kv([
-      ["日文原名", zh === p.name_ja ? "" : p.name_ja], ["球隊", t.zh], ["守備位置", zhName(p.pos)], ["背號", p.no],
+      ["日文原名", zh === p.name_ja ? "" : p.name_ja],   // 值會被 esc(),lang 標在 dd 上(見 kv 的 jaKeys) ["球隊", t.zh], ["守備位置", zhName(p.pos)], ["背號", p.no],
       ["年齡", p.age ? `${p.age} 歲` : ""], ["生日", p.birth], ["投打", `${p.throws}投${p.bats}打`],
       ["身高", p.ht ? `${p.ht} 公分` : ""], ["體重", p.wt ? `${p.wt} 公斤` : ""],
       ["契約", p.reg], ["備註", p.note],
