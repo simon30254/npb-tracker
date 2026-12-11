@@ -167,3 +167,8 @@ ul.ranks li { background: var(--panel); border-left: 3px solid var(--accent-2); 
 .crumb { font-size: 13px; color: var(--ink-3); margin: 0 0 6px; }
 .crumb .sep { margin: 0 6px; }
 .crumb a { color: var(--ink-2); }
+
+/* 頁尾導覽。全站每一頁都有,是歷年頁與關於頁唯一的內部入口 */
+.ft-nav { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; }
+.ft-nav a { font-size: 13px; color: var(--ink-2); }
+.mates .lt { margin-left: 4px; }

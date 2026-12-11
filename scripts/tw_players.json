@@ -1,0 +1,91 @@
+{
+ "_說明": "姊妹站 players.clutchgtime.com 的旅日台灣球員,由 fetch_tw_players.py 每天更新。球隊頁的「這一隊的台灣球員」用它;org 對應 teams.json 的 short。手動編輯沒有意義,下次跑就被覆蓋。",
+ "fetched_at": "2026-12-11T13:31:15+00:00",
+ "source": "https://players.clutchgtime.com/data/players.json",
+ "players": [
+  {
+   "name": "黃錦豪",
+   "slug": "chin-hao-huang",
+   "org": "巨人",
+   "level": "二軍"
+  },
+  {
+   "name": "古林睿煬",
+   "slug": "jui-yang-ku-lin",
+   "org": "日本火腿",
+   "level": "二軍"
+  },
+  {
+   "name": "孫易磊",
+   "slug": "yi-lei-sun",
+   "org": "日本火腿",
+   "level": "一軍"
+  },
+  {
+   "name": "林家正",
+   "slug": "chia-cheng-lin",
+   "org": "日本火腿",
+   "level": "二軍"
+  },
+  {
+   "name": "劉致榮",
+   "slug": "chih-jung-liu",
+   "org": "樂天",
+   "level": "二軍"
+  },
+  {
+   "name": "宋家豪",
+   "slug": "chia-hao-sung",
+   "org": "樂天",
+   "level": "二軍"
+  },
+  {
+   "name": "蕭齊",
+   "slug": "chi-hsiao",
+   "org": "樂天",
+   "level": "二軍"
+  },
+  {
+   "name": "陽柏翔",
+   "slug": "po-hsiang-yang",
+   "org": "樂天",
+   "level": "二軍"
+  },
+  {
+   "name": "陳睦衡",
+   "slug": "mu-heng-chen",
+   "org": "歐力士",
+   "level": "二軍"
+  },
+  {
+   "name": "林冠臣",
+   "slug": "kuan-chen-lin",
+   "org": "西武",
+   "level": "二軍"
+  },
+  {
+   "name": "林安可",
+   "slug": "an-ko-lin",
+   "org": "西武",
+   "level": "二軍"
+  },
+  {
+   "name": "張峻瑋",
+   "slug": "chun-wei-chang",
+   "org": "軟銀",
+   "level": "二軍"
+  },
+  {
+   "name": "徐若熙",
+   "slug": "jo-hsi-hsu",
+   "org": "軟銀",
+   "level": "一軍"
+  },
+  {
+   "name": "徐翔聖",
+   "slug": "hsiang-sheng-hsu",
+   "org": "養樂多",
+   "level": "二軍"
+  }
+ ]
+}

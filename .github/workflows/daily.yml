@@ -23,6 +23,12 @@ jobs:
       - name: 抓 12 隊名單與季賽成績
         run: python3 scripts/fetch_league.py
 
+      # 姊妹站的旅日台灣球員名單(球隊頁的「這一隊的台灣球員」用)。
+      # 抓不到會保留舊檔並示警 —— 名單過期比沒有名單糟,但建置失敗更糟。
+      - name: 更新旅日台灣球員名單
+        continue-on-error: true
+        run: python3 scripts/fetch_tw_players.py
+
       # 產出只是為了擋下壞資料 —— build 掛掉就不要 commit,
       # 不然 Cloudflare Pages 會拿著壞資料重建一次站台
       - name: 試建一次並稽核(不提交 dist)
@@ -34,7 +40,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data
+          git add public/data scripts/tw_players.json
           git diff --cached --quiet && echo "資料沒有變動" && exit 0
           git commit -m "data: update $(date -u +%Y-%m-%d)"
           git push

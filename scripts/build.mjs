@@ -24,6 +24,11 @@ const ORIGIN = process.env.SITE_ORIGIN || "https://npb.clutchgtime.com";
 const BASE = process.env.BASE_PATH || "/";
 
 const kanji = JSON.parse(readFileSync(join(ROOT, "scripts/kanji_zh.json"), "utf8"));
+// 姊妹站的旅日台灣球員(scripts/fetch_tw_players.py 每天更新)。缺檔也要建得起來。
+const SISTER = "https://players.clutchgtime.com";
+const twPlayers = existsSync(join(ROOT, "scripts/tw_players.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "scripts/tw_players.json"), "utf8")).players || []
+  : [];
 const league = JSON.parse(readFileSync(join(ROOT, "public/data/league.json"), "utf8"));
 // 歷年成績(scripts/fetch_history.py,不進每日流程)。沒有這個檔站也要建得起來 ——
 // 它是補強,不是必需品,缺了就只是少一張逐年表。
@@ -124,6 +129,11 @@ ${crumb ? `<nav class="crumb" aria-label="breadcrumb">${crumb.map(([n, u], i) =>
 ${body}
 </main>
 <footer>
+  <nav class="ft-nav">
+    <a href="${BASE}">${SEASON} 年戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a>
+    <a href="${BASE}players/">選手一覽</a>${pastYears.map((y) => `<a href="${BASE}standings/${y}/">${y}</a>`).join("")}
+    <a href="${BASE}about/">關於本站</a><a href="${SISTER}/">旅外球員情報站</a>
+  </nav>
   <p>資料來源:日本野球機構(npb.jp)官方成績頁,${esc(SEASON)} 球季,擷取於 ${esc((league.fetched_at || "").slice(0, 10))}。</p>
   <p>球員姓名照 npb.jp 原文顯示(日文漢字或片假名),未查證到通用中文譯名的一律不自行音譯。</p>
 </footer>
@@ -271,7 +281,11 @@ ${standingsTable(lg)}
 <h2>12 球團成績</h2>
 <div class="tgrid">${league.teams.map((t) => `<a class="tcard" href="${BASE}team/${t.code}/">
 <span class="tz">${esc(t.zh)}</span><span class="tm">${esc(LG[t.league])}・${t.players.length} 人</span></a>`).join("")}</div>
-</section>` + hq.html;
+</section>` + (twPlayers.length ? `<section>
+<h2>在日本職棒的台灣球員(${twPlayers.length})</h2>
+<p class="mates">${twPlayers.map((x) => `<a href="${SISTER}/player/${x.slug}/">${esc(x.name)}<span class="lt">${esc(x.org)}</span></a>`).join("")}</p>
+<p class="note">名字連到姊妹站<a href="${SISTER}/npb/">旅外球員情報站</a>,那邊有他們的逐場出賽與每日戰報。</p>
+</section>` : "") + hq.html;
   page({
     path: "/",
     jsonLd: [crumbs([["日本職棒情報站", "/"]]), ...(hq.ld ? [hq.ld] : [])],
@@ -409,6 +423,7 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
 <nav class="jump">${blocks.map((_, i) => `<a href="#lv${i}">${["一軍", "二軍"][i]}成績</a>`).join("")}<a href="#roster">選手名單</a></nav>
 ${blocks.join("")}
 <section id="roster"><h2>選手名單(${t.players.length} 人,育成 ${dev} 人)</h2>${roster}</section>
+${twBlock(t.short)}
 ${tq.html}`,
   });
 }
@@ -467,6 +482,16 @@ function careerTables(p) {
 
 /** 同隊其他有個人頁的人。個人頁本來只連回球隊頁,是一條死路 ——
  *  有了這一排,124 頁才連成一張網(爬蟲走得到,讀者也會順手多看一個人)。 */
+/** 這一隊的台灣球員 → 姊妹站。對台灣讀者來說,這是整個球隊頁上最可能想點的一條;
+ *  而本站只有球季累積,那邊有逐場與每日戰報,剛好互補,不是為了連而連。 */
+function twBlock(short) {
+  const ps = twPlayers.filter((x) => x.org === short);
+  if (!ps.length) return "";
+  return `<section><h2>這一隊的台灣球員(${ps.length})</h2>
+<p class="mates">${ps.map((x) => `<a href="${SISTER}/player/${x.slug}/">${esc(x.name)}<span class="lt">${esc(x.level)}</span></a>`).join("")}</p>
+<p class="note">逐場出賽與每日戰報在姊妹站<a href="${SISTER}/npb/">旅外球員情報站・台灣旅日球員</a>;本站只收球季累積成績。</p></section>`;
+}
+
 function mates(e) {
   const others = [...PIDX.values()].filter((x) => x.t.code === e.t.code && x.p !== e.p);
   if (!others.length) return "";
