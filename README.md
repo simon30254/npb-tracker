@@ -6,7 +6,9 @@ NPB 12 球團的戰績、個人排行與全體選手季賽成績，繁體中文�
 ```
 python3 scripts/fetch_standings.py   # 兩聯盟戰績 + 22 份個人排行 → public/data/standings.json
 python3 scripts/fetch_league.py      # 12 隊名單 + 一軍/二軍打擊投手成績 → public/data/league.json
-node scripts/build.mjs               # → dist/（138 頁）
+node scripts/build.mjs               # → dist/（145 頁）
+python3 scripts/make_og.py           # 分享圖卡 + apple-touch-icon（要 Pillow 與中文字型）
+node scripts/audit.mjs               # 死鏈、孤島頁、title 重複、description 過長
 python3 -m http.server 8311 --directory dist
 ```
 

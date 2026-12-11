@@ -35,11 +35,6 @@ jobs:
         env:
           SITE_ORIGIN: https://npb.clutchgtime.com
 
-      # 只示警不擋部署:中斷會讓線上停在舊版,那比有瑕疵更糟
-      - name: 稽核(死鏈、孤島頁、title 重複、description 過長)
-        continue-on-error: true
-        run: node scripts/audit.mjs
-
       # 分享圖卡。**必須在 build 之後**(要寫進 dist/,而且要讀 build.mjs 寫的
       # og-index.json),產物不進 git —— 一百多張 PNG 的二進位差異會把 repo 撐爆。
       # runner 沒有中文字型,不裝的話整張圖是一排豆腐。
@@ -52,6 +47,13 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk fonts-dejavu-core fonts-liberation
           python3 -m pip install --quiet --disable-pip-version-check Pillow
           python3 scripts/make_og.py || true
+
+      # 稽核放在圖卡之後:apple-touch-icon.png 是 make_og.py 產的,
+      # 先稽核的話每次都會報「連到不存在的檔案」。只示警不擋部署 ——
+      # 中斷會讓線上停在舊版,那比有瑕疵更糟。
+      - name: 稽核(死鏈、孤島頁、title 重複、description 過長)
+        continue-on-error: true
+        run: node scripts/audit.mjs
 
       - uses: actions/upload-pages-artifact@v3
         with:
