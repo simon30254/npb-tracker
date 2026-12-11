@@ -1,4 +1,4 @@
-# 日職資料庫（npb-tracker）
+# 日本職棒情報站（npb-tracker）
 
 NPB 12 球團的戰績、個人排行與全體選手季賽成績，繁體中文靜態站。
 零相依、零建置工具：`node scripts/build.mjs` 直接產出 `dist/`。

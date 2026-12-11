@@ -29,6 +29,15 @@ const standings = JSON.parse(readFileSync(join(ROOT, "public/data/standings.json
 const SEASON = standings.season;
 const LG = { c: "中央聯盟", p: "太平洋聯盟" };
 
+/** 麵包屑的結構化資料。搜尋結果會把它畫成「日本職棒情報站 › 阪神虎 › 佐藤輝明」,
+ *  比一條裸網址好認 —— 這是少數對純數據站還有效的 rich result。 */
+const crumbs = (items) => ({
+  "@context": "https://schema.org", "@type": "BreadcrumbList",
+  itemListElement: items.map(([name, url], i) => ({
+    "@type": "ListItem", position: i + 1, name, item: ORIGIN + url,
+  })),
+});
+
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pages = [];
 
@@ -52,7 +61,7 @@ function zhName(ja) {
   return out;
 }
 
-function page({ path, title, desc, body, h1 }) {
+function page({ path, title, desc, body, h1, jsonLd = [] }) {
   const url = ORIGIN + (path === "/" ? "/" : path);
   pages.push(path);
   const html = `<!doctype html>
@@ -68,10 +77,11 @@ function page({ path, title, desc, body, h1 }) {
 <meta property="og:type" content="website">
 <meta property="og:url" content="${esc(url)}">
 <link rel="stylesheet" href="${BASE}site.css">
+${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n")}
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="${BASE}">日職資料庫</a>
+  <a class="brand" href="${BASE}">日本職棒情報站</a>
   <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a></nav>
 </header>
 <main>
@@ -220,7 +230,8 @@ ${standingsTable(lg)}
 </section>`;
   page({
     path: "/",
-    title: `日本職棒 ${SEASON} 年戰績與個人成績｜日職資料庫`,
+    jsonLd: [crumbs([["日本職棒情報站", "/"]])],
+    title: `日本職棒 ${SEASON} 年戰績與個人成績｜日本職棒情報站`,
     h1: `日本職棒 ${SEASON} 年`,
     desc: `${SEASON} 年日本職棒中央聯盟、太平洋聯盟完整戰績表與打擊、投手個人排行,以及 12 球團 ${league.teams.reduce((a, t) => a + t.players.length, 0)} 位選手的一軍、二軍季賽成績。資料取自 npb.jp 官方成績頁。`,
     body,
@@ -237,7 +248,8 @@ function leaders() {
 </section>`).join("") + `<p class="note">率類(打擊率、上壘率、防禦率)只列達規定打席/投球局數者,依 npb.jp 官方排行頁。</p>`;
   page({
     path: "/leaders/",
-    title: `${SEASON} 年日職個人排行榜:打擊率、全壘打、防禦率｜日職資料庫`,
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["個人排行榜", "/leaders/"]])],
+    title: `${SEASON} 年日職個人排行榜:打擊率、全壘打、防禦率｜日本職棒情報站`,
     h1: `${SEASON} 年個人排行榜`,
     desc: `${SEASON} 年日本職棒兩聯盟各項個人排行前十:打擊率、全壘打、打點、安打、盜壘、上壘率、防禦率、勝投、三振、救援成功、中繼成功點。`,
     body,
@@ -288,7 +300,8 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
   const dev = t.players.filter((p) => p.reg === "育成").length;
   page({
     path: `/team/${t.code}/`,
-    title: `${t.zh} ${SEASON} 年成績與選手名單｜日職資料庫`,
+    jsonLd: [crumbs([["日本職棒情報站", "/"], [t.zh, `/team/${t.code}/`]])],
+    title: `${t.zh} ${SEASON} 年成績與選手名單｜日本職棒情報站`,
     h1: `${t.zh}`,
     desc: `${t.zh}(${t.ja})${SEASON} 年${st ? `戰績 ${st.w} 勝 ${st.l} 敗 ${st.t} 和、${rank}` : ""}。選手 ${t.players.length} 人(育成 ${dev} 人)的一軍與二軍打擊、投手個人成績。`,
     body: `<p class="lead">${esc(t.ja)}・${esc(LG[t.league])}${st ? `　${SEASON} 年 <b>${st.w} 勝 ${st.l} 敗 ${st.t} 和</b>(勝率 ${esc(st.pct)}、${esc(rank)})` : ""}</p>
@@ -341,7 +354,19 @@ function playerPage(e) {
 
   page({
     path: `/player/${encodeURIComponent(e.slug)}/`,
-    title: `${zh} ${SEASON} 年成績與數據｜${t.zh}｜日職資料庫`,
+    jsonLd: [
+      crumbs([["日本職棒情報站", "/"], [t.zh, `/team/${t.code}/`], [zh, `/player/${encodeURIComponent(e.slug)}/`]]),
+      // Person:名字的兩種寫法都寫進去(alternateName = 日文原名),讓實體對得起來
+      {
+        "@context": "https://schema.org", "@type": "Person", name: zh,
+        ...(zh === p.name_ja ? {} : { alternateName: p.name_ja }),
+        jobTitle: "職業棒球選手", ...(p.birth ? { birthDate: p.birth } : {}),
+        ...(p.ht ? { height: `${p.ht} cm` } : {}), ...(p.wt ? { weight: `${p.wt} kg` } : {}),
+        affiliation: { "@type": "SportsTeam", name: t.zh, alternateName: t.ja },
+        url: `${ORIGIN}/player/${encodeURIComponent(e.slug)}/`,
+      },
+    ],
+    title: `${zh} ${SEASON} 年成績與數據｜${t.zh}｜日本職棒情報站`,
     h1: zh,
     desc: `${zh}${zh === p.name_ja ? "" : `(日文原名 ${p.name_ja})`} ${SEASON} 年效力${t.zh}${sum ? `,一軍 ${sum}` : ""}。背號 ${p.no}、${zhName(p.pos)}`
       + `${p.age ? `、${p.age} 歲` : ""}${p.ht ? `、身高 ${p.ht} 公分` : ""}${p.wt ? `、體重 ${p.wt} 公斤` : ""}、${p.throws}投${p.bats}打。`,
@@ -372,13 +397,23 @@ function main() {
   for (const t of league.teams) teamPage(t);
   for (const e of PIDX.values()) playerPage(e);
 
-  const urls = pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`).join("\n");
+  // lastmod 用資料擷取日,不是 build 時間 —— build 每天都會跑,但資料沒變的話
+  // 告訴爬蟲「今天改過」是假訊號,連著幾次之後它就不信了。
+  const lastmod = (league.fetched_at || "").slice(0, 10);
+  const urls = pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n");
   writeFileSync(join(DIST, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
   writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
   // GitHub Pages 的自訂網域靠 dist 根目錄這個檔(與旅外站 public/CNAME 同一套做法)。
   // 從 SITE_ORIGIN 推出來,不另外寫死 —— 兩個地方各寫一次網域,遲早有一天會不一樣。
   writeFileSync(join(DIST, "CNAME"), new URL(ORIGIN).host + "\n");
+
+  // GitHub Pages 的 404。個人頁的網址帶中文,打錯一個字就會掉到這裡 ——
+  // 與其給 GitHub 的預設頁,不如給一條回首頁與球隊列表的路。
+  const notFound = join(DIST, "404.html");
+  writeFileSync(notFound, readFileSync(join(DIST, "index.html"), "utf8")
+    .replace(/<title>.*?<\/title>/, "<title>找不到這一頁｜日本職棒情報站</title>")
+    .replace("<h1>", "<h1 data-404>"));
 
   const players = league.teams.reduce((a, t) => a + t.players.length, 0);
   console.log(`產生 ${pages.length} 頁(首頁 + 排行 + ${league.teams.length} 隊 + ${PIDX.size} 個人頁)、`
