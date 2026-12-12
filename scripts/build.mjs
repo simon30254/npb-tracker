@@ -679,8 +679,18 @@ function mates(e) {
   }${others.length > show.length ? `<a href="${BASE}team/${e.t.code}/">⋯其餘 ${others.length - show.length} 人</a>` : ""}</p></section>`;
 }
 
+/** 這位球員有沒有本站的球探報告(新的排前面)。報告頁本來就連回球員頁,
+ *  球員頁不連過去的話,這條路只有一個方向 —— 而大部分讀者是從球員頁進來的。 */
+function reportsOf(p) {
+  return scouting.filter((r) => {
+    const want = nkey((NAME_ALIAS[r.name] || {}).to || r.name);
+    return nkey(p.name_ja) === want || nkey(zhName(p.name_ja)) === nkey(r.name);
+  });
+}
+
 function playerPage(e) {
   const { p, t, zh, ranks } = e;
+  const scs = reportsOf(p);
   const isPitcher = p.pos === "投手";
   const first = p.stats?.["一軍"] || null;
   const farm = p.stats?.["二軍"] || null;
@@ -745,6 +755,9 @@ ${careerTables(p)}
       ["身高", p.ht ? `${p.ht} 公分` : ""], ["體重", p.wt ? `${p.wt} 公斤` : ""],
       ["契約", p.reg], ["備註", p.note],
     ])}</section>
+${scs.length ? `<section><h2>本站的球探報告</h2><p class="mates">${
+      scs.map((r) => `<a href="${BASE}scouting/${r.id}/">${esc(zh)} ${SEASON} 球探報告:${esc(r.title)}</a>`).join("")
+    }</p></section>` : ""}
 ${q.html}
 ${mates(e)}
 <p class="more"><a href="${BASE}team/${t.code}/">${esc(t.zh)}全隊成績 →</a></p>`,
@@ -781,7 +794,8 @@ function playersIndex() {
     title: `${SEASON} 年日職選手成績一覽 ${PIDX.size} 人｜日本職棒情報站`,
     h1: `${SEASON} 年選手一覽`,
     desc: `${SEASON} 年日本職棒一軍主力 ${PIDX.size} 位選手,依球團整理。點名字可看該選手的一軍、二軍成績,以及 ${pastYears[pastYears.length - 1]} 年以來的逐年紀錄與合計。`,
-    body: `<p class="lead">這裡收的是 ${SEASON} 年一軍有足夠出場的 ${PIDX.size} 位選手(100 打席或 20 投球局以上,加上進入各項排行前十的人)。
+    body: `<p class="lead">這裡收的是 ${SEASON} 年一軍有足夠出場的 ${PIDX.size} 位選手(100 打席或 20 投球局以上,加上進入各項排行前十的人);
+在日本職棒的台灣球員不受這個門檻限制,全部都有個人頁。
 全部 ${league.teams.reduce((a, t) => a + t.players.length, 0)} 位選手的成績在各球團頁上。</p>
 ${standings.leagues.map((lg) => `<section><h2>${esc(lg.name)}</h2>${block(lg.id)}</section>`).join("")}`,
   });
@@ -851,7 +865,7 @@ function about() {
     desc: `日本職棒情報站的資料來源、更新頻率、名字寫法的原則,以及這個站沒有收錄哪些資料與原因。`,
     body: `<section><h2>資料從哪裡來</h2>
 <p class="lead">全部取自日本野球機構(npb.jp)的官方成績頁:12 球團的選手名冊、一軍與二軍的個人打擊與投手成績、兩聯盟戰績與各項個人排行。
-目前收錄 ${n} 位選手的 ${SEASON} 年成績,其中 ${PIDX.size} 位有個人頁(${TIER.name},以及進入各項排行前十的人);逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+目前收錄 ${n} 位選手的 ${SEASON} 年成績,其中 ${PIDX.size} 位有個人頁(${TIER.name},進入各項排行前十的人,以及全部的台灣球員 —— 台灣球員不受出場門檻限制);逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
 個人頁是分階段開的 —— 一次把一千多人全開,等於一天多出近千頁薄內容,所以先開一軍主力,之後再依實際的搜尋狀況往下放寬。
 每天台灣時間清晨自動更新一次,頁尾會寫擷取時間。</p></section>
 
