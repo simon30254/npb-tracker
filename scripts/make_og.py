@@ -13,6 +13,7 @@ runner 沒有中文字型,CI 要先裝 fonts-noto-cjk,否則整張圖是一排�
   首頁        og/home.png
   球隊        og/t-{code}.png
   選手        og/p-{npb.jp 的球員 id}.png
+  站標        favicon.ico、icon-192.png、icon-512.png、apple-touch-icon.png(根目錄)
   其餘頁面    og/leaders.png、champions.png、players.png、about.png、y-{年}.png
              (規格由 build.mjs 寫在 dist/og-pages.json —— 排行與戰績的資料在那邊,
               在這裡重新解析一次 standings.json 等於養第二份會走鐘的邏輯)
@@ -45,9 +46,6 @@ ACCENT2 = (255, 122, 138)
 
 CJK_PATH, CJK_IDX = og_fonts.cjk()
 LAT = og_fonts.latin()
-if not CJK_PATH:
-    print("找不到中文字型,跳過分享圖卡(CI 要裝 fonts-noto-cjk)")
-    sys.exit(0)
 
 
 def f_cjk(size, weight=0):
@@ -110,6 +108,31 @@ def mark(size):
                 x1, x2 = 64 - x1, 64 - x2
             d.line([(x1 * k, y1 * k), (x2 * k, y2 * k)], fill=red, width=max(2, round(3.4 * k)))
     return img
+
+
+def icons():
+    """站標的各種尺寸。**不需要中文字型**,所以在字型檢查之前就要寫出來 ——
+    這些檔案是 <link rel="icon"> 指過去的,少一個就是死連結。
+
+      favicon.ico        16/32/48/96/128 五個尺寸包在一個檔裡。Google 的
+                         favicon 爬蟲在搜尋結果旁邊顯示的就是它,而且它會先要
+                         根目錄的 /favicon.ico —— 只掛一個 SVG 的話,那一格是空的。
+                         Google 要求是正方形、邊長 48 的倍數,所以 48/96 一定要在。
+      icon-192/512.png   Android 加到主畫面、以及 Organization.logo 用的點陣圖
+      apple-touch-icon   iOS 不吃 SVG,一定要 PNG
+    """
+    d = ROOT / "dist"
+    d.mkdir(parents=True, exist_ok=True)
+    mark(180).convert("RGB").save(d / "apple-touch-icon.png", "PNG", optimize=True)
+    for n in (192, 512):
+        mark(n).save(d / f"icon-{n}.png", "PNG", optimize=True)
+    # 每個尺寸各畫一次再包進 ICO,不是從大圖縮 —— 16px 的縫線靠 mark() 裡的
+    # max(2, …) 保住最小線寬,用縮圖會糊成一團灰。
+    sizes = [16, 32, 48, 96, 128]
+    frames = [mark(n) for n in sizes]
+    frames[-1].save(d / "favicon.ico", format="ICO",
+                    sizes=[(n, n) for n in sizes], append_images=frames[:-1])
+    print(f"站標:favicon.ico({'/'.join(map(str, sizes))})、icon-192、icon-512、apple-touch-icon")
 
 
 def save(img, name):
@@ -200,9 +223,11 @@ def main():
     season = league["season"]
     st_of = {t["team"]: t for lg in standings["leagues"] for t in lg["teams"]}
 
+    icons()
+    if not CJK_PATH:
+        print("找不到中文字型,跳過分享圖卡(CI 要裝 fonts-noto-cjk);站標已經寫出來了")
+        return
     OUT.mkdir(parents=True, exist_ok=True)
-    # apple-touch-icon 要 PNG(iOS 不吃 SVG),放在站台根目錄
-    mark(180).convert("RGB").save(ROOT / "dist" / "apple-touch-icon.png", "PNG", optimize=True)
     home_card(league, season)
     specs = json.loads((ROOT / "dist/og-pages.json").read_text(encoding="utf-8"))
     for spec in specs:

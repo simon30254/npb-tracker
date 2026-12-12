@@ -134,8 +134,11 @@ function page({ path, title, desc, body, h1, jsonLd = [], image = "og/home.png",
 <meta name="twitter:title" content="${esc(share)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${ORIGIN}/${image}">
-<link rel="icon" type="image/svg+xml" href="${BASE}logo.svg">
+<link rel="icon" href="${BASE}favicon.ico" sizes="48x48">
+<link rel="icon" type="image/svg+xml" href="${BASE}logo.svg" sizes="any">
 <link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png">
+<link rel="manifest" href="${BASE}site.webmanifest">
+<meta name="theme-color" content="#11151a">
 <link rel="stylesheet" href="${BASE}site.css">
 ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join("\n")}
 </head>
@@ -356,7 +359,23 @@ ${standingsTable(lg)}
 </section>` : "") + hq.html;
   page({
     path: "/",
-    jsonLd: [crumbs([["日本職棒情報站", "/"]]), ...(hq.ld ? [hq.ld] : [])],
+    jsonLd: [
+      // 搜尋結果上的站名(WebSite.name)與標誌(Organization.logo)。
+      // 只寫在首頁 —— Google 就是從首頁讀這兩個的,每頁都放只是重複。
+      {
+        "@context": "https://schema.org", "@type": "WebSite", "@id": `${ORIGIN}/#site`,
+        name: "日本職棒情報站", alternateName: ["日職情報站", "NPB 情報站"],
+        url: `${ORIGIN}/`, inLanguage: "zh-Hant-TW",
+        publisher: { "@id": `${ORIGIN}/#org` },
+      },
+      {
+        "@context": "https://schema.org", "@type": "Organization", "@id": `${ORIGIN}/#org`,
+        name: "日本職棒情報站", url: `${ORIGIN}/`,
+        // logo 要點陣圖,而且 Google 只吃它抓得到的絕對網址;SVG 在這裡不保險
+        logo: { "@type": "ImageObject", url: `${ORIGIN}/icon-512.png`, width: 512, height: 512 },
+        sameAs: [`${SISTER}/`],
+      },
+      crumbs([["日本職棒情報站", "/"]]), ...(hq.ld ? [hq.ld] : [])],
     title: `日本職棒 ${SEASON} 年戰績與個人成績｜日本職棒情報站`,
     h1: `日本職棒 ${SEASON} 年`,
     desc: `${SEASON} 年日本職棒中央聯盟、太平洋聯盟完整戰績表與打擊、投手個人排行,以及 12 球團 ${league.teams.reduce((a, t) => a + t.players.length, 0)} 位選手的一軍、二軍季賽成績。資料取自 npb.jp 官方成績頁。`,
@@ -898,6 +917,17 @@ ${pastYears.map((y) => `- [${y} 年戰績](${ORIGIN}/standings/${y}/)`).join("\n
 ## 相關站台
 - [旅外球員情報站](https://players.clutchgtime.com/): 同一個維護者的姊妹站,追蹤台灣旅外球員(美國職棒、日職、韓職)的逐場與每日戰報
 `);
+  // 站標的最後一塊:Android 加到主畫面時用的清單。順便讓 <link rel="manifest">
+  // 不是死連結 —— 稽核會抓。
+  writeFileSync(join(DIST, "site.webmanifest"), JSON.stringify({
+    name: "日本職棒情報站", short_name: "日職情報", lang: "zh-Hant-TW",
+    start_url: BASE, display: "browser", background_color: "#11151a", theme_color: "#11151a",
+    icons: [
+      { src: `${BASE}icon-192.png`, sizes: "192x192", type: "image/png" },
+      { src: `${BASE}icon-512.png`, sizes: "512x512", type: "image/png" },
+      { src: `${BASE}logo.svg`, sizes: "any", type: "image/svg+xml", purpose: "any" },
+    ],
+  }, null, 1));
   writeFileSync(join(DIST, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
   // GitHub Pages 的自訂網域靠 dist 根目錄這個檔(與旅外站 public/CNAME 同一套做法)。
   // 從 SITE_ORIGIN 推出來,不另外寫死 —— 兩個地方各寫一次網域,遲早有一天會不一樣。

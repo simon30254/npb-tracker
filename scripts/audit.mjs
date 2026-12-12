@@ -52,7 +52,8 @@ for (const f of htmls) {
     // 有副檔名的是檔案(logo.svg、apple-touch-icon.png、site.css⋯),直接查檔案在不在;
     // 沒有副檔名的才是頁面,查目錄下的 index.html。
     // 原本只跳過 css/js/xml/txt,所以加了站標之後 <link rel="icon"> 被當成死連結。
-    const isFile = /\.[a-z0-9]{2,5}$/i.test(url);
+    // {2,12}:.webmanifest 有 11 個字母,原本的 5 會把它當成一個頁面路徑去找 index.html
+    const isFile = /\.[a-z0-9]{2,12}$/i.test(url);
     if (isFile) {
       if (!existsSync(join(DIST, url))) problems.push(`連到不存在的檔案:${here} → ${m[1]}`);
       continue;
