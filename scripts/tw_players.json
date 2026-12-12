@@ -1,6 +1,6 @@
 {
  "_說明": "姊妹站 players.clutchgtime.com 的旅日台灣球員,由 fetch_tw_players.py 每天更新。球隊頁的「這一隊的台灣球員」用它;org 對應 teams.json 的 short。手動編輯沒有意義,下次跑就被覆蓋。",
- "fetched_at": "2026-12-11T13:31:15+00:00",
+ "fetched_at": "2026-12-12T11:49:01+00:00",
  "source": "https://players.clutchgtime.com/data/players.json",
  "players": [
   {
