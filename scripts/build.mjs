@@ -26,6 +26,10 @@ const BASE = process.env.BASE_PATH || "/";
 const kanji = JSON.parse(readFileSync(join(ROOT, "scripts/kanji_zh.json"), "utf8"));
 // 姊妹站的旅日台灣球員(scripts/fetch_tw_players.py 每天更新)。缺檔也要建得起來。
 const SISTER = "https://players.clutchgtime.com";
+const scouting = (existsSync(join(ROOT, "scripts/scouting.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "scripts/scouting.json"), "utf8")).reports || []
+  : []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+const NAME_ALIAS = JSON.parse(readFileSync(join(ROOT, "scripts/name_aliases.json"), "utf8")).aliases || {};
 const twPlayers = existsSync(join(ROOT, "scripts/tw_players.json"))
   ? JSON.parse(readFileSync(join(ROOT, "scripts/tw_players.json"), "utf8")).players || []
   : [];
@@ -82,6 +86,8 @@ function faq(items) {
 const ogCards = [];
 const ogCard = (spec) => { ogCards.push(spec); return `og/${spec.file}`; };
 
+// 導覽列上的「球探報告」:還沒有報告的時候不要掛一個空頁的連結出去(稽核會抓死連結)
+const SCOUT_NAV = scouting.length ? `<a href="${BASE}scouting/">球探報告</a>` : "";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pages = [];
 
@@ -145,7 +151,7 @@ ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</sc
 <body>
 <header class="top">
   <a class="brand" href="${BASE}"><img src="${BASE}logo.svg" alt="" width="26" height="26">日本職棒情報站</a>
-  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a><a href="${BASE}players/">選手</a><a href="${BASE}about/">關於</a></nav>
+  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a><a href="${BASE}players/">選手</a>${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
 </header>
 <main>
 ${crumb ? `<nav class="crumb" aria-label="breadcrumb">${crumb.map(([n, u], i) =>
@@ -156,7 +162,7 @@ ${body}
 <footer>
   <nav class="ft-nav">
     <a href="${BASE}">${SEASON} 年戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a>
-    <a href="${BASE}players/">選手一覽</a>${pastYears.map((y) => `<a href="${BASE}standings/${y}/">${y}</a>`).join("")}
+    <a href="${BASE}players/">選手一覽</a>${SCOUT_NAV}${pastYears.map((y) => `<a href="${BASE}standings/${y}/">${y}</a>`).join("")}
     <a href="${BASE}about/">關於本站</a><a href="${SISTER}/">旅外球員情報站</a>
   </nav>
   <p>資料來源:日本野球機構(npb.jp)官方成績頁,${esc(SEASON)} 球季,擷取於 ${esc((league.fetched_at || "").slice(0, 10))}。</p>
@@ -294,6 +300,29 @@ function playerIndex() {
   }
   // 排行榜之外,再把符合這一階門檻的人加進來
   for (const t of league.teams) for (const pl of t.players) if (TIER.ok(pl)) add(t, pl);
+
+  // **台灣球員一律開個人頁,不看門檻。** 這個站的讀者是台灣人,他們會查的第一個
+  // 名字就是這十幾位 —— 用「一軍 100 打席 / 20 局」去擋他們,擋掉的正好是需求
+  // 最明確的那幾頁(陽柏翔一軍只有 10 個打席,但二軍打了 209 個)。
+  // 名字對照要走 name_aliases.json:姊妹站寫「張峻瑋」,npb.jp 的登録名是「張峻ウェイ」。
+  // 第二張索引用台灣字形當鍵:姊妹站寫「黃錦豪」(U+9EC3)、npb.jp 的登録名是
+  // 「黄錦豪」(U+9EC4),那是 kanji_zh.json 已經在處理的字形問題,不該再去別名表
+  // 補一筆 —— 補了就變成每出現一個異體字就要手動加。
+  const byZh = new Map();
+  for (const t of league.teams) for (const pl of t.players) {
+    const k = nkey(zhName(pl.name_ja));
+    if (!byZh.has(k)) byZh.set(k, []);
+    byZh.get(k).push({ t, p: pl });
+  }
+  const twMissed = [];
+  for (const x of twPlayers) {
+    const want = nkey((NAME_ALIAS[x.name] || {}).to || x.name);
+    const hits = byName.get(want) || byZh.get(nkey(x.name)) || [];
+    const one = hits.find((h) => h.t.short === x.org) || hits[0];
+    if (one) add(one.t, one.p);
+    else twMissed.push(`${x.name}(${x.org})`);
+  }
+  if (twMissed.length) console.log(`  [台將] 在 npb.jp 名單上找不到的 ${twMissed.length} 位:${twMissed.join("、")}`);
 
   // slug 用台灣字形的名字(網址列與搜尋結果都看得懂);同名時加隊代碼
   const used = new Map();
@@ -856,6 +885,112 @@ ${kv([["一軍", "正式比賽的最高層級"], ["二軍", "イースタン/ウ
 }
 
 // ---------------------------------------------------------------------------
+// 球探報告 /scouting/ 與 /scouting/{id}/
+// 為什麼放在這個站:同一位球員姊妹站也有一份,但那邊的材料是旅外脈絡(合約、
+// 從哪裡來、跟其他旅外球員比),這邊有的是 NPB 脈絡 —— 逐年一軍/二軍、
+// 同隊誰擋在前面、育成還是支配下。兩份互連,不是互相複製。
+// ---------------------------------------------------------------------------
+function scoutedEntry(r) {
+  const want = nkey((NAME_ALIAS[r.name] || {}).to || r.name);
+  for (const e of PIDX.values()) {
+    if (nkey(e.p.name_ja) === want || nkey(e.zh) === nkey(r.name)) {
+      if (!r.team || e.t.code === r.team) return e;
+    }
+  }
+  return null;
+}
+
+function scoutingPages() {
+  for (const r of scouting) {
+    const e = scoutedEntry(r);
+    if (!e) { console.log(`  [球探報告] 找不到球員,跳過:${r.id}(${r.name})`); continue; }
+    const { p, t, zh } = e;
+    const isPitcher = p.pos === "投手";
+    const line = (lv) => {
+      const st = p.stats?.[lv];
+      const m = st && (isPitcher ? st.pitching : st.hitting);
+      return m ? oneLine(m, isPitcher) : "";
+    };
+    const first = line("一軍"), farm = line("二軍");
+    const q = faq([
+      [`${zh} ${SEASON} 年成績如何?`, first ? `一軍 ${first}${farm ? `;二軍 ${farm}` : ""}。` : (farm ? `${SEASON} 年只有二軍紀錄:${farm}。` : "")],
+      [`${zh}是育成選手嗎?`, `${SEASON} 年球季結束時在${t.zh}的身分是${p.reg || "支配下"}選手,背號 ${p.no}。育成選手要先升格支配下才能上一軍。`],
+      [`這份報告是球探目測的嗎?`, "不是。本站沒有球探,這份報告的材料只有 npb.jp 的公開成績與本站回補的逐年紀錄,所有判斷都附得出算式與樣本數。"],
+    ]);
+    page({
+      path: `/scouting/${r.id}/`,
+      crumb: [["首頁", "/"], ["球探報告", "scouting/"], [zh, ""]],
+      jsonLd: [
+        crumbs([["日本職棒情報站", "/"], ["球探報告", "/scouting/"], [zh, `/scouting/${r.id}/`]]),
+        ...(q.ld ? [q.ld] : []),
+        {
+          "@context": "https://schema.org", "@type": "Article",
+          headline: `${zh} ${SEASON} 年球探報告:${r.title}`,
+          description: r.verdict, datePublished: r.date, dateModified: r.date,
+          inLanguage: "zh-Hant-TW", url: `${ORIGIN}/scouting/${r.id}/`,
+          author: { "@type": "Organization", name: "日本職棒情報站", url: `${ORIGIN}/` },
+          publisher: { "@id": `${ORIGIN}/#org` },
+          about: { "@type": "Person", name: zh, ...(zh === p.name_ja ? {} : { alternateName: p.name_ja }) },
+        },
+      ],
+      image: r.og ? ogCard({ file: `sc-${r.id}.png`, ...r.og }) : `og/p-${p.id}.png`,
+      // 標題不要把報告的長標塞進來 —— 那一行有四五十個字,搜尋結果一定被切,
+      // 而被切掉的永遠是後半。長標留在 h2 與描述裡,它們沒有字數上限。
+      title: `${zh} ${SEASON} 球探報告｜${t.short}｜日本職棒情報站`,
+      h1: `${zh} ${SEASON} 年球探報告`,
+      desc: r.verdict.slice(0, 155),
+      body: `<p class="lead"><a href="${BASE}team/${t.code}/">${esc(t.zh)}</a>・${esc(zhName(p.pos))}・背號 ${esc(p.no)}`
+        + `${p.reg === "育成" ? "・<b>育成選手</b>" : ""}${p.age ? `・${p.age} 歲` : ""}
+${first ? `<br>${SEASON} 年一軍:<b>${esc(first)}</b>` : ""}${farm ? `<br>${SEASON} 年二軍:<b>${esc(farm)}</b>` : ""}</p>
+<p class="sc-date">${esc(r.date)} 發布</p>
+<section><h2>${esc(r.title)}</h2><p class="lead sc-verdict">${esc(r.verdict)}</p>
+${r.body.map((x) => `<p>${esc(x)}</p>`).join("\n")}</section>
+${r.watch?.length ? `<section><h2>接下來看什麼</h2><ul class="ranks">${r.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
+${careerTables(p)}
+<section><h2>這份報告的材料</h2>
+<p class="note">全部來自 npb.jp 的公開成績:${SEASON} 年的一軍與二軍季賽成績,以及本站回補到 ${pastYears[pastYears.length - 1]} 年的逐年紀錄。
+<b>本站沒有球探</b>,這裡不做目測評價,也不轉載任何機構的球探評語;數字之外的判斷都寫得出算式與樣本數。
+三軍、教育聯盟與各國冬季聯盟不在 npb.jp 的公式戦統計裡,所以不在這份報告的材料內。</p></section>
+${q.html}
+<section><h2>同一位球員,另一個角度</h2>
+<p class="note">姊妹站<a href="${SISTER}/player/${esc(r.sister)}/">旅外球員情報站</a>有他的逐場出賽、合約與每日戰報`
+        + `${r.sister_report ? `,以及<a href="${SISTER}/scouting/${esc(r.sister_report)}/">從旅外角度寫的同一份報告</a>` : ""}。
+本站看的是 NPB 這一邊:逐年、一二軍的升降、同隊的競爭。</p></section>
+<p class="more"><a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(zh)}的完整成績頁 →</a>　<a href="${BASE}scouting/">其他球探報告 →</a></p>`,
+    });
+  }
+}
+
+function scoutingIndex() {
+  const rows = scouting.map((r) => {
+    const e = scoutedEntry(r);
+    if (!e) return "";
+    return `<li><a href="${BASE}scouting/${r.id}/"><b>${esc(e.zh)}</b>　${esc(r.title)}</a>
+<span class="lt">${esc(e.t.short)}・${esc(r.date)}</span></li>`;
+  }).filter(Boolean).join("");
+  page({
+    path: "/scouting/",
+    crumb: [["首頁", "/"], ["球探報告", ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["球探報告", "/scouting/"]])],
+    image: ogCard({
+      file: "scouting.png",
+      title: "台灣球員球探報告",
+      sub: "材料只有 npb.jp 的公開成績與本站回補的逐年紀錄",
+      stats: [[scouting.length, "份報告"], [twPlayers.length, "位台將"]],
+    }),
+    title: `日職台灣球員球探報告｜日本職棒情報站`,
+    h1: "台灣球員球探報告",
+    desc: `在日本職棒的台灣球員,逐位分析 ${SEASON} 年的一軍與二軍成績、逐年變化與隊內處境。材料全部來自 npb.jp 的公開成績,本站不做球探目測、不轉載他家評語。`,
+    body: `<p class="lead">在日本職棒的台灣球員,一位一份。看的是 npb.jp 的公開成績:${SEASON} 年的一軍與二軍、
+以及回補到 ${pastYears[pastYears.length - 1]} 年的逐年紀錄 —— <b>本站沒有球探</b>,這裡不做目測評價,
+每一句判斷都附得出算式與樣本數。</p>
+${rows ? `<ul class="sc-list">${rows}</ul>` : "<p class=\"note\">還沒有報告。</p>"}
+<p class="note">同一位球員在姊妹站<a href="${SISTER}/scouting/">旅外球員情報站</a>也有一份,
+那邊看的是旅外脈絡(從哪裡來、合約、與其他旅外球員對照),這邊看的是 NPB 脈絡。兩份互補,不是同一份貼兩次。</p>`,
+  });
+}
+
+// ---------------------------------------------------------------------------
 function main() {
   if (existsSync(DIST)) rmSync(DIST, { recursive: true });
   mkdirSync(DIST, { recursive: true });
@@ -872,6 +1007,7 @@ function main() {
   about();
   for (const t of league.teams) teamPage(t);
   for (const e of PIDX.values()) playerPage(e);
+  if (scouting.length) { scoutingIndex(); scoutingPages(); }
 
   // lastmod 用資料擷取日,不是 build 時間 —— build 每天都會跑,但資料沒變的話
   // 告訴爬蟲「今天改過」是假訊號,連著幾次之後它就不信了。
@@ -909,7 +1045,8 @@ function main() {
 - [首頁:${SEASON} 年兩聯盟戰績與個人排行](${ORIGIN}/)
 - [個人排行榜](${ORIGIN}/leaders/): 兩聯盟 11 個項目的前十名
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
-- [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
+- [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理${scouting.length ? `
+- [台灣球員球探報告](${ORIGIN}/scouting/): ${scouting.length} 位在日台將的逐位分析,材料只有 npb.jp 的公開成績` : ""}
 - [關於本站與資料來源](${ORIGIN}/about/)
 ${league.teams.map((t) => `- [${t.zh}](${ORIGIN}/team/${t.code}/): ${t.players.length} 位選手的一軍、二軍成績`).join("\n")}
 ${pastYears.map((y) => `- [${y} 年戰績](${ORIGIN}/standings/${y}/)`).join("\n")}
