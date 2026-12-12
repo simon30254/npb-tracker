@@ -13,6 +13,9 @@ runner 沒有中文字型,CI 要先裝 fonts-noto-cjk,否則整張圖是一排�
   首頁        og/home.png
   球隊        og/t-{code}.png
   選手        og/p-{npb.jp 的球員 id}.png
+  其餘頁面    og/leaders.png、champions.png、players.png、about.png、y-{年}.png
+             (規格由 build.mjs 寫在 dist/og-pages.json —— 排行與戰績的資料在那邊,
+              在這裡重新解析一次 standings.json 等於養第二份會走鐘的邏輯)
 
 用法:python3 scripts/make_og.py(沒有 Pillow 或沒有中文字型就印訊息跳過,不擋部署)
 """
@@ -152,6 +155,35 @@ def team_card(t, st, season):
     save(img, f"t-{t['code']}.png")
 
 
+def fit(d, text, sizes, maxw=W - 108, weight=2):
+    """標題字級由長度決定。固定字級的卡片遲早會有一張爆框,而爆的那張
+    通常是分享最多的那一張 —— 寧可小一號,不要切一半。"""
+    for sz in sizes:
+        f = f_cjk(sz, weight)
+        if d.textlength(text, font=f) <= maxw:
+            return f
+    return f_cjk(sizes[-1], weight)
+
+
+def spec_card(spec):
+    """build.mjs 指定的那幾張(排行、歷年王者、選手一覽、關於、各年度戰績)。
+    版面跟球員卡同一組座標,看起來才像同一個站的東西。"""
+    img, d = canvas()
+    title = spec["title"]
+    f = fit(d, title, (96, 84, 72, 60))
+    d.text((54, 170), title, font=f, fill=INK)
+    if spec.get("sub"):
+        d.text((54, 292), spec["sub"], font=fit(d, spec["sub"], (32, 28, 24), weight=0), fill=ACCENT)
+    y = 384
+    for line in spec.get("lines") or []:
+        d.text((54, y), line, font=fit(d, line, (34, 30, 26), weight=0), fill=INK2)
+        y += 52
+    stats = [(v, l) for v, l in (spec.get("stats") or [])]
+    if stats:
+        stat_row(d, y=max(y, 400), items=stats)
+    save(img, spec["file"])
+
+
 def home_card(league, season):
     img, d = canvas()
     d.text((54, 180), f"日本職棒 {season} 年", font=f_cjk(88, 2), fill=INK)
@@ -172,6 +204,9 @@ def main():
     # apple-touch-icon 要 PNG(iOS 不吃 SVG),放在站台根目錄
     mark(180).convert("RGB").save(ROOT / "dist" / "apple-touch-icon.png", "PNG", optimize=True)
     home_card(league, season)
+    specs = json.loads((ROOT / "dist/og-pages.json").read_text(encoding="utf-8"))
+    for spec in specs:
+        spec_card(spec)
     for t in league["teams"]:
         team_card(t, st_of.get(t["zh"]), season)
     made = 0
@@ -183,7 +218,8 @@ def main():
         p, t = hit
         player_card({**p, "name_zh": item["zh"], "pos": item.get("pos") or p["pos"]}, t["zh"], season)
         made += 1
-    print(f"分享圖卡:首頁 1、球隊 {len(league['teams'])}、選手 {made},寫到 {OUT}")
+    print(f"分享圖卡:首頁 1、其他頁面 {len(specs)}、球隊 {len(league['teams'])}、"
+          f"選手 {made},寫到 {OUT}")
 
 
 if __name__ == "__main__":

@@ -77,6 +77,11 @@ function faq(items) {
   };
 }
 
+// make_og.py 要畫的「非球員/球隊」圖卡規格。資料在這裡(戰績、排行都在手上),
+// 畫圖在那裡 —— 讓 Python 再解析一次 standings.json 只會多一份會走鐘的邏輯。
+const ogCards = [];
+const ogCard = (spec) => { ogCards.push(spec); return `og/${spec.file}`; };
+
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pages = [];
 
@@ -100,8 +105,12 @@ function zhName(ja) {
   return out;
 }
 
-function page({ path, title, desc, body, h1, jsonLd = [], image = "og/home.png", crumb = null }) {
+function page({ path, title, desc, body, h1, jsonLd = [], image = "og/home.png", crumb = null, ogTitle = null }) {
   const url = ORIGIN + (path === "/" ? "/" : path);
+  // og:title 跟 <title> 不是同一個東西:<title> 要在搜尋結果裡自我介紹,所以帶站名;
+  // 分享卡片的站名由 og:site_name 另外顯示,og:title 再帶一次就是「…｜日本職棒情報站 - 日本職棒情報站」。
+  // 所以這裡把尾綴拿掉,個別頁要寫不一樣的分享標題就傳 ogTitle。
+  const share = ogTitle || title.replace(/｜日本職棒情報站$/, "");
   pages.push(path);
   const html = `<!doctype html>
 <html lang="zh-Hant-TW">
@@ -111,12 +120,20 @@ function page({ path, title, desc, body, h1, jsonLd = [], image = "og/home.png",
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
-<meta property="og:title" content="${esc(title)}">
-<meta property="og:description" content="${esc(desc)}">
+<meta property="og:site_name" content="日本職棒情報站">
+<meta property="og:locale" content="zh_TW">
 <meta property="og:type" content="website">
 <meta property="og:url" content="${esc(url)}">
+<meta property="og:title" content="${esc(share)}">
+<meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${ORIGIN}/${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(share)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(share)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${ORIGIN}/${image}">
 <link rel="icon" type="image/svg+xml" href="${BASE}logo.svg">
 <link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png">
 <link rel="stylesheet" href="${BASE}site.css">
@@ -373,6 +390,12 @@ ${standingsTable(lg)}
   page({
     path: `/standings/${y}/`,
     jsonLd: [crumbs([["日本職棒情報站", "/"], [`${y} 年戰績`, `/standings/${y}/`]])],
+    image: ogCard({
+      file: `y-${y}.png`,
+      title: `${y} 年日本職棒`,
+      sub: "最終戰績與各項個人排行前十",
+      lines: d.leagues.map((lg) => `${lg.name}優勝　${lg.teams[0].team}(${lg.teams[0].w} 勝 ${lg.teams[0].l} 敗${lg.teams[0].t ? ` ${lg.teams[0].t} 和` : ""})`),
+    }),
     title: `${y} 年日職戰績排名與個人排行｜日本職棒情報站`,
     h1: `${y} 年日本職棒戰績`,
     desc: `${y} 年日本職棒中央聯盟、太平洋聯盟最終戰績表與各項個人排行前十。該年度冠軍:${champs}。資料取自 npb.jp 官方成績頁。`,
@@ -391,6 +414,16 @@ function leaders() {
   page({
     path: "/leaders/",
     jsonLd: [crumbs([["日本職棒情報站", "/"], ["個人排行榜", "/leaders/"]])],
+    image: ogCard({
+      file: "leaders.png",
+      title: `${SEASON} 年個人排行`,
+      sub: "打擊率・全壘打・打點・防禦率・勝投・三振…共 11 項,兩聯盟各前十名",
+      stats: standings.leagues.flatMap((lg) => {
+        const short = lg.id === "c" ? "央聯" : "洋聯";   // 切 lg.name 會得到「太平」,那不是一個聯盟的名字
+        const pick = (k) => (lg.leaders.find((c) => c.key === k)?.rows?.[0]?.value) ?? null;
+        return [[pick("avg"), `${short}打擊王`], [pick("hr"), `${short}全壘打王`]];
+      }).filter(([v]) => v != null),
+    }),
     title: `${SEASON} 年日職個人排行:打擊率、全壘打、防禦率｜日本職棒情報站`,
     h1: `${SEASON} 年個人排行榜`,
     desc: `${SEASON} 年日本職棒兩聯盟各項個人排行前十:打擊率、全壘打、打點、安打、盜壘、上壘率、防禦率、勝投、三振、救援成功、中繼成功點。`,
@@ -690,6 +723,13 @@ function playersIndex() {
   page({
     path: "/players/",
     jsonLd: [crumbs([["日本職棒情報站", "/"], ["選手", "/players/"]])],
+    image: ogCard({
+      file: "players.png",
+      title: `${SEASON} 年選手一覽`,
+      sub: "一軍主力的逐年成績與生涯合計,依球團整理",
+      stats: [[PIDX.size, "個人頁"], [league.teams.reduce((a, t) => a + t.players.length, 0), "位選手"],
+              [12, "球團"]],
+    }),
     title: `${SEASON} 年日職選手成績一覽 ${PIDX.size} 人｜日本職棒情報站`,
     h1: `${SEASON} 年選手一覽`,
     desc: `${SEASON} 年日本職棒一軍主力 ${PIDX.size} 位選手,依球團整理。點名字可看該選手的一軍、二軍成績,以及 ${pastYears[pastYears.length - 1]} 年以來的逐年紀錄與合計。`,
@@ -728,6 +768,12 @@ function champions() {
   page({
     path: "/champions/",
     jsonLd: [crumbs([["日本職棒情報站", "/"], ["歷年王者", "/champions/"]])],
+    image: ogCard({
+      file: "champions.png",
+      title: "歷年各項王者",
+      sub: `${pastYears[pastYears.length - 1]}–${SEASON} 年・中央聯盟與太平洋聯盟`,
+      stats: [[pastYears.length + 1, "個球季"], [11, "個項目"], [2, "聯盟"]],
+    }),
     title: `日職歷年全壘打王、打擊王、防禦率王｜日本職棒情報站`,
     h1: `歷年各項王者(${pastYears[pastYears.length - 1]}–${SEASON})`,
     desc: `日本職棒中央聯盟、太平洋聯盟 ${pastYears[pastYears.length - 1]} 至 ${SEASON} 年各項個人排行第一名:打擊率、全壘打、打點、安打、盜壘、上壘率、防禦率、勝投、三振、救援成功、中繼成功點。`,
@@ -745,6 +791,13 @@ function about() {
   page({
     path: "/about/",
     jsonLd: [crumbs([["日本職棒情報站", "/"], ["關於", "/about/"]])],
+    image: ogCard({
+      file: "about.png",
+      title: "關於本站與資料來源",
+      sub: "資料全部取自 npb.jp 官方成績頁,每天台灣時間清晨自動更新一次",
+      lines: [`收錄 ${n} 位選手的 ${SEASON} 年成績、${PIDX.size} 頁個人頁`,
+              `逐年紀錄回補到 ${pastYears[pastYears.length - 1]} 年`],
+    }),
     title: `關於本站與資料來源｜日本職棒情報站`,
     h1: "關於本站與資料來源",
     desc: `日本職棒情報站的資料來源、更新頻率、名字寫法的原則,以及這個站沒有收錄哪些資料與原因。`,
@@ -810,6 +863,7 @@ function main() {
     // pos 也要帶過去(已經轉成台灣字形的「內野手」)—— make_og.py 不重算一次字形,
     // 不然卡片上會印日文的「内野手」,跟頁面不一致
     [...PIDX.values()].map((e) => ({ id: e.p.id, zh: e.zh, slug: e.slug, pos: zhName(e.p.pos) }))));
+  writeFileSync(join(DIST, "og-pages.json"), JSON.stringify(ogCards, null, 1));
 
   const urls = pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n");
   writeFileSync(join(DIST, "sitemap.xml"),
