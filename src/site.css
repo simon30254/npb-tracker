@@ -189,3 +189,8 @@ table.stat.gr thead th { text-align: center; }
 }
 .g-hi { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); color: var(--accent); }
 .g-lo { background: color-mix(in srgb, var(--warn, #ff7a8a) 18%, var(--panel)); color: var(--warn, #ff7a8a); }
+
+/* 日本一與表彰。dt 窄一點 —— 值是人名,比欄位名重要。 */
+dl.kv.aw dt { color: var(--ink-3); }
+dl.kv.aw dd { font-weight: 600; }
+dl.kv.aw dd .lt { margin-left: 6px; font-weight: 400; color: var(--ink-3); font-size: 13px; }

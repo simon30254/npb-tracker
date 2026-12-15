@@ -27,6 +27,13 @@ const BASE = process.env.BASE_PATH || "/";
 const kanji = JSON.parse(readFileSync(join(ROOT, "scripts/kanji_zh.json"), "utf8"));
 // 姊妹站的旅日台灣球員(scripts/fetch_tw_players.py 每天更新)。缺檔也要建得起來。
 const SISTER = "https://players.clutchgtime.com";
+// 日本一與個人表彰(scripts/fetch_awards.py 每天更新,原始出處 npb.jp)。
+// 缺檔也要建得起來 —— 這是附加資訊,不是這個站的骨架。
+const AWARDS = existsSync(join(ROOT, "scripts/awards.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "scripts/awards.json"), "utf8")).years || []
+  : [];
+const AWARD_BY_YEAR = new Map(AWARDS.map((y) => [String(y.season), y]));
+
 const scouting = (existsSync(join(ROOT, "scripts/scouting.json"))
   ? JSON.parse(readFileSync(join(ROOT, "scripts/scouting.json"), "utf8")).reports || []
   : []).slice().sort((a, b) => (a.date < b.date ? 1 : -1));
@@ -352,6 +359,62 @@ function playerIndex() {
   return idx;
 }
 const PIDX = playerIndex();
+
+// 得獎者的名字在 npb.jp 的表彰頁上帶著全形空格(「佐藤 輝明」),名單頁沒有,
+// 所以比對前要把空白去掉 —— 這是這兩份資料之間唯一的差異,不需要別名表。
+const awardKey = (n) => String(n || "").normalize("NFKC").replace(/[\s　]/g, "");
+const LG_ZH = { cl: "中央聯盟", pl: "太平洋聯盟" };
+const AWARD_ZH = { mvp: "最有價值球員", roy: "最佳新人" };
+/** 這個人拿過的獎,新的在前。退休球員對不到名單是正常的,那種只會出現在年度頁上。 */
+const AWARDS_BY_PLAYER = (() => {
+  const m = new Map();
+  const push = (name, row) => {
+    const k = awardKey(name);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(row);
+  };
+  for (const y of AWARDS) {
+    const aw = y.awards || {};
+    for (const lg of ["cl", "pl"]) {
+      for (const [kind, list] of Object.entries(aw[lg] || {})) {
+        for (const x of list) push(x.name, { season: y.season, label: `${LG_ZH[lg]}${AWARD_ZH[kind] || kind}` });
+      }
+    }
+    for (const x of aw.sawamura || []) push(x.name, { season: y.season, label: "沢村榮治賞" });
+  }
+  for (const v of m.values()) v.sort((a, b) => b.season - a.season);
+  return m;
+})();
+
+/** 該年度的日本一與四個獎項。沢村賞從缺的年份資料是空陣列 —— 不要印「無」。 */
+function awardBlock(year) {
+  const y = AWARD_BY_YEAR.get(String(year));
+  if (!y) return "";
+  const nameLinkOfAward = (x) => {
+    const e = [...PIDX.values()].find((v) => awardKey(v.p.name_ja) === awardKey(x.name));
+    const zh = e ? e.zh : zhName(awardKey(x.name));
+    return e
+      ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(zh)}</a><span class="lt">${esc(x.team || "")}</span>`
+      : `${esc(zh)}<span class="lt">${esc(x.team || "")}</span>`;
+  };
+  const rows = [];
+  if (y.js?.champ) {
+    rows.push(["日本一", `${esc(y.js.champ)}${y.js.runner ? `　(${esc(y.js.result || "")} 勝 ${esc(y.js.runner)})` : ""}`]);
+  }
+  const aw = y.awards || {};
+  for (const lg of ["cl", "pl"]) {
+    for (const kind of ["mvp", "roy"]) {
+      const list = (aw[lg] || {})[kind];
+      if (list?.length) rows.push([`${LG_ZH[lg]}${AWARD_ZH[kind]}`, list.map(nameLinkOfAward).join("、")]);
+    }
+  }
+  if (aw.sawamura?.length) rows.push(["沢村榮治賞", aw.sawamura.map(nameLinkOfAward).join("、")]);
+  if (!rows.length) return "";
+  return `<section><h2>${year} 年日本一與個人表彰</h2>
+<dl class="kv aw">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
+<p class="note">日本一取自 npb.jp 的日本大賽歷年結果;個人表彰取自 npb.jp 的表彰頁,該頁只收錄 2002 年起的紀錄。
+沢村榮治賞有從缺的年份,從缺就不列這一行。</p></section>`;
+}
 const href = (p) => (PIDX.has(p) ? `${BASE}player/${encodeURIComponent(PIDX.get(p).slug)}/` : null);
 /** 排行榜那一列(只有名字字串)要連到個人頁,得先找回是誰 */
 const byNameTeam = new Map([...PIDX.values()].map((e) => [`${nkey(e.p.name_ja)}|${e.t.short}`, e]));
@@ -401,7 +464,7 @@ ${standingsTable(lg)}
 <h2>在日本職棒的台灣球員(${twPlayers.length})</h2>
 <p class="mates">${twPlayers.map((x) => `<a href="${SISTER}/player/${x.slug}/">${esc(x.name)}<span class="lt">${esc(x.org)}</span></a>`).join("")}</p>
 <p class="note">名字連到姊妹站<a href="${SISTER}/npb/">旅外球員情報站</a>,那邊有他們的逐場出賽與每日戰報。</p>
-</section>` : "") + hq.html;
+</section>` : "") + awardBlock(SEASON) + hq.html;
   page({
     path: "/",
     jsonLd: [
@@ -443,7 +506,7 @@ function yearNav(current) {
 function yearPage(y) {
   const d = JSON.parse(readFileSync(join(ARCHIVE, `npb_standings_${y}.json`), "utf8"));
   const champs = d.leagues.map((lg) => `${lg.name}${lg.teams[0].team}`).join("、");
-  const body = yearNav(y) + d.leagues.map((lg) => `<section>
+  const body = yearNav(y) + awardBlock(y) + d.leagues.map((lg) => `<section>
 <h2>${esc(lg.name)}　${y} 年最終戰績</h2>
 ${standingsTable(lg)}
 <h3 class="sub">個人排行(前十)</h3>
@@ -788,6 +851,14 @@ function playerPage(e) {
 ${rankBlock}
 ${statBlock("一軍", first)}
 ${statBlock("二軍", farm)}
+${(() => {
+      const aw = AWARDS_BY_PLAYER.get(awardKey(p.name_ja)) || [];
+      if (!aw.length) return "";
+      return `<section><h2>獲獎紀錄</h2><ul class="ranks">${
+        aw.map((a) => `<li><b>${a.season} 年　${esc(a.label)}</b></li>`).join("")
+      }</ul><p class="note">取自 npb.jp 的表彰頁,只收錄 2002 年起的最有價值球員、最佳新人與沢村榮治賞;
+其他獎項(最佳九人、金手套等)npb.jp 的表彰頁沒有逐年整理,本站不另外補。</p></section>`;
+    })()}
 ${gradeBlock(p, zh)}
 ${careerTables(p)}
 <section><h2>選手資料</h2>${kv([

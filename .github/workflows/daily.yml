@@ -29,6 +29,12 @@ jobs:
         continue-on-error: true
         run: python3 scripts/fetch_tw_players.py
 
+      # 日本一與個人表彰(選手頁的獲獎紀錄、年度頁的表彰欄用)。一年只變一次,
+      # 但每天多一個 22KB 的請求,比「記得在球季結束後手動跑一次」可靠。
+      - name: 更新日本一與個人表彰
+        continue-on-error: true
+        run: python3 scripts/fetch_awards.py
+
       # 產出只是為了擋下壞資料 —— build 掛掉就不要 commit,
       # 不然 Cloudflare Pages 會拿著壞資料重建一次站台
       - name: 試建一次並稽核(不提交 dist)
