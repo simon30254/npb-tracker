@@ -15,6 +15,7 @@
  * 球員名一律照 npb.jp 原文,不自行音譯(見 scripts/fetch_league.py 檔頭)。
  */
 import { mkdirSync, writeFileSync, readFileSync, readdirSync, cpSync, existsSync, rmSync } from "node:fs";
+import { buildGrades } from "./grades.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -45,6 +46,9 @@ const history = existsSync(join(ROOT, "public/data/history.json"))
   ? JSON.parse(readFileSync(join(ROOT, "public/data/history.json"), "utf8")).players || {}
   : {};
 const standings = JSON.parse(readFileSync(join(ROOT, "public/data/standings.json"), "utf8"));
+
+// 20-80 評分:league.json 現算,不連網也不寫檔(算式與門檻見 scripts/grades.mjs)
+const { grades: GRADES, norms: GRADE_NORMS } = buildGrades(league);
 const SEASON = standings.season;
 // 歷年戰績(scripts/fetch_standings.py --season YYYY 回補的 archive)。
 // 當季那一份就是首頁,所以這裡只收比當季舊的。
@@ -688,6 +692,30 @@ function reportsOf(p) {
   });
 }
 
+/** 20-80 評分表。**每一張都要帶著「這是什麼」一起出現** —— 一個沒有說明的
+ *  50/65 會被當成球探目測的評價,那是這個站最不想造成的誤會。 */
+function gradeBlock(p, zh) {
+  const g = GRADES.get(p.id);
+  if (!g) return "";
+  const one = (lv, d) => {
+    const ks = Object.keys(d.grades);
+    return `<h3>${esc(lv)}</h3><div class="tw"><table class="stat gr">
+<thead><tr>${ks.map((k) => `<th>${esc(k)}</th>`).join("")}</tr></thead>
+<tbody><tr>${ks.map((k) => {
+      const v = d.grades[k];
+      return `<td class="n"><span class="g${v >= 60 ? " g-hi" : v <= 40 ? " g-lo" : ""}">${v}</span></td>`;
+    }).join("")}</tr></tbody></table></div>
+<p class="note">常模為 ${d.n} 位${esc(lv)}球員的 ${SEASON} 年實際分布;${esc(zh)}本人樣本 ${esc(d.sample)} ${esc(d.unit)}。</p>`;
+  };
+  return `<section><h2>本站 20-80 評分</h2>
+${["一軍", "二軍"].filter((lv) => g[lv]).map((lv) => one(lv, g[lv])).join("")}
+<p class="note">50 為該層級的聯盟平均,每 10 分為一個標準差,取 5 分級距,夾在 20–80。
+<b>這是依聯盟分布計算的相對位置,不是球探目測的未來潛力</b>,兩者不可互換 ——
+本站沒有球探,算得出來的只有「已經發生的成績在這個層級裡站在哪裡」。
+一軍與二軍各算各的常模:二軍的 50 分跟一軍的不是同一件事。
+<a href="${BASE}about/#grades">算式與門檻</a></p></section>`;
+}
+
 function playerPage(e) {
   const { p, t, zh, ranks } = e;
   const scs = reportsOf(p);
@@ -748,6 +776,7 @@ function playerPage(e) {
 ${rankBlock}
 ${statBlock("一軍", first)}
 ${statBlock("二軍", farm)}
+${gradeBlock(p, zh)}
 ${careerTables(p)}
 <section><h2>選手資料</h2>${kv([
       ["日文原名", zh === p.name_ja ? "" : p.name_ja],   // 值會被 esc(),lang 標在 dd 上(見 kv 的 jaKeys) ["球隊", t.zh], ["守備位置", zhName(p.pos)], ["背號", p.no],
@@ -881,6 +910,24 @@ function about() {
         gaps.map((g) => `${g.year} 年${g.team}${g.level}${g.group}`).join("、")}。`
       : "目前沒有。每次抓取都會記錄抓不到的來源頁,有缺漏會列在這裡。"}</p></section>
 
+<section id="grades"><h2>20-80 評分怎麼算</h2>
+<p class="lead">球員頁上那張 50/65/35 的表。<b>這不是球探評分。</b>真正的球探評分是人看出來的未來潛力
+(工具、身體、年齡曲線);這裡算的是<b>已經發生的成績在這個層級裡的相對位置</b>,兩件事不一樣。
+本站沒有球探,所以只做算得出來的那一半,並且把算式寫在這裡。</p>
+${kv([
+      ["公式", "評分 = 50 + 10 × z 分數,取 5 分級距,夾在 20–80"],
+      ["常模", `${SEASON} 年該層級的實際分布。一軍與二軍各算各的 —— 二軍的 50 分跟一軍的不是同一件事`],
+      ["常模門檻", `一軍 ${GRADE_NORMS.一軍.hitting?._n ?? 0} 位打者(300 打席以上)、${GRADE_NORMS.一軍.pitching?._n ?? 0} 位投手(50 局以上);`
+        + `二軍 ${GRADE_NORMS.二軍.hitting?._n ?? 0} 位打者(200 打席以上)、${GRADE_NORMS.二軍.pitching?._n ?? 0} 位投手(40 局以上)`],
+      ["評分門檻", "本人樣本一軍 100 打席 / 20 局、二軍 80 打席 / 15 局以上才給分,不足就不列"],
+      ["打者五項", "打擊(打擊率)、力量(長打率−打擊率)、選球(四壞÷打席)、接觸(三振÷打席,取負)、整體(OPS)"],
+      ["投手五項", "三振(每 9 局)、控球(每 9 局四壞,取負)、壓制(防禦率,取負)、被長打(每 9 局被全壘打,取負)、整體(WHIP,取負)"],
+      ["為什麼用率值", "用全壘打「支數」這種累積量,出賽少的人會被不公平低估"],
+      ["WHIP 自己算", "npb.jp 不公布 WHIP,本站用(被安打+四壞)÷投球局數算出來"],
+    ])}
+<p class="note">同一套算式與項目定義也用在姊妹站<a href="${SISTER}/">旅外球員情報站</a>上 ——
+同一個人在兩個站看到不同的評分會很難解釋,所以兩邊刻意一致。</p></section>
+
 <section><h2>這個站沒有什麼</h2>
 <p class="lead"><b>年薪與球速。</b>這兩個是搜尋量很高的題目,但 npb.jp 不公布,
 而媒體的推定年俸各家不同 —— 與其填一個不知道哪來的數字,不如空著。</p>
@@ -959,6 +1006,7 @@ ${first ? `<br>${SEASON} 年一軍:<b>${esc(first)}</b>` : ""}${farm ? `<br>${SE
 <p class="sc-date">${esc(r.date)} 發布</p>
 <section><h2>${esc(r.title)}</h2><p class="lead sc-verdict">${esc(r.verdict)}</p>
 ${r.body.map((x) => `<p>${esc(x)}</p>`).join("\n")}</section>
+${gradeBlock(p, zh)}
 ${r.watch?.length ? `<section><h2>接下來看什麼</h2><ul class="ranks">${r.watch.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
 ${careerTables(p)}
 <section><h2>這份報告的材料</h2>
@@ -1059,7 +1107,8 @@ function main() {
 - [首頁:${SEASON} 年兩聯盟戰績與個人排行](${ORIGIN}/)
 - [個人排行榜](${ORIGIN}/leaders/): 兩聯盟 11 個項目的前十名
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
-- [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理${scouting.length ? `
+- [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
+- 20-80 評分:球員頁上的五項評分由本站依**該層級當季的實際分布**計算(50 = 聯盟平均,每 10 分一個標準差),**不是球探目測的未來潛力**;算式、門檻與常模人數寫在 [關於本站](${ORIGIN}/about/#grades)${scouting.length ? `
 - [台灣球員球探報告](${ORIGIN}/scouting/): ${scouting.length} 位在日台將的逐位分析,材料只有 npb.jp 的公開成績` : ""}
 - [關於本站與資料來源](${ORIGIN}/about/)
 ${league.teams.map((t) => `- [${t.zh}](${ORIGIN}/team/${t.code}/): ${t.players.length} 位選手的一軍、二軍成績`).join("\n")}

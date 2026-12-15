@@ -178,3 +178,14 @@ ul.ranks li { background: var(--panel); border-left: 3px solid var(--accent-2); 
 
 /* 生涯通算列 */
 table.stat tr.total th.sticky-l, table.stat tr.total td { background: var(--panel); font-weight: 600; border-top: 2px solid var(--line); }
+
+/* 20-80 評分。數字要比欄位名醒目 —— 這張表的重點是那五個數字本身。 */
+table.stat.gr td.n { text-align: center; }
+table.stat.gr thead th { text-align: center; }
+.g {
+  display: inline-block; min-width: 2.4em; padding: 3px 6px; border-radius: 6px;
+  background: var(--row-alt); font-weight: 700; font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.g-hi { background: color-mix(in srgb, var(--accent) 22%, var(--panel)); color: var(--accent); }
+.g-lo { background: color-mix(in srgb, var(--warn, #ff7a8a) 18%, var(--panel)); color: var(--warn, #ff7a8a); }
