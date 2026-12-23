@@ -27,6 +27,15 @@ const BASE = process.env.BASE_PATH || "/";
 const kanji = JSON.parse(readFileSync(join(ROOT, "scripts/kanji_zh.json"), "utf8"));
 // 姊妹站的旅日台灣球員(scripts/fetch_tw_players.py 每天更新)。缺檔也要建得起來。
 const SISTER = "https://players.clutchgtime.com";
+// 生涯通算(scripts/fetch_career.py,npb.jp 個人年度別成績)。**只有一軍**;
+// 二軍仍由 history.json 負責。缺檔就退回原本的「本站收錄範圍合計」。
+const CAREER = existsSync(join(ROOT, "public/data/career.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "public/data/career.json"), "utf8")).players || {}
+  : {};
+// 歷年球團寫法 → 中文短名(含改名前的舊名)。對不到就原樣印出來,稽核時看得見。
+const TEAM_JA = JSON.parse(readFileSync(join(ROOT, "scripts/team_ja_zh.json"), "utf8")).map || {};
+const teamZh = (ja) => TEAM_JA[String(ja || "").trim()] || ja || "";
+
 // 日本一與個人表彰(scripts/fetch_awards.py 每天更新,原始出處 npb.jp)。
 // 缺檔也要建得起來 —— 這是附加資訊,不是這個站的骨架。
 const AWARDS = existsSync(join(ROOT, "scripts/awards.json"))
@@ -695,13 +704,48 @@ function careerRow(list, grp) {
   // 註:合計的防禦率用自責分重算,所以單季的「----」(無法計算)不會汙染它
 }
 
+/** 一軍的逐年表。資料來自 npb.jp 的個人年度別成績頁 —— 它涵蓋整個生涯,
+ *  而且最後一列的「通算」是 npb.jp 自己算的,不是本站加總的。
+ *  這一頁還有球團成績頁沒有的分項(二三壘打、犧打犧飛、死球),所以上壘率與
+ *  長打率可以直接給,不必像二軍那樣留空。 */
+function careerFirstTeam(p) {
+  const c = CAREER[p.id];
+  if (!c) return "";
+  const out = [];
+  for (const [grp, cols, label] of [["pitching", PIT_COLS, "投手"], ["hitting", BAT_COLS, "打擊"]]) {
+    const src = c[grp === "pitching" ? "pitching" : "batting"];
+    if (!src || !src.years?.length) continue;
+    // 投手的打擊表多半整排 0(指名打擊制),沒有打席就不畫
+    if (grp === "hitting" && !src.years.some((y) => Number(y.pa) > 0)) continue;
+    const val = (r, k) => {
+      if (k === "ops") {
+        const o = Number(r.obp), g = Number(r.slg);
+        return Number.isFinite(o) && Number.isFinite(g) ? (o + g).toFixed(3).replace(/^0/, "") : null;
+      }
+      return r[k];
+    };
+    const row = (label2, team, r, cls) =>
+      `<tr${cls ? ` class="${cls}"` : ""}><th class="sticky-l">${esc(label2)}</th><td>${esc(team)}</td>`
+      + cols.map(([k]) => `<td class="n">${cell(val(r, k))}</td>`).join("") + `</tr>`;
+    out.push(`<h3>一軍　${esc(label)}</h3><div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">年度</th><th>球隊</th>${cols.map(([, n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
+<tbody>${src.years.map((y) => row(y.year, teamZh(y.team), y)).join("")}
+${src.total ? row("通算", `${src.years.length} 季`, src.total, "total") : ""}</tbody></table></div>`);
+  }
+  return out.join("");
+}
+
 function careerTables(p) {
   const years = { ...(history[p.id] || {}) };
   if (p.stats) years[String(SEASON)] = p.stats;
   const ys = Object.keys(years).sort();
   if (ys.length <= 1 && !history[p.id]) return "";   // 只有當季就不畫,上面已經有了
   const out = [];
-  for (const level of ["一軍", "二軍"]) {
+  const firstTeam = careerFirstTeam(p);
+  if (firstTeam) out.push(firstTeam);
+  // career.json 有這個人就不要再用 history 畫一次一軍 —— 畫兩張一軍表,
+  // 而且數字還可能因為涵蓋年份不同而對不起來,是最糟的一種「資料很多」。
+  for (const level of (firstTeam ? ["二軍"] : ["一軍", "二軍"])) {
     for (const [grp, cols, label] of [["pitching", PIT_COLS, "投手"], ["hitting", BAT_COLS, "打擊"]]) {
       const rows = ys.filter((y) => years[y]?.[level]?.[grp])
         .filter((y) => grp !== "hitting" || (years[y][level][grp].pa || 0) > 0);
@@ -726,11 +770,16 @@ function careerTables(p) {
     }
   }
   if (!out.length) return "";
+  const firstNote = firstTeam
+    ? `<b>一軍</b>的逐年與通算取自 npb.jp 的個人年度別成績頁,涵蓋整個生涯;
+「通算」那一列是 npb.jp 自己算的數字,不是本站加總的。球團名用當年的寫法對照成中文短名(改名前的舊名也對照)。`
+    : `一軍逐年由 npb.jp 各年度球團成績頁回補,最早到 ${pastYears[pastYears.length - 1]} 年,合計只涵蓋這個範圍。`;
   return `<section><h2>逐年成績</h2>${out.join("")}
-<p class="note">${pastYears[pastYears.length - 1]}–${SEASON - 1} 由 npb.jp 各年度球團成績頁回補;當年效力的球隊以該年度為準。
-合計那一列只涵蓋本站收錄的年份(最早 ${pastYears[pastYears.length - 1]} 年),球員在那之前的成績不在內;
-打擊率與防禦率是用加總後的安打/打數、自責分/局數重算,不是把各年的比率平均;
-上壘率、長打率、OPS 需要二三壘安打與犧牲打等分項,npb.jp 的球團成績頁沒有,所以留空。
+<p class="note">${firstNote}
+<b>二軍</b>由 npb.jp 各年度球團成績頁回補(${pastYears[pastYears.length - 1]}–${SEASON}),
+<b>合計那一列只涵蓋這個範圍</b>,不是二軍的生涯通算 —— npb.jp 沒有二軍的個人年度別成績頁。
+二軍的打擊率與防禦率是用加總後的安打/打數、自責分/局數重算,不是把各年的比率平均;
+上壘率、長打率、OPS 需要二三壘打與犧牲打等分項,球團成績頁沒有,所以留空。
 同名球員無法確定是哪一位的,一律不列(目前 12 人)。</p></section>`;
 }
 
