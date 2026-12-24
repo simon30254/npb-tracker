@@ -27,6 +27,12 @@ const BASE = process.env.BASE_PATH || "/";
 const kanji = JSON.parse(readFileSync(join(ROOT, "scripts/kanji_zh.json"), "utf8"));
 // 姊妹站的旅日台灣球員(scripts/fetch_tw_players.py 每天更新)。缺檔也要建得起來。
 const SISTER = "https://players.clutchgtime.com";
+// 公式戦賽程(scripts/fetch_schedule.py)。季外抓到的是下一個球季 —— 那正是
+// 這段時間有人在查的東西。缺檔就不建賽程頁,其餘照常。
+const SCHED = existsSync(join(ROOT, "public/data/schedule.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "public/data/schedule.json"), "utf8"))
+  : null;
+
 // 生涯通算(scripts/fetch_career.py,npb.jp 個人年度別成績)。**只有一軍**;
 // 二軍仍由 history.json 負責。缺檔就退回原本的「本站收錄範圍合計」。
 const CAREER = existsSync(join(ROOT, "public/data/career.json"))
@@ -108,6 +114,7 @@ const ogCard = (spec) => { ogCards.push(spec); return `og/${spec.file}`; };
 
 // 導覽列上的「球探報告」:還沒有報告的時候不要掛一個空頁的連結出去(稽核會抓死連結)
 const SCOUT_NAV = scouting.length ? `<a href="${BASE}scouting/">球探報告</a>` : "";
+const SCHED_NAV = SCHED?.games?.length ? `<a href="${BASE}schedule/">賽程</a>` : "";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pages = [];
 
@@ -122,7 +129,9 @@ function zhName(ja) {
   let out = "";
   for (const ch of (ja || "").normalize("NFKC")) {
     if (ch === "々") { out += out.slice(-1); continue; }   // 佐々木 → 佐佐木
-    if (WATCH.includes(ch) && !warned.has(ch)) {
+    // 已經收進對照表的就不用再喊 —— WATCH 是「出現了要有人決定」的清單,
+    // 決定完(寫進 kanji_zh.json)之後還在喊,只會讓人以為警告不用理。
+    if (WATCH.includes(ch) && !kanji.map[ch] && !warned.has(ch)) {
       warned.add(ch);
       console.log(`  [字形] 「${ch}」(出現在 ${ja})還沒收進 kanji_zh.json,先照原字輸出`);
     }
@@ -171,7 +180,7 @@ ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</sc
 <body>
 <header class="top">
   <a class="brand" href="${BASE}"><img src="${BASE}logo.svg" alt="" width="26" height="26">日本職棒情報站</a>
-  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a><a href="${BASE}players/">選手</a>${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
+  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a><a href="${BASE}players/">選手</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
 </header>
 <main>
 ${crumb ? `<nav class="crumb" aria-label="breadcrumb">${crumb.map(([n, u], i) =>
@@ -182,7 +191,7 @@ ${body}
 <footer>
   <nav class="ft-nav">
     <a href="${BASE}">${SEASON} 年戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a>
-    <a href="${BASE}players/">選手一覽</a>${SCOUT_NAV}${pastYears.map((y) => `<a href="${BASE}standings/${y}/">${y}</a>`).join("")}
+    <a href="${BASE}players/">選手一覽</a>${SCHED_NAV}${SCOUT_NAV}${pastYears.map((y) => `<a href="${BASE}standings/${y}/">${y}</a>`).join("")}
     <a href="${BASE}about/">關於本站</a><a href="${SISTER}/">旅外球員情報站</a>
   </nav>
   <p>資料來源:日本野球機構(npb.jp)官方成績頁,${esc(SEASON)} 球季,擷取於 ${esc((league.fetched_at || "").slice(0, 10))}。</p>
@@ -1186,6 +1195,132 @@ ${rows ? `<ul class="sc-list">${rows}</ul>` : "<p class=\"note\">還沒有報告
 }
 
 // ---------------------------------------------------------------------------
+// 賽程 /schedule/、/schedule/{年-月}/、/schedule/{球團代碼}/
+//
+// 為什麼不是照抄 npb.jp:照抄等於做一個比它更差的它。這裡對台灣讀者多三件
+// 官方沒有的東西 —— 繁體中文隊名與球場、**台灣時間**(日本早一小時),
+// 以及每一隊都連得到本站的球團頁(那一隊現在的成績與選手)。
+// ---------------------------------------------------------------------------
+const WEEK = ["日", "一", "二", "三", "四", "五", "六"];
+const SCODE = new Map(league.teams.map((t) => [t.short, t.code]));
+const sTeam = (short) => {
+  const code = SCODE.get(short);
+  return code ? `<a href="${BASE}team/${code}/">${esc(short)}</a>` : esc(short);
+};
+
+function gameTable(games, { showTeam = true } = {}) {
+  // npb.jp 的開賽時間是賽程公布之後才陸續補上的(2026-12 查 2027 年:868 場
+  // 一場都還沒有)。整欄都是「—」只是噪音,所以沒有任何一場有時間就不畫這一欄。
+  const anyTime = games.some((g) => g.tw);
+  const byDate = new Map();
+  for (const g of games) {
+    if (!byDate.has(g.date)) byDate.set(g.date, []);
+    byDate.get(g.date).push(g);
+  }
+  return `<div class="tw"><table class="stat sched">
+<thead><tr><th class="sticky-l">日期</th>${anyTime ? "<th>台灣時間</th>" : ""}${showTeam ? "<th>客隊</th><th>主隊</th>" : "<th>對戰</th>"}<th>球場</th></tr></thead>
+<tbody>${[...byDate].map(([d, gs]) => {
+    const dt = new Date(`${d}T00:00:00+09:00`);
+    const label = `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}<span class="wk">（${WEEK[dt.getUTCDay()]}）</span>`;
+    return gs.map((g, i) => `<tr>${i === 0
+      ? `<th class="sticky-l" rowspan="${gs.length}">${label}</th>` : ""}
+${anyTime ? `<td class="n">${esc(g.tw || "—")}</td>` : ""}
+${showTeam ? `<td>${sTeam(g.away)}</td><td>${sTeam(g.home)}</td>`
+      : `<td>${sTeam(g.away)} <span class="lt">＠</span> ${sTeam(g.home)}</td>`}
+<td>${esc(zhName(g.place || ""))}${g.note ? `<span class="lt">${esc(g.note)}</span>` : ""}</td></tr>`).join("");
+  }).join("")}</tbody></table></div>`;
+}
+
+const schedNote = (season) => {
+  const games = SCHED?.games || [];
+  const anyTime = games.some((g) => g.tw);
+  const fromPage = games.filter((g) => g.place_from === "page").length;
+  return `<p class="note">公式戰(例行賽)賽程,取自 npb.jp 的 ${season} 年月份賽程頁。
+${anyTime
+    ? "<b>表上是台灣時間</b> —— 日本比台灣早一小時,官方表寫的是日本時間,這裡已經換算過。"
+    : "<b>開賽時間 npb.jp 還沒公布</b>(通常在球季開打前才陸續補上),所以表上沒有時間欄;公布之後本站會自動帶入,並換算成台灣時間。"}
+球場:npb.jp 的賽程頁<b>只有在不是主隊常用球場時才印出球場名</b>(${season} 年 ${games.length} 場裡有 ${fromPage} 場),
+其餘由主隊的主場補上 —— 這一部分是本站推得的,不是官方表寫的。沒有通用中文名的球場留日文原名,不自行音譯。
+賽程會因天候改期,實際開賽時間以球團公告為準。</p>`;
+};
+
+function schedulePages() {
+  if (!SCHED?.games?.length) return;
+  const season = SCHED.season;
+  const games = SCHED.games;
+  const months = [...new Set(games.map((g) => g.date.slice(0, 7)))].sort();
+  // 開賽時間還沒公布的時候,標題不要寫「(台灣時間)」—— 那是一個頁面上
+  // 還沒有的東西,點進來看不到就是標題殺人。
+  const TW = games.some((g) => g.tw) ? "(台灣時間)" : "";
+  const opening = games.filter((g) => g.date === games[0].date);
+  const mLabel = (m) => `${Number(m.slice(5, 7))} 月`;
+
+  // --- 總覽
+  page({
+    path: "/schedule/",
+    crumb: [["首頁", "/"], ["賽程", ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["賽程", "/schedule/"]])],
+    image: ogCard({
+      file: "schedule.png",
+      title: `${season} 年日職賽程`,
+      sub: `開幕 ${opening[0].date.slice(5).replace("-", " 月 ")} 日・全季 ${games.length} 場`,
+      stats: [[games.length, "場"], [months.length, "個月"], [12, "球團"]],
+    }),
+    title: `${season} 年日本職棒賽程表${TW}｜日本職棒情報站`,
+    h1: `${season} 年日本職棒賽程`,
+    desc: `${season} 年日本職棒公式戰完整賽程,全季 ${games.length} 場、${Number(games[0].date.slice(5, 7))} 月 ${Number(games[0].date.slice(8, 10))} 日開幕。隊名與球場為繁體中文${TW ? ",時間已換算成台灣時間" : ";開賽時間 npb.jp 尚未公布"}。`,
+    body: `<p class="lead">${season} 年公式戰全季 <b>${games.length} 場</b>,
+從 ${esc(games[0].date)} 開幕到 ${esc(games[games.length - 1].date)}。${TW ? "表上的時間是<b>台灣時間</b>。" : "開賽時間 npb.jp 還沒公布,公布後本站會自動帶入並換算成台灣時間。"}</p>
+<section><h2>開幕戰(${esc(games[0].date)})</h2>${gameTable(opening)}</section>
+<section><h2>依月份</h2><p class="mates">${months.map((m) =>
+      `<a href="${BASE}schedule/${m}/">${esc(mLabel(m))}<span class="lt">${games.filter((g) => g.date.startsWith(m)).length} 場</span></a>`).join("")}</p></section>
+<section><h2>依球團</h2><p class="mates">${league.teams.map((t) =>
+      `<a href="${BASE}schedule/${t.code}/">${esc(t.zh)}</a>`).join("")}</p></section>
+${schedNote(season)}`,
+  });
+
+  // --- 每個月
+  for (const m of months) {
+    const gs = games.filter((g) => g.date.startsWith(m));
+    const i = months.indexOf(m);
+    page({
+      path: `/schedule/${m}/`,
+      crumb: [["首頁", "/"], ["賽程", "schedule/"], [mLabel(m), ""]],
+      jsonLd: [crumbs([["日本職棒情報站", "/"], ["賽程", "/schedule/"], [`${season} 年${mLabel(m)}`, `/schedule/${m}/`]])],
+      title: `${season} 年 ${mLabel(m)}日職賽程${TW}｜日本職棒情報站`,
+      h1: `${season} 年 ${mLabel(m)}日本職棒賽程`,
+      desc: `${season} 年 ${mLabel(m)}日本職棒公式戰賽程共 ${gs.length} 場,隊名與球場為繁體中文${TW ? ",時間已換算成台灣時間" : ";開賽時間 npb.jp 尚未公布"}。`,
+      body: `<p class="lead">${mLabel(m)}共 <b>${gs.length} 場</b>${TW ? ",時間為<b>台灣時間</b>" : ""}。</p>
+<nav class="years">${months.map((x) => x === m ? `<b>${esc(mLabel(x))}</b>` : `<a href="${BASE}schedule/${x}/">${esc(mLabel(x))}</a>`).join("")}</nav>
+${gameTable(gs)}
+${schedNote(season)}
+<p class="more">${i > 0 ? `<a href="${BASE}schedule/${months[i - 1]}/">← ${esc(mLabel(months[i - 1]))}</a>　` : ""}
+<a href="${BASE}schedule/">全年賽程</a>${i < months.length - 1 ? `　<a href="${BASE}schedule/${months[i + 1]}/">${esc(mLabel(months[i + 1]))} →</a>` : ""}</p>`,
+    });
+  }
+
+  // --- 每一隊
+  for (const t of league.teams) {
+    const gs = games.filter((g) => g.home === t.short || g.away === t.short);
+    if (!gs.length) continue;
+    const home = gs.filter((g) => g.home === t.short).length;
+    page({
+      path: `/schedule/${t.code}/`,
+      crumb: [["首頁", "/"], ["賽程", "schedule/"], [t.zh, ""]],
+      jsonLd: [crumbs([["日本職棒情報站", "/"], ["賽程", "/schedule/"], [`${t.zh} ${season} 賽程`, `/schedule/${t.code}/`]])],
+      title: `${t.short} ${season} 年賽程表${TW}｜日本職棒情報站`,
+      h1: `${t.zh} ${season} 年賽程`,
+      desc: `${t.zh}(${t.ja})${season} 年公式戰賽程共 ${gs.length} 場,其中主場 ${home} 場。對手與球場為繁體中文${TW ? ",時間已換算成台灣時間" : ";開賽時間 npb.jp 尚未公布"}。`,
+      body: `<p class="lead"><a href="${BASE}team/${t.code}/">${esc(t.zh)}</a>${season} 年公式戰
+<b>${gs.length} 場</b>(主場 ${home} 場、客場 ${gs.length - home} 場)${TW ? ",時間為<b>台灣時間</b>" : ""}。</p>
+${gameTable(gs, { showTeam: false })}
+${schedNote(season)}
+<p class="more"><a href="${BASE}team/${t.code}/">${esc(t.zh)}的成績與選手名單 →</a>　<a href="${BASE}schedule/">全年賽程 →</a></p>`,
+    });
+  }
+}
+
+// ---------------------------------------------------------------------------
 function main() {
   if (existsSync(DIST)) rmSync(DIST, { recursive: true });
   mkdirSync(DIST, { recursive: true });
@@ -1203,6 +1338,7 @@ function main() {
   for (const t of league.teams) teamPage(t);
   for (const e of PIDX.values()) playerPage(e);
   if (scouting.length) { scoutingIndex(); scoutingPages(); }
+  schedulePages();
 
   // lastmod 用資料擷取日,不是 build 時間 —— build 每天都會跑,但資料沒變的話
   // 告訴爬蟲「今天改過」是假訊號,連著幾次之後它就不信了。

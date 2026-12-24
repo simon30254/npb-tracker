@@ -1,0 +1,8710 @@
+{
+ "season": 2027,
+ "fetched_at": "2026-12-24T05:41:28+00:00",
+ "source": "npb.jp /games/2027/schedule_MM_detail.html",
+ "_說明": "公式戦(例行賽)賽程。tw 是台灣時間(比日本早一小時),官方表沒有這一欄。score 只有已結束的場次才有。球場沒有通用中文名的留日文原名,不自行音譯。交流戰與主場輪替照官方表,本站不另外標記。",
+ "unknown_places": [
+  "ひたちなか",
+  "ハードオフ新潟",
+  "倉敷",
+  "前橋",
+  "北九州",
+  "富山",
+  "山形市",
+  "岐阜",
+  "弘前",
+  "松山",
+  "熊本",
+  "盛岡",
+  "県営大宮",
+  "秋田",
+  "豊橋",
+  "郡山",
+  "金沢",
+  "長崎",
+  "静岡",
+  "鹿児島"
+ ],
+ "games": [
+  {
+   "date": "2027-03-26",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-26",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-26",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-26",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-26",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-26",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-27",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-27",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-27",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-27",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-27",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-27",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-28",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-28",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-28",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-28",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-28",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-28",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-30",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-30",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-30",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-30",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-30",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-30",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-31",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-31",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-31",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-31",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-31",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-03-31",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-01",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-01",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-01",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-01",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-01",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-01",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-02",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-02",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-02",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-02",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-02",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-02",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-03",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-03",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-03",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-03",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-03",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-03",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-04",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-04",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-04",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-04",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-04",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-04",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-06",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-06",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-06",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-06",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-06",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-06",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-07",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-07",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-07",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-07",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-07",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-07",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-08",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-08",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-08",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-08",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-08",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-09",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-09",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-09",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-09",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-09",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-10",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-10",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-10",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-10",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-10",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-10",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-11",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-11",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-11",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-11",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-11",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-11",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-13",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-13",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-13",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-13",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-13",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-13",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "松山",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-14",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-14",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-14",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-14",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-14",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-15",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-15",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-15",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "北九州",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-15",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-16",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-16",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-16",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-16",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-16",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-16",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-17",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-17",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-17",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-17",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-17",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-17",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-18",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-18",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-18",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-18",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-18",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-18",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-20",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-20",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "長崎",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-20",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-20",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-20",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-20",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-21",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-21",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-21",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-21",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-21",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-22",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-22",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-22",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-22",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-23",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-23",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-23",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-23",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-23",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-23",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-24",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-24",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-24",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-24",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-24",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-24",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-25",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-25",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-25",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-25",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-25",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-25",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-27",
+   "home": "中日",
+   "away": "廣島",
+   "place": "岐阜",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-27",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-27",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-27",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-27",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-27",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-28",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-28",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-28",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-28",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-28",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-28",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-29",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-29",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-29",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-29",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-29",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-29",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-30",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-30",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-30",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-04-30",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-01",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-01",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-01",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-01",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-01",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-01",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-02",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-02",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-02",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-02",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-02",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-02",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-03",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-03",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-03",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-03",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-03",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-03",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-04",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-04",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-04",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-04",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-04",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-04",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-05",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-05",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-05",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-05",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-05",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-05",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-07",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-07",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-07",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-07",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-07",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "静岡",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-08",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-08",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-08",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-08",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-08",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-08",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-09",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-09",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-09",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-09",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-09",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-09",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-11",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "ハードオフ新潟",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-11",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-11",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-11",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-11",
+   "home": "西武",
+   "away": "羅德",
+   "place": "県営大宮",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-11",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "倉敷",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-12",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-12",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-12",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-12",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-12",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-13",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-13",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-13",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-13",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-13",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-13",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-14",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-14",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-14",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-14",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-14",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-15",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-15",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-15",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-15",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-15",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-15",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-16",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-16",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-16",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-16",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-16",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-16",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-18",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-18",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "豊橋",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-18",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-18",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-18",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-18",
+   "home": "西武",
+   "away": "樂天",
+   "place": "前橋",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-19",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-19",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-19",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-19",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "Hotto Motto 神戶",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-19",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-19",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-20",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-20",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "Hotto Motto 神戶",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-20",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-21",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-21",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-21",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-21",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-21",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-22",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-22",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-22",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-22",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-22",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "熊本",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-22",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-23",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-23",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-23",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-23",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-23",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "鹿児島",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-23",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-25",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-25",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "ひたちなか",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-25",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-25",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-25",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-25",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-26",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-26",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-26",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-26",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-26",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-27",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-27",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-27",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-28",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-28",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-28",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-28",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-28",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-29",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-29",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-29",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-29",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-29",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-29",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-30",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-30",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-30",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-30",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-30",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-05-30",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-01",
+   "home": "日本火腿",
+   "away": "阪神",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-01",
+   "home": "樂天",
+   "away": "DeNA",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-01",
+   "home": "歐力士",
+   "away": "廣島",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-01",
+   "home": "羅德",
+   "away": "巨人",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-01",
+   "home": "西武",
+   "away": "養樂多",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-01",
+   "home": "軟銀",
+   "away": "中日",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-02",
+   "home": "日本火腿",
+   "away": "阪神",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-02",
+   "home": "樂天",
+   "away": "DeNA",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-02",
+   "home": "歐力士",
+   "away": "廣島",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-02",
+   "home": "羅德",
+   "away": "巨人",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-02",
+   "home": "西武",
+   "away": "養樂多",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-02",
+   "home": "軟銀",
+   "away": "中日",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-03",
+   "home": "日本火腿",
+   "away": "阪神",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-03",
+   "home": "樂天",
+   "away": "DeNA",
+   "place": "郡山",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-03",
+   "home": "歐力士",
+   "away": "廣島",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-03",
+   "home": "羅德",
+   "away": "巨人",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-03",
+   "home": "西武",
+   "away": "養樂多",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-03",
+   "home": "軟銀",
+   "away": "中日",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-04",
+   "home": "DeNA",
+   "away": "西武",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-04",
+   "home": "中日",
+   "away": "歐力士",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-04",
+   "home": "巨人",
+   "away": "日本火腿",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-04",
+   "home": "廣島",
+   "away": "軟銀",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-04",
+   "home": "阪神",
+   "away": "羅德",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-04",
+   "home": "養樂多",
+   "away": "樂天",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-05",
+   "home": "DeNA",
+   "away": "西武",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-05",
+   "home": "中日",
+   "away": "歐力士",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-05",
+   "home": "巨人",
+   "away": "日本火腿",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-05",
+   "home": "廣島",
+   "away": "軟銀",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-05",
+   "home": "阪神",
+   "away": "羅德",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-05",
+   "home": "養樂多",
+   "away": "樂天",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-06",
+   "home": "DeNA",
+   "away": "西武",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-06",
+   "home": "中日",
+   "away": "歐力士",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-06",
+   "home": "巨人",
+   "away": "日本火腿",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-06",
+   "home": "廣島",
+   "away": "軟銀",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-06",
+   "home": "阪神",
+   "away": "羅德",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-06",
+   "home": "養樂多",
+   "away": "樂天",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-07",
+   "home": "DeNA",
+   "away": "西武",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-07",
+   "home": "阪神",
+   "away": "羅德",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-08",
+   "home": "日本火腿",
+   "away": "廣島",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-08",
+   "home": "樂天",
+   "away": "中日",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-08",
+   "home": "歐力士",
+   "away": "DeNA",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-08",
+   "home": "羅德",
+   "away": "養樂多",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-08",
+   "home": "西武",
+   "away": "阪神",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-08",
+   "home": "軟銀",
+   "away": "巨人",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-09",
+   "home": "日本火腿",
+   "away": "廣島",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-09",
+   "home": "樂天",
+   "away": "中日",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-09",
+   "home": "歐力士",
+   "away": "DeNA",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-09",
+   "home": "羅德",
+   "away": "養樂多",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-09",
+   "home": "西武",
+   "away": "阪神",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-09",
+   "home": "軟銀",
+   "away": "巨人",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-10",
+   "home": "日本火腿",
+   "away": "廣島",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-10",
+   "home": "樂天",
+   "away": "中日",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-10",
+   "home": "歐力士",
+   "away": "DeNA",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-10",
+   "home": "羅德",
+   "away": "養樂多",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-10",
+   "home": "西武",
+   "away": "阪神",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-10",
+   "home": "軟銀",
+   "away": "巨人",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-11",
+   "home": "日本火腿",
+   "away": "養樂多",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-11",
+   "home": "樂天",
+   "away": "阪神",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-11",
+   "home": "歐力士",
+   "away": "巨人",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-11",
+   "home": "羅德",
+   "away": "廣島",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-11",
+   "home": "西武",
+   "away": "中日",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-11",
+   "home": "軟銀",
+   "away": "DeNA",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-12",
+   "home": "日本火腿",
+   "away": "養樂多",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-12",
+   "home": "樂天",
+   "away": "阪神",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-12",
+   "home": "歐力士",
+   "away": "巨人",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-12",
+   "home": "羅德",
+   "away": "廣島",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-12",
+   "home": "西武",
+   "away": "中日",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-12",
+   "home": "軟銀",
+   "away": "DeNA",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-13",
+   "home": "日本火腿",
+   "away": "養樂多",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-13",
+   "home": "樂天",
+   "away": "阪神",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-13",
+   "home": "歐力士",
+   "away": "巨人",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-13",
+   "home": "羅德",
+   "away": "廣島",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-13",
+   "home": "西武",
+   "away": "中日",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-13",
+   "home": "軟銀",
+   "away": "DeNA",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-14",
+   "home": "樂天",
+   "away": "阪神",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-14",
+   "home": "羅德",
+   "away": "廣島",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-15",
+   "home": "DeNA",
+   "away": "日本火腿",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-15",
+   "home": "中日",
+   "away": "羅德",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-15",
+   "home": "巨人",
+   "away": "樂天",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-15",
+   "home": "廣島",
+   "away": "西武",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-15",
+   "home": "阪神",
+   "away": "軟銀",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-15",
+   "home": "養樂多",
+   "away": "歐力士",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-16",
+   "home": "DeNA",
+   "away": "日本火腿",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-16",
+   "home": "中日",
+   "away": "羅德",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-16",
+   "home": "巨人",
+   "away": "樂天",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-16",
+   "home": "廣島",
+   "away": "西武",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-16",
+   "home": "阪神",
+   "away": "軟銀",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-16",
+   "home": "養樂多",
+   "away": "歐力士",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-17",
+   "home": "DeNA",
+   "away": "日本火腿",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-17",
+   "home": "中日",
+   "away": "羅德",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-17",
+   "home": "巨人",
+   "away": "樂天",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-17",
+   "home": "廣島",
+   "away": "西武",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-17",
+   "home": "阪神",
+   "away": "軟銀",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-17",
+   "home": "養樂多",
+   "away": "歐力士",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-18",
+   "home": "DeNA",
+   "away": "羅德",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-18",
+   "home": "中日",
+   "away": "日本火腿",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-18",
+   "home": "巨人",
+   "away": "西武",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-18",
+   "home": "廣島",
+   "away": "樂天",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-18",
+   "home": "阪神",
+   "away": "歐力士",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-18",
+   "home": "養樂多",
+   "away": "軟銀",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-19",
+   "home": "DeNA",
+   "away": "羅德",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-19",
+   "home": "中日",
+   "away": "日本火腿",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-19",
+   "home": "巨人",
+   "away": "西武",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-19",
+   "home": "廣島",
+   "away": "樂天",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-19",
+   "home": "阪神",
+   "away": "歐力士",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-19",
+   "home": "養樂多",
+   "away": "軟銀",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-20",
+   "home": "DeNA",
+   "away": "羅德",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-20",
+   "home": "中日",
+   "away": "日本火腿",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-20",
+   "home": "巨人",
+   "away": "西武",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-20",
+   "home": "廣島",
+   "away": "樂天",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-20",
+   "home": "阪神",
+   "away": "歐力士",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-20",
+   "home": "養樂多",
+   "away": "軟銀",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-25",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-25",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-25",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-25",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-25",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-25",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-26",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-26",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-26",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-26",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-26",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-26",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-27",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-27",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-27",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-27",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-27",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-27",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-29",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-29",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-29",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-29",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "Hotto Motto 神戶",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-29",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-29",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-30",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-30",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-30",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-30",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "Hotto Motto 神戶",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-30",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-06-30",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-01",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-01",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-01",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-02",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-02",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-02",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-02",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-02",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-02",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-03",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-03",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-03",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-03",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-03",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-03",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-04",
+   "home": "巨人",
+   "away": "中日",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-04",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-04",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-04",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-04",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-04",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-06",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-06",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-06",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "富山",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-06",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-06",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-06",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "東京巨蛋",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-07",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-07",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-07",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "金沢",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-07",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-07",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-07",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-08",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-08",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-08",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-08",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "東京巨蛋",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-09",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-09",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-09",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-09",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-09",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-09",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-10",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-10",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-10",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-10",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-10",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-10",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-11",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-11",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-11",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-11",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-11",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-11",
+   "home": "阪神",
+   "away": "中日",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-13",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-13",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-13",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-13",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-13",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-13",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-14",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-14",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-14",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-14",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-14",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-14",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-15",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-15",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-15",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-15",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-15",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-15",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-17",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-17",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-17",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-17",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-17",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-17",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-18",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-18",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-18",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-18",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-18",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-18",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-19",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-19",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-19",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-19",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-19",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-19",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-24",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-24",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-24",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-24",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-24",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-24",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-25",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-25",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-25",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-25",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-25",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-25",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-27",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-27",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-27",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-27",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-27",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "秋田",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-27",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-28",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-28",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-28",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-28",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-28",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-29",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-29",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-29",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-30",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-30",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-30",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-30",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-30",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-30",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-31",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-31",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-31",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-31",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-31",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-07-31",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-01",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-01",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-01",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-01",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-01",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-01",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-02",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "東京巨蛋",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-03",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-03",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-03",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-03",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-03",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-04",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-04",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-04",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-04",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-04",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-04",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-05",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-05",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-05",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-05",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-05",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-06",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-06",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-06",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-06",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-06",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-06",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-07",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-07",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-07",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-07",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-07",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-07",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-08",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-08",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-08",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-08",
+   "home": "樂天",
+   "away": "歐力士",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-08",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-08",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-10",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-10",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-10",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-10",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-10",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-10",
+   "home": "阪神",
+   "away": "中日",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-11",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-11",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-11",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-11",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-11",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-11",
+   "home": "阪神",
+   "away": "中日",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-12",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-12",
+   "home": "巨人",
+   "away": "養樂多",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-12",
+   "home": "羅德",
+   "away": "日本火腿",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-12",
+   "home": "軟銀",
+   "away": "樂天",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-12",
+   "home": "阪神",
+   "away": "中日",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-13",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-13",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-13",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-13",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-13",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-13",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-14",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-14",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-14",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-14",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-14",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-14",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-15",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-15",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-15",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-15",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-15",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-15",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-17",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-17",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-17",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-17",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-17",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-17",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-18",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-18",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-18",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-18",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-18",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-18",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-19",
+   "home": "DeNA",
+   "away": "中日",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-19",
+   "home": "巨人",
+   "away": "阪神",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-19",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-19",
+   "home": "日本火腿",
+   "away": "軟銀",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-19",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-19",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-20",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-20",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-20",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-20",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-21",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-21",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-21",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-21",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-21",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-21",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-22",
+   "home": "中日",
+   "away": "廣島",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-22",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-22",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-22",
+   "home": "西武",
+   "away": "羅德",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-22",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-22",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-24",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-24",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-24",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-24",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "山形市",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-24",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-24",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-25",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-25",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-25",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-25",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-25",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-25",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-26",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-26",
+   "home": "廣島",
+   "away": "DeNA",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-26",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-26",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-27",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-27",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-27",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-27",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-27",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-27",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-28",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-28",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-28",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-28",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-28",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-28",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-29",
+   "home": "DeNA",
+   "away": "巨人",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-29",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-29",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-29",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-29",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-29",
+   "home": "養樂多",
+   "away": "阪神",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-31",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-31",
+   "home": "巨人",
+   "away": "中日",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-31",
+   "home": "樂天",
+   "away": "西武",
+   "place": "盛岡",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-31",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-31",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "東京巨蛋",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-08-31",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-01",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-01",
+   "home": "巨人",
+   "away": "中日",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-01",
+   "home": "樂天",
+   "away": "西武",
+   "place": "弘前",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-01",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-01",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-01",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-02",
+   "home": "DeNA",
+   "away": "養樂多",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-02",
+   "home": "巨人",
+   "away": "中日",
+   "place": "倉敷",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-02",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-02",
+   "home": "阪神",
+   "away": "廣島",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-03",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-03",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-03",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-04",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-04",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-04",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-04",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "Hotto Motto 神戶",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-04",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-04",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-05",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-05",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-05",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-05",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "Hotto Motto 神戶",
+   "place_from": "page",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-05",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-05",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-06",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-06",
+   "home": "軟銀",
+   "away": "羅德",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-07",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-07",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-07",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-07",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-07",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-08",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-08",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-08",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-08",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-08",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-09",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-09",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-09",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-09",
+   "home": "養樂多",
+   "away": "廣島",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-10",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-10",
+   "home": "日本火腿",
+   "away": "羅德",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-10",
+   "home": "樂天",
+   "away": "西武",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-10",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-11",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-11",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-11",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-11",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-11",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-11",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-12",
+   "home": "DeNA",
+   "away": "阪神",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-12",
+   "home": "中日",
+   "away": "養樂多",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-12",
+   "home": "廣島",
+   "away": "巨人",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-12",
+   "home": "日本火腿",
+   "away": "西武",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-12",
+   "home": "歐力士",
+   "away": "樂天",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-12",
+   "home": "羅德",
+   "away": "軟銀",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-13",
+   "home": "歐力士",
+   "away": "日本火腿",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-14",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-14",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-14",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-15",
+   "home": "羅德",
+   "away": "歐力士",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-15",
+   "home": "西武",
+   "away": "樂天",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-15",
+   "home": "軟銀",
+   "away": "日本火腿",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-17",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-17",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-17",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-17",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-17",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-17",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-18",
+   "home": "巨人",
+   "away": "DeNA",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-18",
+   "home": "廣島",
+   "away": "中日",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-18",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-18",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-18",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-18",
+   "home": "阪神",
+   "away": "養樂多",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-19",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-19",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-19",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-19",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-19",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-19",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-20",
+   "home": "中日",
+   "away": "DeNA",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-20",
+   "home": "廣島",
+   "away": "養樂多",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-20",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-20",
+   "home": "樂天",
+   "away": "羅德",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-20",
+   "home": "西武",
+   "away": "軟銀",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-20",
+   "home": "阪神",
+   "away": "巨人",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-22",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-22",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-22",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-22",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-22",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-22",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-23",
+   "home": "中日",
+   "away": "巨人",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-23",
+   "home": "廣島",
+   "away": "阪神",
+   "place": "MAZDA 廣島球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-23",
+   "home": "樂天",
+   "away": "日本火腿",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-23",
+   "home": "羅德",
+   "away": "西武",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-23",
+   "home": "軟銀",
+   "away": "歐力士",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-23",
+   "home": "養樂多",
+   "away": "DeNA",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-24",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-25",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-25",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-25",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-25",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-25",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-25",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-26",
+   "home": "DeNA",
+   "away": "廣島",
+   "place": "橫濱球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-26",
+   "home": "中日",
+   "away": "阪神",
+   "place": "Vantelin 巨蛋名古屋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-26",
+   "home": "樂天",
+   "away": "軟銀",
+   "place": "樂天 Mobile 宮城",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-26",
+   "home": "歐力士",
+   "away": "羅德",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-26",
+   "home": "西武",
+   "away": "日本火腿",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-26",
+   "home": "養樂多",
+   "away": "巨人",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-27",
+   "home": "日本火腿",
+   "away": "樂天",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-27",
+   "home": "歐力士",
+   "away": "西武",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-28",
+   "home": "歐力士",
+   "away": "軟銀",
+   "place": "京瓷巨蛋大阪",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-28",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-29",
+   "home": "日本火腿",
+   "away": "歐力士",
+   "place": "ES CON FIELD 北海道",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-29",
+   "home": "羅德",
+   "away": "樂天",
+   "place": "ZOZO 海洋球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-29",
+   "home": "軟銀",
+   "away": "西武",
+   "place": "福岡 PayPay 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-09-30",
+   "home": "西武",
+   "away": "歐力士",
+   "place": "Belluna 巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-10-02",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-10-02",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-10-02",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-10-03",
+   "home": "巨人",
+   "away": "廣島",
+   "place": "東京巨蛋",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-10-03",
+   "home": "阪神",
+   "away": "DeNA",
+   "place": "阪神甲子園球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  },
+  {
+   "date": "2027-10-03",
+   "home": "養樂多",
+   "away": "中日",
+   "place": "明治神宮球場",
+   "place_from": "home",
+   "jst": "",
+   "tw": "",
+   "note": ""
+  }
+ ]
+}

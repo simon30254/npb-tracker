@@ -194,3 +194,8 @@ table.stat.gr thead th { text-align: center; }
 dl.kv.aw dt { color: var(--ink-3); }
 dl.kv.aw dd { font-weight: 600; }
 dl.kv.aw dd .lt { margin-left: 6px; font-weight: 400; color: var(--ink-3); font-size: 13px; }
+
+/* 賽程表。日期那一欄跨列,所以要上下置中;「（三）」比日期小一點。 */
+table.stat.sched th.sticky-l { vertical-align: middle; }
+table.stat.sched .wk { color: var(--ink-3); font-size: 12px; font-weight: 400; }
+table.stat.sched td .lt { margin-left: 6px; color: var(--ink-3); font-size: 12px; }
