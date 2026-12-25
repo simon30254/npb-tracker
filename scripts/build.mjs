@@ -250,7 +250,7 @@ const cell = (v) => {
 };
 
 /** 表格與名單裡的名字:有個人頁就連過去,並且印台灣字形(日文原名留在個人頁上) */
-function nameLink(p) {
+function playerLink(p) {
   const h = href(p);
   const zh = zhName(p.name_ja);
   return h ? `<a href="${h}">${esc(zh)}</a>` : esc(zh);
@@ -268,7 +268,7 @@ function statTable(rows, cols, kind) {
   return `<div class="tw${tall ? " tall" : ""}" tabindex="0" role="region" aria-label="${esc(kind === "pitching" ? "投手成績表" : "打擊成績表")}"><table class="stat" data-sortable>
 <thead><tr><th class="sticky-l">選手</th>${withPos ? "<th>位置</th>" : ""}${cols.map(([k, n, asc]) => `<th data-k="${k}"${asc ? ' data-asc="1"' : ""} tabindex="0" role="button" aria-sort="none">${esc(n)}</th>`).join("")}</tr></thead>
 <tbody>${rows.map(({ p, s }) => `<tr>
-<th class="sticky-l">${nameLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}<span class="no">#${esc(p.no)}</span></th>
+<th class="sticky-l">${playerLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}<span class="no">#${esc(p.no)}</span></th>
 ${withPos ? `<td>${esc(zhName(p.pos || ""))}</td>` : ""}
 ${cols.map(([k]) => `<td class="n">${cell(s[k])}</td>`).join("")}
 </tr>`).join("")}</tbody></table></div>`;
@@ -444,6 +444,31 @@ function awardBlock(year) {
 const href = (p) => (PIDX.has(p) ? `${BASE}player/${encodeURIComponent(PIDX.get(p).slug)}/` : null);
 /** 排行榜那一列(只有名字字串)要連到個人頁,得先找回是誰 */
 const byNameTeam = new Map([...PIDX.values()].map((e) => [`${nkey(e.p.name_ja)}|${e.t.short}`, e]));
+// 只用名字的索引(同名的人排除掉,不猜是哪一位)。為什麼需要它:byNameTeam 的球隊是
+// **現在**那一隊,所以歷年排行裡換過隊的人一律對不到 —— 淺村榮斗 2019 年從西武到
+// 樂天,2017、2018 兩頁因此連不到他的個人頁,名字也退回日文原樣。
+const byName = (() => {
+  const m = new Map(), dup = new Set();
+  for (const e of PIDX.values()) {
+    const k = nkey(e.p.name_ja);
+    if (m.has(k)) dup.add(k); else m.set(k, e);
+  }
+  for (const k of dup) m.delete(k);
+  return m;
+})();
+
+/** 排行榜上的一個名字 → 連結或純文字。三段:同隊精準對到 → 只用名字對到
+ *  → 都對不到就印台灣字形的名字。
+ *  **最後那一段一定要過 zhName** —— 不過的話,換過隊又沒有個人頁的人會以
+ *  「浅村 栄斗」這種日本新字體加全形空白的原樣留在頁面上,同一個站裡
+ *  同一個字就有兩種寫法,而那正是本站字形規則要解決的事。 */
+function rankName(raw, team) {
+  const k = nkey(raw);
+  const e = byNameTeam.get(`${k}|${team}`) || byName.get(k);
+  return e
+    ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>`
+    : esc(zhName(k));
+}
 
 // ---------------------------------------------------------------------------
 // 首頁
@@ -462,9 +487,7 @@ function leaderCard(cat, n) {
   if (!rows.length) return "";
   const head = cat.href ? `<a href="${cat.href}">${esc(cat.name)}</a>` : esc(cat.name);
   return `<div class="lcard"><h3>${head}</h3><ol>${rows.map((r) => {
-    const e = byNameTeam.get(`${nkey(r.name)}|${r.team}`);
-    const nm = e ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>` : esc(r.name);
-    return `<li><span class="lv">${esc(r.value)}</span> ${nm}<span class="lt">${esc(r.team)}</span></li>`;
+    return `<li><span class="lv">${esc(r.value)}</span> ${rankName(r.name, r.team)}<span class="lt">${esc(r.team)}</span></li>`;
   }).join("")}</ol></div>`;
 }
 
@@ -630,7 +653,7 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
     const ps = t.players.filter((p) => (p.pos || "") === pos);
     if (!ps.length) return "";
     return `<div class="rgrp"><h3>${esc(zhName(pos) || "其他")}(${ps.length})</h3><ul class="rlist">${ps.map((p) =>
-      `<li><span class="no">#${esc(p.no)}</span>${nameLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}` +
+      `<li><span class="no">#${esc(p.no)}</span>${playerLink(p)}${p.reg === "育成" ? '<span class="dev">育成</span>' : ""}` +
       `<span class="meta">${p.age ? `${p.age} 歲・` : ""}${esc(p.throws)}投${esc(p.bats)}打${p.ht ? `・${p.ht}cm` : ""}</span></li>`).join("")}</ul></div>`;
   }).join("");
 
@@ -1053,10 +1076,6 @@ function leaderCatPages() {
   const cats = standings.leagues[0].leaders.map((c) => [c.key, c.name]);
   const catOf = (y, lgId, k) => data[y].leagues.find((l) => l.id === lgId)?.leaders.find((c) => c.key === k);
 
-  const nameLink = (raw, team) => {
-    const e = byNameTeam.get(`${nkey(raw)}|${team}`);
-    return e ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>` : esc(zhName(nkey(raw)));
-  };
 
   for (const [key, name] of cats) {
     const crown = CROWN[key] || "";
@@ -1068,7 +1087,7 @@ function leaderCatPages() {
       + standings.leagues.map((l) => {
         const rows = (catOf(y, l.id, key)?.rows || []).filter((r) => r.rank === 1);
         if (!rows.length) return `<td>—</td>`;
-        return `<td>${rows.map((r) => `${nameLink(r.name, r.team)}<span class="lv"> ${esc(r.value)}</span>`).join("、")}</td>`;
+        return `<td>${rows.map((r) => `${rankName(r.name, r.team)}<span class="lv"> ${esc(r.value)}</span>`).join("、")}</td>`;
       }).join("") + `</tr>`).join("")}</tbody></table></div>`;
 
     // ③ 進榜次數。用**名字**當 key,不帶球隊 —— 換隊的人換的是球隊不是人,
@@ -1092,7 +1111,7 @@ function leaderCatPages() {
     const top = [...tally.values()].sort((a, b) => b.n - a.n || b.wins - a.wins || a.best - b.best).slice(0, 15);
     const tallyTbl = top.length ? `<div class="tw"><table class="stat">
 <thead><tr><th class="sticky-l">選手</th><th>進榜次數</th><th>其中第一</th><th>最佳名次</th><th>年份</th></tr></thead>
-<tbody>${top.map((t) => `<tr><th class="sticky-l">${nameLink(t.raw, t.team)}</th>`
+<tbody>${top.map((t) => `<tr><th class="sticky-l">${rankName(t.raw, t.team)}</th>`
       + `<td class="n">${t.n}</td><td class="n">${t.wins || "—"}</td><td class="n">${t.best}</td>`
       + `<td class="n">${t.ys.slice().sort().join("、")}</td></tr>`).join("")}</tbody></table></div>` : "";
 
@@ -1176,10 +1195,6 @@ function champions() {
     : JSON.parse(readFileSync(join(ARCHIVE, `npb_standings_${y}.json`), "utf8"))]));
   const cats = standings.leagues[0].leaders.map((c) => [c.key, c.name]);
 
-  const nameLinkOf = (raw, team) => {
-    const e = byNameTeam.get(`${nkey(raw)}|${team}`);
-    return e ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>` : esc(zhName(nkey(raw)));
-  };
   const tbl = (lgId) => `<div class="tw"><table class="stat">
 <thead><tr><th class="sticky-l">年度</th>${cats.map(([, n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
 <tbody>${years.map((y) => {
@@ -1188,7 +1203,7 @@ function champions() {
       + cats.map(([k]) => {
         const rows = (lg?.leaders.find((c) => c.key === k)?.rows || []).filter((r) => r.rank === 1);
         if (!rows.length) return `<td>—</td>`;
-        return `<td>${rows.map((r) => `${nameLinkOf(r.name, r.team)}<span class="lv"> ${esc(r.value)}</span>`).join("、")}</td>`;
+        return `<td>${rows.map((r) => `${rankName(r.name, r.team)}<span class="lv"> ${esc(r.value)}</span>`).join("、")}</td>`;
       }).join("") + `</tr>`;
   }).join("")}</tbody></table></div>`;
 
@@ -1236,7 +1251,7 @@ function about() {
 
 <section><h2>名字為什麼長這樣</h2>
 <p class="lead">日本選手的漢字名在中文裡本來就是同樣的字,所以直接使用,只把日本新字體換成台灣通行字形
-(髙橋→高橋、上沢→上澤、武内→武內、佐々木→佐佐木)。這不是翻譯,是同一個字的不同寫法。</p>
+(髙橋→高橋、上沢→上澤、浅村→淺村、武内→武內、佐々木→佐佐木)。這不是翻譯,是同一個字的不同寫法。</p>
 <p class="lead">片假名登録名(多數是外籍球員)則一律保留原文 —— 沒有查證過的通用中文譯名之前,
 自己音譯只會製造一個查不到也對不上的名字。各選手頁上同時列出日文原名。</p></section>
 
@@ -1567,7 +1582,7 @@ function main() {
 頁面上的數字全部由來源資料直接生成,不含人工推估。
 
 ## 名字的寫法
-日本選手的漢字名直接使用,只把日本新字體換成台灣通行字形(髙橋→高橋、上沢→上澤、佐々木→佐佐木)。
+日本選手的漢字名直接使用,只把日本新字體換成台灣通行字形(髙橋→高橋、上沢→上澤、浅村→淺村、佐々木→佐佐木)。
 片假名登録名(多為外籍球員)保留原文,沒有查證過的通用中文譯名之前不自行音譯;各選手頁同時列出日文原名。
 
 ## 這個站沒有收錄
@@ -1609,6 +1624,36 @@ ${pastYears.map((y) => `- [${y} 年戰績](${ORIGIN}/standings/${y}/)`).join("\n
   // GitHub Pages 的自訂網域靠 dist 根目錄這個檔(與旅外站 public/CNAME 同一套做法)。
   // 從 SITE_ORIGIN 推出來,不另外寫死 —— 兩個地方各寫一次網域,遲早有一天會不一樣。
   writeFileSync(join(DIST, "CNAME"), new URL(ORIGIN).host + "\n");
+
+  // 改過名的網址 → 轉址頁。球員頁的網址就是中文名,所以字形對照表一改網址就變;
+  // GitHub Pages 沒有伺服器端轉址,**meta refresh 0 + canonical 是能做到最接近 301 的做法**
+  // (Google 明講會把它當永久轉址處理)。另外一定要有一條**看得見的連結** ——
+  // 不跑 JS、不處理 refresh 的爬蟲要靠它才走得到新頁。
+  // 轉址頁不走 page(),所以不進 sitemap:它不是一頁內容,是一塊路標。
+  if (existsSync(join(ROOT, "scripts/renames.json"))) {
+    const rn = JSON.parse(readFileSync(join(ROOT, "scripts/renames.json"), "utf8")).renames || [];
+    for (const r of rn) {
+      const dir = join(DIST, r.from.replace(/^\/|\/$/g, ""));
+      mkdirSync(dir, { recursive: true });
+      const to = ORIGIN + encodeURI(r.to);
+      writeFileSync(join(dir, "index.html"), `<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="0; url=${esc(encodeURI(r.to))}">
+<link rel="canonical" href="${esc(to)}">
+<title>${esc(r.name)}｜日本職棒情報站</title>
+<link rel="stylesheet" href="${BASE}site.css">
+</head>
+<body><main><h1>這一頁搬家了</h1>
+<p class="lead">本站把日本新字體統一換成台灣通行字形(浅 → 淺),所以這位選手的網址跟著變了。</p>
+<p class="more"><a href="${esc(encodeURI(r.to))}">前往 ${esc(r.name)} 的選手頁 →</a></p>
+</main></body></html>
+`);
+    }
+    if (rn.length) console.log(`  轉址頁 ${rn.length} 個(舊網址 → 新網址,不進 sitemap)`);
+  }
 
   // GitHub Pages 的 404。個人頁的網址帶中文,打錯一個字就會掉到這裡 ——
   // 與其給 GitHub 的預設頁,不如給一條回首頁與球隊列表的路。
