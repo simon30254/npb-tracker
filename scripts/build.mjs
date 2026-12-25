@@ -460,7 +460,8 @@ function standingsTable(lg) {
 function leaderCard(cat, n) {
   const rows = cat.rows.slice(0, n);
   if (!rows.length) return "";
-  return `<div class="lcard"><h3>${esc(cat.name)}</h3><ol>${rows.map((r) => {
+  const head = cat.href ? `<a href="${cat.href}">${esc(cat.name)}</a>` : esc(cat.name);
+  return `<div class="lcard"><h3>${head}</h3><ol>${rows.map((r) => {
     const e = byNameTeam.get(`${nkey(r.name)}|${r.team}`);
     const nm = e ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>` : esc(r.name);
     return `<li><span class="lv">${esc(r.value)}</span> ${nm}<span class="lt">${esc(r.team)}</span></li>`;
@@ -560,9 +561,17 @@ ${standingsTable(lg)}
 // 排行榜頁
 // ---------------------------------------------------------------------------
 function leaders() {
-  const body = standings.leagues.map((lg) => `<section>
+  const cats = standings.leagues[0].leaders.map((c) => [c.key, c.name]);
+  // 每張卡的項目名連到該項目的單項頁 —— 這一頁是總覽,深的東西(歷年第一、
+  // 進榜次數)在單項頁上,沒有這條連結就等於那 11 頁只有 sitemap 進得去。
+  const linked = (c) => leaderCard({ ...c, href: `${BASE}leaders/${c.key}/` }, 10);
+  const body = `<p class="lead">${SEASON} 年兩聯盟 11 個項目的前十名。
+點項目名可看該項目的<b>歷年第一名</b>與<b>這 ${pastYears.length + 1} 年進榜次數最多的人</b>。</p>
+<section><h2>依項目</h2><p class="mates">${
+    cats.map(([k, n]) => `<a href="${BASE}leaders/${k}/">${esc(n)}</a>`).join("")
+  }</p></section>` + standings.leagues.map((lg) => `<section>
 <h2>${esc(lg.name)}</h2>
-<div class="lgrid wide">${lg.leaders.map((c) => leaderCard(c, 10)).join("")}</div>
+<div class="lgrid wide">${lg.leaders.map((c) => linked(c)).join("")}</div>
 </section>`).join("") + `<p class="note">率類(打擊率、上壘率、防禦率)只列達規定打席/投球局數者,依 npb.jp 官方排行頁。</p>`;
   page({
     path: "/leaders/",
@@ -1017,6 +1026,147 @@ ${standings.leagues.map((lg) => `<section><h2>${esc(lg.name)}</h2>${block(lg.id)
 }
 
 // ---------------------------------------------------------------------------
+// 單項排行 /leaders/{項目}/
+//
+// 為什麼要拆:/leaders/ 一頁塞 11 個項目、22 張表、36KB —— 一頁只能排一個詞,
+// 現在那頁在跟自己搶 11 個關鍵字。而「日職全壘打王」想知道的是全壘打這一件事的
+// 當季前十**和**歷年第一,那在站上本來要跨 /leaders/ 與 10 個年度頁才拼得出來。
+//
+// 每頁三塊,**後兩塊是 npb.jp 沒有的**:
+//  ① 當季兩聯盟前十(和 /leaders/ 同一份資料)
+//  ② 歷年第一名一覽(把 10 個年度頁上的同一欄併成一張表)
+//  ③ 十年間進榜次數最多的人 —— 這是本站自己從 archive 數出來的,官方沒有這種統計
+// ---------------------------------------------------------------------------
+// 王者的通稱。沒有通稱的項目(上壘率、中繼成功點)留空,**不要自己造一個**
+// 「上壘率王」這種沒人在講的詞 —— 標題寫一個沒人搜的詞等於浪費那個位置。
+const CROWN = {
+  avg: "打擊王", hr: "全壘打王", rbi: "打點王", h: "安打王", sb: "盜壘王",
+  era: "防禦率王", w: "勝投王", so: "奪三振王", sv: "救援王",
+};
+const RATE_CATS = new Set(["avg", "obp", "era"]);   // 有規定打席/投球局門檻的項目
+
+function leaderCatPages() {
+  const years = [String(SEASON), ...pastYears];
+  const data = Object.fromEntries(years.map((y) => [y, y === String(SEASON)
+    ? standings
+    : JSON.parse(readFileSync(join(ARCHIVE, `npb_standings_${y}.json`), "utf8"))]));
+  const cats = standings.leagues[0].leaders.map((c) => [c.key, c.name]);
+  const catOf = (y, lgId, k) => data[y].leagues.find((l) => l.id === lgId)?.leaders.find((c) => c.key === k);
+
+  const nameLink = (raw, team) => {
+    const e = byNameTeam.get(`${nkey(raw)}|${team}`);
+    return e ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>` : esc(zhName(nkey(raw)));
+  };
+
+  for (const [key, name] of cats) {
+    const crown = CROWN[key] || "";
+    // ② 歷年第一名:年度 × 兩聯盟
+    const firstTbl = `<div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">年度</th>${standings.leagues.map((l) => `<th>${esc(l.name)}</th>`).join("")}</tr></thead>
+<tbody>${years.map((y) => `<tr><th class="sticky-l">${y === String(SEASON) ? y
+      : `<a href="${BASE}standings/${y}/">${y}</a>`}</th>`
+      + standings.leagues.map((l) => {
+        const rows = (catOf(y, l.id, key)?.rows || []).filter((r) => r.rank === 1);
+        if (!rows.length) return `<td>—</td>`;
+        return `<td>${rows.map((r) => `${nameLink(r.name, r.team)}<span class="lv"> ${esc(r.value)}</span>`).join("、")}</td>`;
+      }).join("") + `</tr>`).join("")}</tbody></table></div>`;
+
+    // ③ 進榜次數。用**名字**當 key,不帶球隊 —— 換隊的人換的是球隊不是人,
+    // 帶著球隊數會把同一個人拆成兩三個。同名不同人因此會被併在一起,所以
+    // 下面的說明要寫出這個限制,不要讓讀者以為這是查核過的生涯統計。
+    const tally = new Map();
+    for (const y of years) {
+      for (const l of standings.leagues) {
+        for (const r of (catOf(y, l.id, key)?.rows || [])) {
+          const k = nkey(r.name);
+          if (!tally.has(k)) tally.set(k, { raw: r.name, team: r.team, n: 0, best: 99, wins: 0, ys: [] });
+          const t = tally.get(k);
+          t.n += 1;
+          t.best = Math.min(t.best, r.rank || 99);
+          if (r.rank === 1) t.wins += 1;
+          t.ys.push(y);
+          t.team = r.team;   // 留最後一次上榜的球隊,連結才連得到現在那一頁
+        }
+      }
+    }
+    const top = [...tally.values()].sort((a, b) => b.n - a.n || b.wins - a.wins || a.best - b.best).slice(0, 15);
+    const tallyTbl = top.length ? `<div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">選手</th><th>進榜次數</th><th>其中第一</th><th>最佳名次</th><th>年份</th></tr></thead>
+<tbody>${top.map((t) => `<tr><th class="sticky-l">${nameLink(t.raw, t.team)}</th>`
+      + `<td class="n">${t.n}</td><td class="n">${t.wins || "—"}</td><td class="n">${t.best}</td>`
+      + `<td class="n">${t.ys.slice().sort().join("、")}</td></tr>`).join("")}</tbody></table></div>` : "";
+
+    const others = cats.filter(([k]) => k !== key);
+    const now = standings.leagues.map((l) => {
+      const c = catOf(String(SEASON), l.id, key);
+      const top1 = c?.rows?.find((r) => r.rank === 1);
+      return top1 ? `${l.name}${crown || `${name}第一`}是${zhName(nkey(top1.name))}(${top1.team},${top1.value})` : "";
+    }).filter(Boolean).join("、");
+
+    const q = faq([
+      [`${SEASON} 年日職${name}第一名是誰?`, now ? `${now}。` : ""],
+      [`這個排行怎麼來的?`, `取自 npb.jp 官方的各年度排行頁,每天清晨自動更新一次,兩聯盟各取前十名。`
+        + (RATE_CATS.has(key) ? `${name}是率類項目,官方只列達規定打席/投球局數的選手,本站照官方的名單,不自行放寬。` : "")],
+      [`歷年${crown || `${name}第一`}有哪些人?`,
+        `本站收錄 ${pastYears[pastYears.length - 1]}–${SEASON} 年共 ${years.length} 個球季,兩聯盟的第一名都列在這一頁上。`],
+      [`進榜次數是什麼意思?`, `${pastYears[pastYears.length - 1]}–${SEASON} 年間進入該聯盟${name}前十名的次數,`
+        + `由本站從各年度排行頁數出來 —— npb.jp 沒有這種跨年統計。同名球員會被併在一起。`],
+    ]);
+
+    page({
+      path: `/leaders/${key}/`,
+      crumb: [["首頁", "/"], ["個人排行", "leaders/"], [name, ""]],
+      jsonLd: [
+        crumbs([["日本職棒情報站", "/"], ["個人排行榜", "/leaders/"], [`${name}排行`, `/leaders/${key}/`]]),
+        ...(q.ld ? [q.ld] : []),
+      ],
+      image: ogCard({
+        file: `lc-${key}.png`,
+        title: `日職${name}排行`,
+        sub: `${SEASON} 年兩聯盟前十與 ${pastYears[pastYears.length - 1]}–${SEASON} 年歷年第一`,
+        lines: standings.leagues.map((l) => {
+          const t1 = catOf(String(SEASON), l.id, key)?.rows?.find((r) => r.rank === 1);
+          return t1 ? `${l.name}　${zhName(nkey(t1.name))}　${t1.value}` : "";
+        }).filter(Boolean),
+      }),
+      title: `${SEASON} 年日職${name}排行與歷年${crown || `${name}第一`}｜日本職棒情報站`,
+      h1: `日職${name}排行`,
+      desc: `${SEASON} 年日本職棒中央聯盟、太平洋聯盟${name}排行前十${now ? `(${now})` : ""},`
+        + `以及 ${pastYears[pastYears.length - 1]}–${SEASON} 年歷年${crown || `${name}第一名`}與這十年進榜次數最多的選手。`,
+      body: `<p class="lead">${SEASON} 年${name}兩聯盟前十名,以及 ${pastYears[pastYears.length - 1]}–${SEASON} 年`
+        + `${years.length} 個球季的歷年第一。${now ? `<br>${SEASON} 年:<b>${esc(now)}</b>` : ""}</p>
+<section><h2>${SEASON} 年${esc(name)}排行(前十)</h2>
+<div class="lgrid wide">${standings.leagues.map((l) => {
+        const c = catOf(String(SEASON), l.id, key);
+        if (!c) return "";
+        // leaderCard 的標題是項目名,這裡一頁只有一個項目、要分的是聯盟,所以改掛聯盟名
+        return leaderCard({ ...c, name: l.name }, 10);
+      }).join("")}</div>
+${RATE_CATS.has(key) ? `<p class="note">${esc(name)}是率類項目,npb.jp 官方只列達規定打席/投球局數者,本站照官方名單。</p>` : ""}</section>
+
+<section><h2>歷年${esc(crown || `${name}第一名`)}(${pastYears[pastYears.length - 1]}–${SEASON})</h2>
+${firstTbl}
+<p class="note">同一項有兩人以上並列第一時全部列出。點年份看該年度的完整戰績與 11 個項目的前十名。</p></section>
+
+${tallyTbl ? `<section><h2>這 ${years.length} 年進榜次數最多的人</h2>
+${tallyTbl}
+<p class="note"><b>這一欄是本站自己數的,npb.jp 沒有這種跨年統計。</b>
+算法:${pastYears[pastYears.length - 1]}–${SEASON} 年間進入所屬聯盟${esc(name)}前十名的次數,
+兩聯盟合併計算(換聯盟的人兩邊都算)。因為是用名字比對,<b>同名球員會被併在一起</b>,
+而且只涵蓋本站收錄的這 ${years.length 
+      } 個球季 —— 不是生涯統計。</p></section>` : ""}
+
+<section><h2>其他項目</h2><p class="mates">${
+        others.map(([k, n]) => `<a href="${BASE}leaders/${k}/">${esc(n)}</a>`).join("")
+      }</p></section>
+${q.html}
+<p class="more"><a href="${BASE}leaders/">${SEASON} 年 11 個項目總覽 →</a>　<a href="${BASE}champions/">歷年各項王者一覽 →</a></p>`,
+    });
+  }
+  return cats;
+}
+
+// ---------------------------------------------------------------------------
 // 歷年王者 /champions/
 // ---------------------------------------------------------------------------
 function champions() {
@@ -1382,6 +1532,7 @@ function main() {
   home();
   leaders();
   for (const y of pastYears) yearPage(y);
+  leaderCatPages();
   champions();
   playersIndex();
   about();
@@ -1430,7 +1581,8 @@ function main() {
 
 ## 主要頁面
 - [首頁:${SEASON} 年兩聯盟戰績與個人排行](${ORIGIN}/)
-- [個人排行榜](${ORIGIN}/leaders/): 兩聯盟 11 個項目的前十名
+- [個人排行榜](${ORIGIN}/leaders/): 兩聯盟 11 個項目的前十名。每個項目各有一頁,內容是「${SEASON} 年兩聯盟前十 + ${pastYears[pastYears.length - 1]}–${SEASON} 年歷年第一 + 這 ${pastYears.length + 1} 年進榜次數最多的選手」;**進榜次數是本站從各年度官方排行頁數出來的,npb.jp 沒有這種跨年統計,而且是用名字比對,同名球員會被併在一起**
+${standings.leagues[0].leaders.map((c) => `  - [${c.name}排行](${ORIGIN}/leaders/${c.key}/)`).join("\n")}
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
 - [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
 - 20-80 評分:球員頁上的五項評分由本站依**該層級當季的實際分布**計算(50 = 聯盟平均,每 10 分一個標準差),**不是球探目測的未來潛力**;算式、門檻與常模人數寫在 [關於本站](${ORIGIN}/about/#grades)${scouting.length ? `
