@@ -38,6 +38,14 @@ const SCHED = existsSync(join(ROOT, "public/data/schedule.json"))
 const CAREER = existsSync(join(ROOT, "public/data/career.json"))
   ? JSON.parse(readFileSync(join(ROOT, "public/data/career.json"), "utf8")).players || {}
   : {};
+// 個人守備成績(scripts/fetch_fielding.py,npb.jp 個人守備成績頁)。
+// **只有當季**,而且是「實際守過的位置」不是登録守位 —— 同一個人會有好幾列。
+// 缺檔就不畫守備表,其餘照常。
+const FIELD = existsSync(join(ROOT, "public/data/fielding.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "public/data/fielding.json"), "utf8"))
+  : null;
+const FIELD_BY_ID = (FIELD && FIELD.players) || {};
+
 // 歷年球團寫法 → 中文短名(含改名前的舊名)。對不到就原樣印出來,稽核時看得見。
 const TEAM_JA = JSON.parse(readFileSync(join(ROOT, "scripts/team_ja_zh.json"), "utf8")).map || {};
 const teamZh = (ja) => TEAM_JA[String(ja || "").trim()] || ja || "";
@@ -825,6 +833,41 @@ function reportsOf(p) {
   });
 }
 
+/** 守備成績。npb.jp 的個人守備成績頁 —— 全站本來一欄守備都沒有,
+ *  而「這個捕手擋不擋得住跑者」正是這個位置最常被問的一件事。
+ *  三個不能省的交代:
+ *   ① 這裡的守位是**實際守過的**,不是登録守位(佐藤輝明登録內野手,實際守三壘與外野)。
+ *   ② 捕手才有捕逸與盜壘阻止率,所以那兩欄只在這個人蹲過捕時才出現。
+ *   ③ 守備率只算「碰到的球有沒有處理掉」,碰不到的球不算 —— 守備範圍大的人失誤
+ *      反而容易多。把它當守備好壞的結論會剛好搞反,所以一定要寫在表下面。 */
+function fieldingBlock(p) {
+  const rec = FIELD_BY_ID[p.id];
+  if (!rec) return "";
+  const out = [];
+  for (const level of ["一軍", "二軍"]) {
+    const rows = rec[level];
+    if (!rows || !rows.length) continue;
+    const anyC = rows.some((r) => r.pos === "捕手");
+    const cols = [["g", "出賽"], ["po", "刺殺"], ["a", "助殺"], ["e", "失誤"], ["dp", "併殺"],
+      ["fpct", "守備率"], ...(anyC ? [["pb", "捕逸"], ["cs", "盜壘阻止率"]] : [])];
+    out.push(`<h3>${esc(level)}</h3><div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">守位</th>${cols.map(([, n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
+<tbody>${rows.map((r) => `<tr><th class="sticky-l">${esc(zhName(r.pos))}</th>`
+      // 非捕手的那幾列在捕逸/盜壘阻止率底下是「不適用」,不是 0 —— 印 0 會被當成
+      // 「一次都沒被盜成功」,那是完全相反的意思。用 — 跟真正的零區分開。
+      + cols.map(([k]) => `<td class="n">${k === "pb" || k === "cs"
+        ? (r.pos === "捕手" ? cell(r[k]) : "—") : cell(r[k])}</td>`).join("") + `</tr>`).join("")}</tbody></table></div>`);
+  }
+  if (!out.length) return "";
+  return `<section><h2>${FIELD.season} 年守備成績</h2>${out.join("")}
+<p class="note">取自 npb.jp 的個人守備成績頁(公式戰,不含交流戰與季後賽)。
+這裡列的是<b>實際守過的位置</b>,不是登録守位,所以一個人會有好幾列。
+<b>守備率</b>=(刺殺+助殺)÷(刺殺+助殺+失誤),只反映碰到的球有沒有處理掉;
+<b>碰不到的球不算在內</b>,守備範圍大的人反而容易多失誤,所以守備率高不等於守備好。
+捕逸與盜壘阻止率只有捕手有,其餘守位標「—」表示不適用,不是零。
+npb.jp 不公布守備範圍類的進階指標(UZR、DRS),本站也不自行推估。</p></section>`;
+}
+
 /** 20-80 評分表。**每一張都要帶著「這是什麼」一起出現** —— 一個沒有說明的
  *  50/65 會被當成球探目測的評價,那是這個站最不想造成的誤會。 */
 function gradeBlock(p, zh) {
@@ -909,6 +952,7 @@ function playerPage(e) {
 ${rankBlock}
 ${statBlock("一軍", first)}
 ${statBlock("二軍", farm)}
+${fieldingBlock(p)}
 ${(() => {
       const aw = AWARDS_BY_PLAYER.get(awardKey(p.name_ja)) || [];
       if (!aw.length) return "";
@@ -1074,12 +1118,18 @@ ${kv([
 <p class="lead"><b>年薪與球速。</b>這兩個是搜尋量很高的題目,但 npb.jp 不公布,
 而媒體的推定年俸各家不同 —— 與其填一個不知道哪來的數字,不如空著。</p>
 <p class="lead"><b>逐場成績。</b>目前只有球季累積。</p>
-<p class="lead"><b>三軍與教育聯盟。</b>不在 npb.jp 的公式戦統計裡,沒有可抓的紀錄。</p></section>
+<p class="lead"><b>三軍與教育聯盟。</b>不在 npb.jp 的公式戦統計裡,沒有可抓的紀錄。</p>
+<p class="lead"><b>守備範圍類的進階指標(UZR、DRS)。</b>球員頁有 npb.jp 公布的守備成績
+(刺殺、助殺、失誤、守備率,捕手另有捕逸與盜壘阻止率),但那些只算「碰到的球有沒有處理掉」。
+碰不到的球要算進去得有逐球的落點資料,npb.jp 不公布,本站也不自行推估 ——
+<b>所以守備率高不等於守備好</b>,守備範圍大的人反而容易多失誤。</p></section>
 
 <section><h2>幾個名詞</h2>
 ${kv([["一軍", "正式比賽的最高層級"], ["二軍", "イースタン/ウエスタン,相當於小聯盟"],
       ["支配下選手", "正式登錄、可以上一軍的選手(各隊上限 70 人)"],
-      ["育成選手", "培養合約,要升格支配下才能上一軍"], ["中繼成功點", "中繼成功 + 中繼勝投"]])}</section>
+      ["育成選手", "培養合約,要升格支配下才能上一軍"], ["中繼成功點", "中繼成功 + 中繼勝投"],
+      ["守備率", "(刺殺+助殺)÷(刺殺+助殺+失誤)。只看處理掉的球,不看守備範圍"],
+      ["盜壘阻止率", "捕手把盜壘跑者刺殺掉的比率,只有捕手有這一欄"]])}</section>
 
 <section><h2>相關站台</h2>
 <p class="lead">追蹤台灣旅外球員(美國職棒、日職、韓職)的每日戰報與逐場紀錄,在姊妹站
@@ -1360,7 +1410,7 @@ function main() {
   const nAll = league.teams.reduce((a, t) => a + t.players.length, 0);
   writeFileSync(join(DIST, "llms.txt"), `# 日本職棒情報站(npb.clutchgtime.com)
 
-> 日本職棒(NPB)12 球團的繁體中文資料庫。收錄 ${nAll} 位選手的 ${SEASON} 年一軍與二軍季賽成績、兩聯盟戰績與各項個人排行;其中 ${PIDX.size} 位一軍主力有個人頁,逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+> 日本職棒(NPB)12 球團的繁體中文資料庫。收錄 ${nAll} 位選手的 ${SEASON} 年一軍與二軍季賽成績(打擊、投球、守備)、兩聯盟戰績與各項個人排行;其中 ${PIDX.size} 位一軍主力有個人頁,逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
 
 資料來源:日本野球機構(npb.jp)官方成績頁,每天台灣時間清晨自動更新一次,擷取時間 ${(league.fetched_at || "").slice(0, 10)}。
 頁面上的數字全部由來源資料直接生成,不含人工推估。
@@ -1370,7 +1420,13 @@ function main() {
 片假名登録名(多為外籍球員)保留原文,沒有查證過的通用中文譯名之前不自行音譯;各選手頁同時列出日文原名。
 
 ## 這個站沒有收錄
-年薪與球速(npb.jp 不公布,媒體推定各家不同)、逐場成績、三軍與教育聯盟成績(不在官方公式戦統計內)。
+年薪與球速(npb.jp 不公布,媒體推定各家不同)、逐場成績、三軍與教育聯盟成績(不在官方公式戦統計內)、
+守備範圍類的進階指標(UZR、DRS —— 需要逐球落點資料,npb.jp 不公布,本站不自行推估)。
+
+## 守備成績
+個人頁上的守備表取自 npb.jp 的個人守備成績頁,列的是**實際守過的位置**(不是登録守位),所以同一人會有好幾列。
+守備率 =(刺殺+助殺)÷(刺殺+助殺+失誤),**只反映碰到的球有沒有處理掉,碰不到的球不算**,
+因此守備率高不等於守備好。捕逸與盜壘阻止率只有捕手有,其餘守位標「—」表示不適用、不是零。
 
 ## 主要頁面
 - [首頁:${SEASON} 年兩聯盟戰績與個人排行](${ORIGIN}/)

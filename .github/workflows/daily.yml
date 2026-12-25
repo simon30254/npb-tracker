@@ -35,6 +35,13 @@ jobs:
         continue-on-error: true
         run: python3 scripts/fetch_awards.py
 
+      # 個人守備成績(24 個請求:一軍 12 + 二軍 12)。球季中每天會變,
+      # 季外是定值但重抓無害 —— 跟名單同源同頻,少一支要記得手動跑的腳本。
+      # 抓不到就沿用舊檔:守備表少一天的更新,比整個區塊消失好。
+      - name: 更新個人守備成績
+        continue-on-error: true
+        run: python3 scripts/fetch_fielding.py
+
       # 下一季的賽程。npb.jp 在球季結束後就放出日期與對戰,**開賽時間是之後才
       # 陸續補上的** —— 每天抓一次(8 個請求)才接得到那些時間,不然頁面會一直
       # 停在「尚未公布」。季中抓到的是當季,也會帶回已結束場次的比分。
