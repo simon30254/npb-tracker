@@ -38,6 +38,13 @@ const SCHED = existsSync(join(ROOT, "public/data/schedule.json"))
 const CAREER = existsSync(join(ROOT, "public/data/career.json"))
   ? JSON.parse(readFileSync(join(ROOT, "public/data/career.json"), "utf8")).players || {}
   : {};
+// 球團合計成績(scripts/fetch_team_stats.py,npb.jp チーム打撃/投手/守備成績)。
+// rank 是**官方頁的列序**,不是本站重排的。缺檔就不畫合計,其餘照常。
+const TEAMST = existsSync(join(ROOT, "public/data/team_stats.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "public/data/team_stats.json"), "utf8"))
+  : null;
+const TEAMST_BY_CODE = (TEAMST && TEAMST.teams) || {};
+
 // 個人守備成績(scripts/fetch_fielding.py,npb.jp 個人守備成績頁)。
 // **只有當季**,而且是「實際守過的位置」不是登録守位 —— 同一個人會有好幾列。
 // 缺檔就不畫守備表,其餘照常。
@@ -510,6 +517,7 @@ ${standingsTable(lg)}
 <h2>12 球團成績</h2>
 <div class="tgrid">${league.teams.map((t) => `<a class="tcard" href="${BASE}team/${t.code}/">
 <span class="tz">${esc(t.zh)}</span><span class="tm">${esc(LG[t.league])}・${t.players.length} 人</span></a>`).join("")}</div>
+<p class="more"><a href="${BASE}teams/">十二隊的團隊打擊、投手、守備合計成績 →</a></p>
 </section>` + (twPlayers.length ? `<section>
 <h2>在日本職棒的台灣球員(${twPlayers.length})</h2>
 <p class="mates">${twPlayers.map((x) => `<a href="${SISTER}/player/${x.slug}/">${esc(x.name)}<span class="lt">${esc(x.org)}</span></a>`).join("")}</p>
@@ -617,6 +625,119 @@ function leaders() {
 }
 
 // ---------------------------------------------------------------------------
+// 球團合計成績(球隊頁的區塊 + /teams/ 的十二隊比較表)
+//
+// 為什麼要有:球團頁列了 80–120 個球員,卻沒有一列球隊合計 ——
+// 「這一隊打擊率多少」「哪一隊防禦率最低」是看球隊頁的人第一個會問的事。
+// 名次照官方頁的列序,**不是本站重排的**:自己排會在並列時跟官方對不起來。
+// ---------------------------------------------------------------------------
+// [欄位, 顯示名, 小數?] —— 比率與投球回在資料裡就是字串(".246"、"1280.1"),
+// 照官方寫法印,不補前面那個 0。
+const TM_COLS = {
+  hitting: [["avg", "打擊率"], ["g", "出賽"], ["pa", "打席"], ["ab", "打數"], ["r", "得分"],
+    ["h", "安打"], ["d2", "二壘打"], ["d3", "三壘打"], ["hr", "全壘打"], ["tb", "壘打數"],
+    ["rbi", "打點"], ["sb", "盜壘"], ["cs", "盜壘刺"], ["sh", "犧打"], ["sf", "犧飛"],
+    ["bb", "四壞"], ["hbp", "死球"], ["so", "三振"], ["gdp", "雙殺打"],
+    ["slg", "長打率"], ["obp", "上壘率"]],
+  pitching: [["era", "防禦率"], ["g", "出賽"], ["w", "勝"], ["l", "敗"], ["sv", "救援"],
+    ["hld", "中繼"], ["cg", "完投"], ["sho", "完封"], ["ip", "投球局數"], ["h", "被安打"],
+    ["hr", "被全壘打"], ["bb", "四壞"], ["hbp", "死球"], ["so", "三振"], ["wp", "暴投"],
+    ["ra", "失分"], ["er", "自責分"]],
+  fielding: [["fpct", "守備率"], ["g", "出賽"], ["tc", "守備機會"], ["po", "刺殺"],
+    ["a", "助殺"], ["e", "失誤"], ["dp_team", "雙殺"], ["pb", "捕逸"]],
+};
+const TM_LABEL = { hitting: "打擊", pitching: "投手", fielding: "守備" };
+// 每一類的頭牌數字 —— 官方就是依它排序的,所以名次講的是這一項
+const TM_HEAD = { hitting: ["avg", "打擊率"], pitching: ["era", "防禦率"], fielding: ["fpct", "守備率"] };
+
+/** 球隊頁上的合計區塊。 */
+function teamTotals(t) {
+  const rec = TEAMST_BY_CODE[t.code];
+  if (!rec) return "";
+  const lgName = LG[t.league];
+  const parts = [];
+  for (const grp of ["hitting", "pitching", "fielding"]) {
+    const r = rec[grp];
+    if (!r) continue;
+    const [hk, hn] = TM_HEAD[grp];
+    parts.push(`<h3>${TM_LABEL[grp]}　<span class="lv">${esc(hn)} ${esc(r[hk])}・${esc(lgName)}第 ${r.rank} 名</span></h3>`
+      + kv(TM_COLS[grp].map(([k, n]) => [n, r[k]])));
+  }
+  if (!parts.length) return "";
+  return `<section><h2>${TEAMST.season} 年球隊合計成績</h2>${parts.join("")}
+<p class="note">取自 npb.jp 的チーム打撃/投手/守備成績頁(一軍公式戰)。
+<b>名次是該聯盟六隊之內的名次</b>,而且直接照官方頁的排序 ——
+打擊依打擊率、投手依防禦率、守備依守備率,並列時官方怎麼排就怎麼排,本站不重排。
+守備率只反映碰到的球有沒有處理掉,碰不到的球不算(同個人守備表下面那段說明)。
+<a href="${BASE}teams/">十二隊一次看 →</a></p></section>`;
+}
+
+/** /teams/:十二隊合計成績比較。
+ *  為什麼要獨立一頁:球隊頁一次只看得到一隊,而「哪一隊打擊率最高」要的是並排比。
+ *  兩聯盟分開列 —— 官方的名次本來就是聯盟內的,把 12 隊混在一張表裡排名次
+ *  等於自己發明一個官方沒有的數字。 */
+function teamsIndex() {
+  if (!TEAMST) return;
+  const sec = (grp) => {
+    const [hk, hn] = TM_HEAD[grp];
+    const cols = TM_COLS[grp];
+    return `<section><h2>${TM_LABEL[grp]}(依${esc(hn)})</h2>${standings.leagues.map((l) => {
+      const rows = league.teams.filter((t) => LG[t.league] === l.name && TEAMST_BY_CODE[t.code]?.[grp])
+        .sort((a, b) => TEAMST_BY_CODE[a.code][grp].rank - TEAMST_BY_CODE[b.code][grp].rank);
+      if (!rows.length) return "";
+      return `<h3>${esc(l.name)}</h3><div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">球隊</th>${cols.map(([, n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
+<tbody>${rows.map((t) => {
+        const r = TEAMST_BY_CODE[t.code][grp];
+        return `<tr><th class="sticky-l">${r.rank}. <a href="${BASE}team/${t.code}/">${esc(t.short)}</a></th>`
+          + cols.map(([k]) => `<td class="n">${cell(r[k])}</td>`).join("") + `</tr>`;
+      }).join("")}</tbody></table></div>`;
+    }).join("")}</section>`;
+  };
+
+  const best = (grp, lgName) => {
+    const [hk] = TM_HEAD[grp];
+    const t = league.teams.filter((x) => LG[x.league] === lgName && TEAMST_BY_CODE[x.code]?.[grp])
+      .sort((a, b) => TEAMST_BY_CODE[a.code][grp].rank - TEAMST_BY_CODE[b.code][grp].rank)[0];
+    return t ? `${t.short}(${TEAMST_BY_CODE[t.code][grp][hk]})` : "";
+  };
+  const line = (grp) => standings.leagues.map((l) => `${l.name}${best(grp, l.name)}`).filter(Boolean).join("、");
+
+  const q = faq([
+    [`${TEAMST.season} 年哪一隊的團隊打擊率最高?`, line("hitting") ? `${line("hitting")}。` : ""],
+    [`${TEAMST.season} 年哪一隊的團隊防禦率最低?`, line("pitching") ? `${line("pitching")}。` : ""],
+    ["這裡的名次是 12 隊一起排的嗎?", "不是,是「該聯盟六隊之內」的名次,而且直接照 npb.jp 官方頁的排序。"
+      + "兩聯盟的賽程與對手不同(洋聯有指名打擊、央聯沒有),把 12 隊混在一張表裡排名次等於自己發明一個官方沒有的數字。"],
+    ["團隊守備率高就代表守備好嗎?", "不代表。守備率只算碰到的球有沒有處理掉,碰不到的球不算 —— "
+      + "守備範圍大的球隊反而容易多失誤。npb.jp 不公布守備範圍類的進階指標(UZR、DRS),本站也不自行推估。"],
+  ]);
+
+  page({
+    path: "/teams/",
+    crumb: [["首頁", "/"], ["球隊合計成績", ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["球隊合計成績", "/teams/"]]), ...(q.ld ? [q.ld] : [])],
+    image: ogCard({
+      file: "teams.png",
+      title: `${TEAMST.season} 年球隊合計成績`,
+      sub: "十二隊的團隊打擊、投手、守備成績與聯盟內名次",
+      lines: ["hitting", "pitching"].map((g) => `${TM_LABEL[g]}第一　${line(g)}`).filter(Boolean),
+    }),
+    title: `${TEAMST.season} 年日職球隊打擊率與防禦率排名｜日本職棒情報站`,
+    h1: `${TEAMST.season} 年球隊合計成績`,
+    desc: `${TEAMST.season} 年日本職棒 12 球團的團隊打擊、投手、守備合計成績與聯盟內名次。`
+      + `${line("hitting") ? `團隊打擊率第一:${line("hitting")};` : ""}${line("pitching") ? `團隊防禦率第一:${line("pitching")}。` : ""}`,
+    body: `<p class="lead">十二隊的團隊打擊、投手、守備合計成績,依官方排序排列。
+名次是<b>該聯盟六隊之內</b>的名次,不是 12 隊一起排。</p>
+<nav class="jump">${["hitting", "pitching", "fielding"].map((g) => `<a href="#tm-${g}">${TM_LABEL[g]}</a>`).join("")}</nav>
+${["hitting", "pitching", "fielding"].map((g) => sec(g).replace("<section>", `<section id="tm-${g}">`)).join("")}
+<p class="note">取自 npb.jp 的チーム打撃成績、チーム投手成績、チーム守備成績(一軍公式戰,${TEAMST.season} 年)。
+點球隊名看該隊的逐人成績與選手名單。</p>
+${q.html}
+<p class="more"><a href="${BASE}">${SEASON} 年戰績 →</a>　<a href="${BASE}leaders/">個人排行 →</a></p>`,
+  });
+}
+
+// ---------------------------------------------------------------------------
 // 球隊頁
 // ---------------------------------------------------------------------------
 const POS_ORDER = ["投手", "捕手", "内野手", "外野手", ""];
@@ -690,6 +811,7 @@ ${bat.length ? `<h3>打擊(${bat.length} 人,只列有打席者)</h3>${statTable
     desc: `${t.zh}(${t.ja})${SEASON} 年${st ? `戰績 ${st.w} 勝 ${st.l} 敗 ${st.t} 和、${rank}` : ""}。選手 ${t.players.length} 人(育成 ${dev} 人)的一軍與二軍打擊、投手個人成績。`,
     body: `<p class="lead"><span lang="ja">${esc(t.ja)}</span>・${esc(LG[t.league])}${st ? `　${SEASON} 年 <b>${st.w} 勝 ${st.l} 敗 ${st.t} 和</b>(勝率 ${esc(st.pct)}、${esc(rank)})` : ""}</p>
 <nav class="jump">${blocks.map((_, i) => `<a href="#lv${i}">${["一軍", "二軍"][i]}成績</a>`).join("")}<a href="#roster">選手名單</a></nav>
+${teamTotals(t)}
 ${blocks.join("")}
 <section id="roster"><h2>選手名單(${t.players.length} 人,育成 ${dev} 人)</h2>${roster}</section>
 ${twBlock(t.short)}
@@ -1549,6 +1671,7 @@ function main() {
   for (const y of pastYears) yearPage(y);
   leaderCatPages();
   champions();
+  teamsIndex();
   playersIndex();
   about();
   for (const t of league.teams) teamPage(t);
@@ -1576,7 +1699,7 @@ function main() {
   const nAll = league.teams.reduce((a, t) => a + t.players.length, 0);
   writeFileSync(join(DIST, "llms.txt"), `# 日本職棒情報站(npb.clutchgtime.com)
 
-> 日本職棒(NPB)12 球團的繁體中文資料庫。收錄 ${nAll} 位選手的 ${SEASON} 年一軍與二軍季賽成績(打擊、投球、守備)、兩聯盟戰績與各項個人排行;其中 ${PIDX.size} 位一軍主力有個人頁,逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+> 日本職棒(NPB)12 球團的繁體中文資料庫。收錄 ${nAll} 位選手的 ${SEASON} 年一軍與二軍季賽成績(打擊、投球、守備)、十二隊的球團合計成績、兩聯盟戰績與各項個人排行;其中 ${PIDX.size} 位一軍主力有個人頁,逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
 
 資料來源:日本野球機構(npb.jp)官方成績頁,每天台灣時間清晨自動更新一次,擷取時間 ${(league.fetched_at || "").slice(0, 10)}。
 頁面上的數字全部由來源資料直接生成,不含人工推估。
@@ -1598,6 +1721,7 @@ function main() {
 - [首頁:${SEASON} 年兩聯盟戰績與個人排行](${ORIGIN}/)
 - [個人排行榜](${ORIGIN}/leaders/): 兩聯盟 11 個項目的前十名。每個項目各有一頁,內容是「${SEASON} 年兩聯盟前十 + ${pastYears[pastYears.length - 1]}–${SEASON} 年歷年第一 + 這 ${pastYears.length + 1} 年進榜次數最多的選手」;**進榜次數是本站從各年度官方排行頁數出來的,npb.jp 沒有這種跨年統計,而且是用名字比對,同名球員會被併在一起**
 ${standings.leagues[0].leaders.map((c) => `  - [${c.name}排行](${ORIGIN}/leaders/${c.key}/)`).join("\n")}
+- [球隊合計成績](${ORIGIN}/teams/): 十二隊的團隊打擊、投手、守備合計與**聯盟內**名次(名次照 npb.jp 官方頁的排序,不是 12 隊一起排 —— 兩聯盟賽程與對手不同,混在一起排等於發明一個官方沒有的數字)
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
 - [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
 - 20-80 評分:球員頁上的五項評分由本站依**該層級當季的實際分布**計算(50 = 聯盟平均,每 10 分一個標準差),**不是球探目測的未來潛力**;算式、門檻與常模人數寫在 [關於本站](${ORIGIN}/about/#grades)${scouting.length ? `

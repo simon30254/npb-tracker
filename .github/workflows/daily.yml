@@ -35,6 +35,11 @@ jobs:
         continue-on-error: true
         run: python3 scripts/fetch_awards.py
 
+      # 球團合計成績(6 個請求)。球隊頁的合計區塊與 /teams/ 的十二隊比較表用。
+      - name: 更新球團合計成績
+        continue-on-error: true
+        run: python3 scripts/fetch_team_stats.py
+
       # 個人守備成績(24 個請求:一軍 12 + 二軍 12)。球季中每天會變,
       # 季外是定值但重抓無害 —— 跟名單同源同頻,少一支要記得手動跑的腳本。
       # 抓不到就沿用舊檔:守備表少一天的更新,比整個區塊消失好。
