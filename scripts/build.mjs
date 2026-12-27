@@ -38,6 +38,15 @@ const SCHED = existsSync(join(ROOT, "public/data/schedule.json"))
 const CAREER = existsSync(join(ROOT, "public/data/career.json"))
   ? JSON.parse(readFileSync(join(ROOT, "public/data/career.json"), "utf8")).players || {}
   : {};
+// 年度別成績 1939–2026(scripts/fetch_yearly.py,npb.jp 年度別成績頁)。
+// 一頁包含那一年那個聯盟的勝敗表、球團打擊/投手、表彰、個人打擊/投手前十。
+// 欄名與值都照日文原樣存,對照成中文是這裡的事(見 YJ_COL)。
+const YEARLY = existsSync(join(ROOT, "public/data/yearly.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "public/data/yearly.json"), "utf8")).seasons || {}
+  : {};
+// 本站收錄的全部球季(1945 戰時停賽,官方也沒有那一年)
+const ALL_SEASONS = Object.keys(YEARLY).map(Number).sort((a, b) => b - a);
+
 // 球團合計成績(scripts/fetch_team_stats.py,npb.jp チーム打撃/投手/守備成績)。
 // rank 是**官方頁的列序**,不是本站重排的。缺檔就不畫合計,其餘照常。
 const TEAMST = existsSync(join(ROOT, "public/data/team_stats.json"))
@@ -55,7 +64,15 @@ const FIELD_BY_ID = (FIELD && FIELD.players) || {};
 
 // 歷年球團寫法 → 中文短名(含改名前的舊名)。對不到就原樣印出來,稽核時看得見。
 const TEAM_JA = JSON.parse(readFileSync(join(ROOT, "scripts/team_ja_zh.json"), "utf8")).map || {};
-const teamZh = (ja) => TEAM_JA[String(ja || "").trim()] || ja || "";
+// teams.json 的 ja 是**現役 12 隊的全名**(阪神タイガース、読売ジャイアンツ)。
+// 年度別成績頁用的就是全名,而 team_ja_zh.json 收的是短寫法(阪神、読売),
+// 所以兩邊都要查 —— 只查後者的話,連當季的勝敗表都會印成日文。
+const TEAM_JA_FULL = Object.fromEntries(
+  JSON.parse(readFileSync(join(ROOT, "scripts/teams.json"), "utf8")).teams.map((t) => [t.ja, t.short]));
+const teamZh = (ja) => {
+  const k = String(ja || "").trim();
+  return TEAM_JA[k] || TEAM_JA_FULL[k] || ja || "";
+};
 
 // 日本一與個人表彰(scripts/fetch_awards.py 每天更新,原始出處 npb.jp)。
 // 缺檔也要建得起來 —— 這是附加資訊,不是這個站的骨架。
@@ -94,6 +111,9 @@ const pastYears = (existsSync(ARCHIVE) ? readdirSync(ARCHIVE) : [])
   .map((f) => (f.match(/npb_standings_(\d{4})\.json$/) || [])[1])
   .filter((y) => y && Number(y) < SEASON).sort().reverse();
 const LG = { c: "中央聯盟", p: "太平洋聯盟" };
+// 年度別成績的聯盟代碼 → 中文(jbl = 1939–1949 的日本野球連盟,兩聯盟分裂前的單一聯盟)
+const LG_YJ = { ...LG, jbl: "日本野球連盟" };
+const lgZh = (lg) => LG_YJ[lg.id] || lg.name;
 
 /** 麵包屑的結構化資料。搜尋結果會把它畫成「日本職棒情報站 › 阪神虎 › 佐藤輝明」,
  *  比一條裸網址好認 —— 這是少數對純數據站還有效的 rich result。 */
@@ -195,7 +215,7 @@ ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</sc
 <body>
 <header class="top">
   <a class="brand" href="${BASE}"><img src="${BASE}logo.svg" alt="" width="26" height="26">日本職棒情報站</a>
-  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a><a href="${BASE}players/">選手</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
+  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}standings/">歷年成績</a><a href="${BASE}players/">選手</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
 </header>
 <main>
 ${crumb ? `<nav class="crumb" aria-label="breadcrumb">${crumb.map(([n, u], i) =>
@@ -206,7 +226,7 @@ ${body}
 <footer>
   <nav class="ft-nav">
     <a href="${BASE}">${SEASON} 年戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a>
-    <a href="${BASE}players/">選手一覽</a>${SCHED_NAV}${SCOUT_NAV}${pastYears.map((y) => `<a href="${BASE}standings/${y}/">${y}</a>`).join("")}
+    <a href="${BASE}players/">選手一覽</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}standings/">歷年成績(${ALL_SEASONS.length} 季)</a><a href="${BASE}teams/">球隊合計成績</a>
     <a href="${BASE}about/">關於本站</a><a href="${SISTER}/">旅外球員情報站</a>
   </nav>
   <p>資料來源:日本野球機構(npb.jp)官方成績頁,${esc(SEASON)} 球季,擷取於 ${esc((league.fetched_at || "").slice(0, 10))}。</p>
@@ -552,39 +572,206 @@ ${standingsTable(lg)}
 /** 年度導覽。每一頁都要有,否則歷年頁只有 sitemap 進得去 ——
  *  這個站自己的稽核就在抓孤島頁,而「內鏈才會被爬」是旅外站驗證過的結論。 */
 function yearNav(current) {
-  const all = [String(SEASON), ...pastYears];
-  return `<nav class="years">${all.map((y) => y === String(current)
+  // 87 個球季不能全部攤在導覽列上 —— 那是一面數字牆,手機上要捲三螢幕。
+  // 只放前後各五年(讀者看完一年最可能看隔壁年),其餘走 /standings/ 的十年索引。
+  const cur = Number(current);
+  const near = ALL_SEASONS.filter((y) => Math.abs(y - cur) <= 5).sort((a, b) => b - a);
+  const list = near.length ? near : [SEASON, ...pastYears.map(Number)];
+  return `<nav class="years">${list.map((y) => y === cur
     ? `<b>${y}</b>`
-    : `<a href="${BASE}${y === String(SEASON) ? "" : `standings/${y}/`}">${y}</a>`).join("")}</nav>`;
+    : `<a href="${BASE}${y === SEASON ? "" : `standings/${y}/`}">${y}</a>`).join("")}`
+    + `<a href="${BASE}standings/">全部 ${ALL_SEASONS.length} 季</a></nav>`;
+}
+
+// ---------------------------------------------------------------------------
+// 歷代年度別成績 /standings/{年}/(1939–2026)與 /standings/ 的球季索引
+//
+// 為什麼要有:本站原本只有 2017 年以後,一個日職資料站沒有歷史等於沒有骨幹。
+// npb.jp 的年度別成績頁一頁就包含那年那聯盟的全部,1939 年一路到今年。
+//
+// 兩個年代差異,不處理就會長得像壞掉:
+//  ① 洋聯 1973–1982 是**前後期制**,勝敗表最後一欄不是勝差而是「前期 / 後期 名次」。
+//  ② 最優秀新人 1950 年才有(更早的年份官方表彰裡就沒有這一項),不是本站漏抓。
+// ---------------------------------------------------------------------------
+// 日文欄名 → 中文。**對不到就原樣印出來**,稽核時看得見,不要默默吃掉一欄。
+const YJ_COL = {
+  "チーム": "球隊", "試合": "出賽", "勝利": "勝", "敗北": "敗", "引分": "和",
+  "勝率": "勝率", "ゲーム差": "勝差", "順位前後期期": "名次(前期/後期)",
+  "打率": "打擊率", "打数": "打數", "得点": "得分", "安打": "安打",
+  "二塁打": "二壘打", "三塁打": "三壘打", "本塁打": "全壘打", "打点": "打點",
+  "盗塁": "盜壘", "防御率": "防禦率", "セーブ": "救援", "完投": "完投",
+  "完封勝": "完封勝", "投球回": "投球局數", "奪三振": "三振", "失点": "失分",
+  "順位": "名次", "選手": "選手",
+};
+const yjCol = (c) => (c === "" ? "" : (YJ_COL[c] || c));
+// 表彰項目 → 中文。npb.jp 的頁尾自己註明「実際の表彰の有無、名称とは異なる場合があります」
+// (實際獲獎與否、名稱可能不同)—— 那句話要跟著翻出來,不能只搬數字。
+const YJ_AWARD = {
+  "最優秀選手": "最有價值球員", "最優秀新人": "最佳新人", "首位打者": "打擊王",
+  "最多本塁打": "全壘打王", "最多打点": "打點王", "最多盗塁": "盜壘王",
+  "最優秀防御率": "防禦率王", "最多勝利": "勝投王", "最高勝率": "勝率王",
+  "最多奪三振": "奪三振王",
+};
+
+/** 一張年度別的表。cols 為 null 的(表彰)不走這裡。 */
+function yjTable(sec) {
+  if (!sec || !sec.rows?.length) return "";
+  const cols = sec.cols || [];
+  // 第一欄(球隊或名次)當列首。選手表的第二、三欄是選手名與球隊,合成一格。
+  const isPlayer = cols[1] === "選手";
+  const head = isPlayer
+    ? [yjCol(cols[0]), "選手"].concat(cols.slice(3).map(yjCol))
+    : cols.map(yjCol);
+  return `<div class="tw"><table class="stat">
+<thead><tr>${head.map((n, i) => `<th${i === 0 ? ' class="sticky-l"' : ""}>${esc(n)}</th>`).join("")}</tr></thead>
+<tbody>${sec.rows.map((r) => {
+    if (isPlayer) {
+      // 球隊欄是「(中日)」這種寫法 —— 去掉括號,對照成中文短名,對不到就原樣
+      const team = String(r[2] || "").replace(/[()（）]/g, "");
+      return `<tr><th class="sticky-l">${esc(r[0])}</th>`
+        + `<td>${rankName(r[1], teamZh(team))}<span class="lt">${esc(teamZh(team) || team)}</span></td>`
+        + r.slice(3).map((v) => `<td class="n">${cell(v)}</td>`).join("") + `</tr>`;
+    }
+    return `<tr><th class="sticky-l">${esc(teamZh(r[0]) !== r[0] ? teamZh(r[0]) : r[0])}`
+      + `${teamZh(r[0]) !== r[0] ? `<span class="lt" lang="ja">${esc(r[0])}</span>` : ""}</th>`
+      + r.slice(1).map((v) => `<td class="n">${cell(v)}</td>`).join("") + `</tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
+/** 表彰。并列的人項目名已經在抓取時補好,這裡把同一個獎的人併成一列。 */
+function yjAwards(sec, year) {
+  if (!sec || !sec.rows?.length) return "";
+  const byLabel = new Map();
+  for (const r of sec.rows) {
+    const k = r[0];
+    if (!byLabel.has(k)) byLabel.set(k, []);
+    const team = String(r[2] || "").replace(/[()（）]/g, "");
+    byLabel.get(k).push(`${rankName(r[1], teamZh(team))}<span class="lt">${esc(teamZh(team) || team)}</span>`
+      + `${r[4] ? `<span class="lv"> ${esc(r[4])}</span>` : ""}`);
+  }
+  return `<dl class="kv">${[...byLabel].map(([k, v]) =>
+    `<div><dt>${esc(YJ_AWARD[k] || k)}</dt><dd>${v.join("、")}</dd></div>`).join("")}</dl>`;
+}
+
+function seasonsIndex() {
+  if (!ALL_SEASONS.length) return;
+  const byDecade = new Map();
+  for (const y of ALL_SEASONS) {
+    const d = Math.floor(y / 10) * 10;
+    if (!byDecade.has(d)) byDecade.set(d, []);
+    byDecade.get(d).push(y);
+  }
+  const q = faq([
+    ["本站的日職成績收錄到多早?", `${ALL_SEASONS[ALL_SEASONS.length - 1]} 年起,共 ${ALL_SEASONS.length} 個球季。`
+      + "1945 年因戰時停賽沒有球季;1936–1938 不在 npb.jp 的年度別成績索引裡,所以不列。"],
+    ["兩聯盟是什麼時候分開的?", "1949 年球季結束後分裂,1950 年起分為中央聯盟與太平洋聯盟。"
+      + `本站 1939–1949 年列為日本野球連盟(單一聯盟),1950 年起分兩聯盟。`],
+    ["為什麼有些年份的勝敗表最後一欄不是勝差?", "太平洋聯盟 1973–1982 年採前後期制,"
+      + "球季分成前後兩段各自排名次,所以那十年列的是「前期 / 後期」的名次,不是勝差。"],
+  ]);
+  page({
+    path: "/standings/",
+    crumb: [["首頁", "/"], ["歷年成績", ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["歷年成績", "/standings/"]]), ...(q.ld ? [q.ld] : [])],
+    image: ogCard({
+      file: "seasons.png",
+      title: "日本職棒歷年成績",
+      sub: `${ALL_SEASONS[ALL_SEASONS.length - 1]}–${ALL_SEASONS[0]} 年・共 ${ALL_SEASONS.length} 個球季`,
+      stats: [[ALL_SEASONS.length, "個球季"], [2, "聯盟"], [12, "球團"]],
+    }),
+    title: `日本職棒歷年成績 ${ALL_SEASONS[ALL_SEASONS.length - 1]}–${ALL_SEASONS[0]}｜日本職棒情報站`,
+    h1: "歷年成績",
+    desc: `日本職棒 ${ALL_SEASONS[ALL_SEASONS.length - 1]} 至 ${ALL_SEASONS[0]} 年共 ${ALL_SEASONS.length} 個球季的`
+      + `最終戰績、球團打擊與投手合計、聯盟表彰與個人成績前十。資料取自 npb.jp 官方年度別成績頁。`,
+    body: `<p class="lead">${ALL_SEASONS[ALL_SEASONS.length - 1]}–${ALL_SEASONS[0]} 年共 <b>${ALL_SEASONS.length} 個球季</b>。
+每一年都有最終戰績、球團打擊與投手合計、聯盟表彰與個人成績前十。</p>
+${[...byDecade].map(([d, ys]) => `<section><h2>${d} 年代</h2><p class="mates">${
+      // 當季沒有 /standings/{年}/ —— 首頁就是當季,所以那一個連回首頁
+      ys.map((y) => `<a href="${BASE}${y === SEASON ? "" : `standings/${y}/`}">${y}${y === SEASON ? "(本季)" : ""}</a>`).join("")
+    }</p></section>`).join("")}
+<p class="note">1945 年戰時停賽,沒有球季。1939–1949 年為日本野球連盟(單一聯盟),
+1950 年起分為中央聯盟與太平洋聯盟。1936–1938 不在 npb.jp 的年度別成績索引裡,本站不列。</p>
+${q.html}
+<p class="more"><a href="${BASE}champions/">歷年各項王者 →</a>　<a href="${BASE}leaders/">個人排行 →</a></p>`,
+  });
 }
 
 // ---------------------------------------------------------------------------
 // 歷年戰績頁 /standings/{年}/
 // ---------------------------------------------------------------------------
 function yearPage(y) {
-  const d = JSON.parse(readFileSync(join(ARCHIVE, `npb_standings_${y}.json`), "utf8"));
-  const champs = d.leagues.map((lg) => `${lg.name}${lg.teams[0].team}`).join("、");
-  const body = yearNav(y) + awardBlock(y) + d.leagues.map((lg) => `<section>
-<h2>${esc(lg.name)}　${y} 年最終戰績</h2>
+  const ys = String(y);
+  const yj = YEARLY[ys];
+  // 2017 年起另外有本站回補的 11 個項目前十(archive);更早的年份官方年度別成績頁
+  // 只列打擊與投手各前十,**那是來源的差別,不是本站漏抓**,所以頁面上要講出來。
+  const arc = existsSync(join(ARCHIVE, `npb_standings_${ys}.json`))
+    ? JSON.parse(readFileSync(join(ARCHIVE, `npb_standings_${ys}.json`), "utf8"))
+    : null;
+  if (!yj && !arc) return;
+
+  const champs = yj
+    ? yj.leagues.map((lg) => `${lg.name}${teamZh(lg.standings.rows[0][0]) || lg.standings.rows[0][0]}`).join("、")
+    : arc.leagues.map((lg) => `${lg.name}${lg.teams[0].team}`).join("、");
+  const split = yj && yj.leagues.some((lg) => (lg.standings.cols || []).includes("順位前後期期"));
+
+  const lgBlocks = (yj ? yj.leagues : []).map((lg) => {
+    const arcLg = arc && arc.leagues.find((l) => l.id === lg.id);
+    return `<section>
+<h2>${esc(lgZh(lg))}　${y} 年最終戰績</h2>
+${yjTable(lg.standings)}
+${(lg.standings.cols || []).includes("順位前後期期")
+      ? `<p class="note">這一年採<b>前後期制</b>:球季分成前後兩段各自排名次,所以最後一欄是「前期 / 後期」的名次,不是勝差。</p>` : ""}
+<h3 class="sub">球團打擊合計</h3>${yjTable(lg.team_hitting)}
+<h3 class="sub">球團投手合計</h3>${yjTable(lg.team_pitching)}
+<h3 class="sub">聯盟表彰</h3>${yjAwards(lg.awards, y)}
+${arcLg
+      ? `<h3 class="sub">個人排行(前十・11 個項目)</h3>
+<div class="lgrid wide">${arcLg.leaders.map((c) => leaderCard(c, 10)).join("")}</div>`
+      : `<h3 class="sub">個人打擊成績(前十・依打擊率)</h3>${yjTable(lg.leaders_b)}
+<h3 class="sub">個人投手成績(前十・依防禦率)</h3>${yjTable(lg.leaders_p)}`}
+</section>`;
+  }).join("");
+
+  const note = `<p class="note">取自 npb.jp 的年度別成績頁。現役 12 隊的隊名對照成中文(後面小字是日文原名);
+<b>已經解散或改名的球團一律留日文原名</b> —— 查不到通用中文譯名之前不自己音譯,留原名反而顯眼好補。
+選手名為台灣通行字形,日文原名在各選手頁上。
+官方在表彰那一段自己註明:<b>實際的表彰有無與名稱可能與此不同</b> ——
+這一欄是那一年各項成績的第一名,不等於當年正式頒發的獎項。
+${arc ? `${y} 年的個人排行是 11 個項目的前十名(本站另外回補的)。`
+      : `更早的年份官方年度別成績頁只列打擊與投手各前十,<b>這是來源的差別,不是本站漏抓</b>。`}
+${split ? "" : ""}</p>`;
+
+  page({
+    path: `/standings/${ys}/`,
+    crumb: [["首頁", "/"], ["歷年成績", "standings/"], [`${y} 年`, ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["歷年成績", "/standings/"], [`${y} 年戰績`, `/standings/${ys}/`]])],
+    image: ogCard({
+      file: `y-${ys}.png`,
+      title: `${y} 年日本職棒`,
+      sub: arc ? "最終戰績與各項個人排行前十" : "最終戰績、球團合計、聯盟表彰與個人前十",
+      lines: (yj ? yj.leagues : arc.leagues).map((lg) => {
+        if (yj) {
+          const r = lg.standings.rows[0];
+          const c = lg.standings.cols || [];
+          const i = (k) => c.indexOf(k);
+          return `${lgZh(lg)}優勝　${teamZh(r[0]) || r[0]}(${r[i("勝利")]} 勝 ${r[i("敗北")]} 敗${
+            Number(r[i("引分")]) ? ` ${r[i("引分")]} 和` : ""})`;
+        }
+        return `${lg.name}優勝　${lg.teams[0].team}(${lg.teams[0].w} 勝 ${lg.teams[0].l} 敗)`;
+      }),
+    }),
+    title: `${y} 年日職戰績排名與個人成績｜日本職棒情報站`,
+    h1: `${y} 年日本職棒成績`,
+    desc: `${y} 年日本職棒${yj && yj.leagues.length === 1 ? lgZh(yj.leagues[0]) : "中央聯盟、太平洋聯盟"}最終戰績表、`
+      + `球團打擊與投手合計、聯盟表彰與個人成績前十。該年度優勝:${champs}。資料取自 npb.jp 官方年度別成績頁。`,
+    body: yearNav(y) + awardBlock(ys)
+      + (lgBlocks || arc.leagues.map((lg) => `<section><h2>${esc(lg.name)}　${y} 年最終戰績</h2>
 ${standingsTable(lg)}
 <h3 class="sub">個人排行(前十)</h3>
-<div class="lgrid wide">${lg.leaders.map((c) => leaderCard(c, 10)).join("")}</div>
-</section>`).join("") +
-    `<p class="note">球員名為 npb.jp 原文。率類(打擊率、上壘率、防禦率)只列達規定打席/投球局者。</p>` +
-    `<p class="more"><a href="${BASE}">看 ${SEASON} 年戰績與 12 球團逐人成績 →</a></p>`;
-  page({
-    path: `/standings/${y}/`,
-    jsonLd: [crumbs([["日本職棒情報站", "/"], [`${y} 年戰績`, `/standings/${y}/`]])],
-    image: ogCard({
-      file: `y-${y}.png`,
-      title: `${y} 年日本職棒`,
-      sub: "最終戰績與各項個人排行前十",
-      lines: d.leagues.map((lg) => `${lg.name}優勝　${lg.teams[0].team}(${lg.teams[0].w} 勝 ${lg.teams[0].l} 敗${lg.teams[0].t ? ` ${lg.teams[0].t} 和` : ""})`),
-    }),
-    title: `${y} 年日職戰績排名與個人排行｜日本職棒情報站`,
-    h1: `${y} 年日本職棒戰績`,
-    desc: `${y} 年日本職棒中央聯盟、太平洋聯盟最終戰績表與各項個人排行前十。該年度冠軍:${champs}。資料取自 npb.jp 官方成績頁。`,
-    body,
+<div class="lgrid wide">${lg.leaders.map((c) => leaderCard(c, 10)).join("")}</div></section>`).join(""))
+      + note
+      + `<p class="more"><a href="${BASE}standings/">全部 ${ALL_SEASONS.length} 個球季 →</a>　`
+      + `<a href="${BASE}">看 ${SEASON} 年戰績與 12 球團逐人成績 →</a></p>`,
   });
 }
 
@@ -1668,7 +1855,9 @@ function main() {
 
   home();
   leaders();
-  for (const y of pastYears) yearPage(y);
+  seasonsIndex();
+  // 當季那一年的 /standings/{年}/ 不建 —— 首頁就是當季,建了等於自己跟自己重複
+  for (const y of ALL_SEASONS.filter((x) => x !== SEASON)) yearPage(y);
   leaderCatPages();
   champions();
   teamsIndex();
@@ -1699,7 +1888,8 @@ function main() {
   const nAll = league.teams.reduce((a, t) => a + t.players.length, 0);
   writeFileSync(join(DIST, "llms.txt"), `# 日本職棒情報站(npb.clutchgtime.com)
 
-> 日本職棒(NPB)12 球團的繁體中文資料庫。收錄 ${nAll} 位選手的 ${SEASON} 年一軍與二軍季賽成績(打擊、投球、守備)、十二隊的球團合計成績、兩聯盟戰績與各項個人排行;其中 ${PIDX.size} 位一軍主力有個人頁,逐年成績回補到 ${pastYears[pastYears.length - 1]} 年。
+> 日本職棒(NPB)的繁體中文資料庫,收錄 ${ALL_SEASONS[ALL_SEASONS.length - 1]}–${ALL_SEASONS[0]} 年共 ${ALL_SEASONS.length} 個球季。
+> 每一季都有最終戰績、球團打擊與投手合計、聯盟表彰與個人成績前十;${SEASON} 年另有 ${nAll} 位選手的一軍與二軍成績(打擊、投球、守備)、十二隊的球團合計與各項個人排行前十,其中 ${PIDX.size} 位有個人頁。
 
 資料來源:日本野球機構(npb.jp)官方成績頁,每天台灣時間清晨自動更新一次,擷取時間 ${(league.fetched_at || "").slice(0, 10)}。
 頁面上的數字全部由來源資料直接生成,不含人工推估。
@@ -1721,6 +1911,7 @@ function main() {
 - [首頁:${SEASON} 年兩聯盟戰績與個人排行](${ORIGIN}/)
 - [個人排行榜](${ORIGIN}/leaders/): 兩聯盟 11 個項目的前十名。每個項目各有一頁,內容是「${SEASON} 年兩聯盟前十 + ${pastYears[pastYears.length - 1]}–${SEASON} 年歷年第一 + 這 ${pastYears.length + 1} 年進榜次數最多的選手」;**進榜次數是本站從各年度官方排行頁數出來的,npb.jp 沒有這種跨年統計,而且是用名字比對,同名球員會被併在一起**
 ${standings.leagues[0].leaders.map((c) => `  - [${c.name}排行](${ORIGIN}/leaders/${c.key}/)`).join("\n")}
+- [歷年成績](${ORIGIN}/standings/): ${ALL_SEASONS.length} 個球季的索引,依十年分組。1945 年戰時停賽沒有球季;1939–1949 年為日本野球連盟(單一聯盟),1950 年起分為中央聯盟與太平洋聯盟;太平洋聯盟 1973–1982 年採前後期制,勝敗表最後一欄是「前期 / 後期」的名次不是勝差。**已經解散或改名的球團一律留日文原名**,查不到通用中文譯名之前不自行音譯
 - [球隊合計成績](${ORIGIN}/teams/): 十二隊的團隊打擊、投手、守備合計與**聯盟內**名次(名次照 npb.jp 官方頁的排序,不是 12 隊一起排 —— 兩聯盟賽程與對手不同,混在一起排等於發明一個官方沒有的數字)
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
 - [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
@@ -1728,7 +1919,8 @@ ${standings.leagues[0].leaders.map((c) => `  - [${c.name}排行](${ORIGIN}/leade
 - [台灣球員球探報告](${ORIGIN}/scouting/): ${scouting.length} 位在日台將的逐位分析,材料只有 npb.jp 的公開成績` : ""}
 - [關於本站與資料來源](${ORIGIN}/about/)
 ${league.teams.map((t) => `- [${t.zh}](${ORIGIN}/team/${t.code}/): ${t.players.length} 位選手的一軍、二軍成績`).join("\n")}
-${pastYears.map((y) => `- [${y} 年戰績](${ORIGIN}/standings/${y}/)`).join("\n")}
+${ALL_SEASONS.filter((y) => y !== SEASON).slice(0, 10).map((y) => `  - [${y} 年](${ORIGIN}/standings/${y}/)`).join("\n")}
+  - …共 ${ALL_SEASONS.length} 季,完整清單在 ${ORIGIN}/standings/
 
 ## 相關站台
 - [旅外球員情報站](https://players.clutchgtime.com/): 同一個維護者的姊妹站,追蹤台灣旅外球員(美國職棒、日職、韓職)的逐場與每日戰報
@@ -1796,7 +1988,7 @@ ${pastYears.map((y) => `- [${y} 年戰績](${ORIGIN}/standings/${y}/)`).join("\n
 </main></body></html>`);
 
   const players = league.teams.reduce((a, t) => a + t.players.length, 0);
-  console.log(`產生 ${pages.length} 頁(首頁 + 排行 + 歷年 ${pastYears.length} + ${league.teams.length} 隊 + ${PIDX.size} 個人頁)、`
+  console.log(`產生 ${pages.length} 頁(首頁 + 排行 + 歷年 ${ALL_SEASONS.length - 1} 季 + ${league.teams.length} 隊 + ${PIDX.size} 個人頁)、`
     + `資料庫 ${players} 位選手、sitemap ${pages.length} 筆`);
 }
 
