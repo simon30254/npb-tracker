@@ -1357,6 +1357,42 @@ ${standings.leagues.map((lg) => `<section><h2>${esc(lg.name)}</h2>${block(lg.id)
   });
 }
 
+// 年度別成績的表彰項目 → 本站的排行項目。只有這 7 項對得起來;
+// 安打、上壘率、救援成功、中繼成功點**官方的年度別表彰裡沒有**(最多安打 1994 年才
+// 成為正式表彰項目),所以那四項的歷年第一只能從 2017 年起算 —— 那是來源的限制,
+// 要在頁面上講明白,不能讓讀者以為本站漏抓了八十年。
+const HIST_AWARD_CAT = {
+  "首位打者": "avg", "最多本塁打": "hr", "最多打点": "rbi", "最多盗塁": "sb",
+  "最優秀防御率": "era", "最多勝利": "w", "最多奪三振": "so",
+};
+/** {項目: {年: {聯盟代碼: [{name, team, value}]}}} —— 1939–2026 */
+const HIST_LEAD = (() => {
+  const out = {};
+  for (const [ys, v] of Object.entries(YEARLY)) {
+    for (const lg of v.leagues) {
+      for (const r of (lg.awards?.rows || [])) {
+        const cat = HIST_AWARD_CAT[r[0]];
+        if (!cat) continue;
+        const team = String(r[2] || "").replace(/[()（）]/g, "");
+        ((out[cat] ||= {})[ys] ||= {})[lg.id] ||= [];
+        out[cat][ys][lg.id].push({ name: r[1], team, value: r[4] || "" });
+      }
+    }
+  }
+  return out;
+})();
+// 年度別成績有、但本站沒有對應排行項目的表彰(最高勝率);以及 MVP 與新人王。
+// 這幾項不開單項頁(當季沒有對應的排行資料,開了會是半頁空的),但歷年表在年度頁上。
+const HIST_LG_ORDER = ["c", "p", "jbl"];
+const HIST_LG_YEARS = (() => {
+  const out = {};
+  for (const [ys, v] of Object.entries(YEARLY)) {
+    for (const lg of v.leagues) (out[lg.id] ||= []).push(Number(ys));
+  }
+  for (const k of Object.keys(out)) out[k].sort((a, b) => b - a);
+  return out;
+})();
+
 // ---------------------------------------------------------------------------
 // 單項排行 /leaders/{項目}/
 //
@@ -1389,15 +1425,62 @@ function leaderCatPages() {
   for (const [key, name] of cats) {
     const crown = CROWN[key] || "";
     // ② 歷年第一名:年度 × 兩聯盟
+    // ② 歷年第一名。**七個項目接得到 1939 年**(官方年度別成績的表彰段),
+    // 其餘四項(安打、上壘率、救援成功、中繼成功點)官方那一段沒有,只能從 2017 起算。
+    const hist = HIST_LEAD[key] || null;
+    const histYears = hist
+      ? Object.keys(hist).map(Number).sort((a, b) => b - a)
+      : years.map(Number).sort((a, b) => b - a);
+    // 哪幾個聯盟欄要畫:1950 年起央聯洋聯,1939–1949 只有日本野球連盟。
+    // 全部年份併成一張表時三欄都要在,否則 1949 以前那十列會整列空白。
+    const histLgs = hist
+      ? HIST_LG_ORDER.filter((id) => (HIST_LG_YEARS[id] || []).length)
+      : standings.leagues.map((l) => l.id);
+    const lgHead = (id) => LG_YJ[id] || (standings.leagues.find((l) => l.id === id)?.name) || id;
+    const cellFor = (y, id) => {
+      if (hist) {
+        const rows = hist[String(y)]?.[id];
+        if (!rows?.length) return null;
+        return rows.map((r) => `${rankName(r.name, teamZh(r.team))}`
+          + `<span class="lt">${esc(teamZh(r.team) || r.team)}</span>`
+          + `${r.value ? `<span class="lv"> ${esc(r.value)}</span>` : ""}`).join("、");
+      }
+      const rows = (catOf(String(y), id, key)?.rows || []).filter((r) => r.rank === 1);
+      if (!rows.length) return null;
+      return rows.map((r) => `${rankName(r.name, r.team)}<span class="lv"> ${esc(r.value)}</span>`).join("、");
+    };
     const firstTbl = `<div class="tw"><table class="stat">
-<thead><tr><th class="sticky-l">年度</th>${standings.leagues.map((l) => `<th>${esc(l.name)}</th>`).join("")}</tr></thead>
-<tbody>${years.map((y) => `<tr><th class="sticky-l">${y === String(SEASON) ? y
+<thead><tr><th class="sticky-l">年度</th>${histLgs.map((id) => `<th>${esc(lgHead(id))}</th>`).join("")}</tr></thead>
+<tbody>${histYears.map((y) => `<tr><th class="sticky-l">${y === SEASON ? y
       : `<a href="${BASE}standings/${y}/">${y}</a>`}</th>`
-      + standings.leagues.map((l) => {
-        const rows = (catOf(y, l.id, key)?.rows || []).filter((r) => r.rank === 1);
-        if (!rows.length) return `<td>—</td>`;
-        return `<td>${rows.map((r) => `${rankName(r.name, r.team)}<span class="lv"> ${esc(r.value)}</span>`).join("、")}</td>`;
-      }).join("") + `</tr>`).join("")}</tbody></table></div>`;
+      + histLgs.map((id) => `<td>${cellFor(y, id) ?? "—"}</td>`).join("") + `</tr>`).join("")}</tbody></table></div>`;
+
+    // ②b 歷代獲得次數最多的人。只有接得到 1939 年的那七項才算得出來。
+    // 跟下面那張「進榜次數」不一樣:這張數的是**拿第一名的次數**(1939–2026),
+    // 那張數的是進入前十的次數(2017–2026,因為前十名的資料只回補到那年)。
+    const crownTally = (() => {
+      if (!hist) return null;
+      const m = new Map();
+      for (const [ys, byLg] of Object.entries(hist)) {
+        for (const [id, rows] of Object.entries(byLg)) {
+          for (const r of rows) {
+            const k = nkey(r.name);
+            if (!m.has(k)) m.set(k, { raw: r.name, team: r.team, n: 0, ys: [] });
+            const t = m.get(k);
+            t.n += 1;
+            t.ys.push(Number(ys));
+            t.team = r.team;
+          }
+        }
+      }
+      const top = [...m.values()].filter((t) => t.n > 1)
+        .sort((a, b) => b.n - a.n || Math.max(...b.ys) - Math.max(...a.ys)).slice(0, 15);
+      if (!top.length) return null;
+      return `<div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">選手</th><th>次數</th><th>年份</th></tr></thead>
+<tbody>${top.map((t) => `<tr><th class="sticky-l">${rankName(t.raw, teamZh(t.team))}</th>`
+        + `<td class="n">${t.n}</td><td class="n">${t.ys.slice().sort((a, b) => a - b).join("、")}</td></tr>`).join("")}</tbody></table></div>`;
+    })();
 
     // ③ 進榜次數。用**名字**當 key,不帶球隊 —— 換隊的人換的是球隊不是人,
     // 帶著球隊數會把同一個人拆成兩三個。同名不同人因此會被併在一起,所以
@@ -1436,9 +1519,11 @@ function leaderCatPages() {
       [`這個排行怎麼來的?`, `取自 npb.jp 官方的各年度排行頁,每天清晨自動更新一次,兩聯盟各取前十名。`
         + (RATE_CATS.has(key) ? `${name}是率類項目,官方只列達規定打席/投球局數的選手,本站照官方的名單,不自行放寬。` : "")],
       [`歷年${crown || `${name}第一`}有哪些人?`,
-        `本站收錄 ${pastYears[pastYears.length - 1]}–${SEASON} 年共 ${years.length} 個球季,兩聯盟的第一名都列在這一頁上。`],
+        `本站收錄 ${histYears[histYears.length - 1]}–${histYears[0]} 年共 ${histYears.length} 個球季,各聯盟的第一名都列在這一頁上。`
+        + (hist ? "" : `${name}這一項官方的年度別表彰段沒有,所以只能從 ${histYears[histYears.length - 1]} 年起算。`)],
       [`進榜次數是什麼意思?`, `${pastYears[pastYears.length - 1]}–${SEASON} 年間進入該聯盟${name}前十名的次數,`
-        + `由本站從各年度排行頁數出來 —— npb.jp 沒有這種跨年統計。同名球員會被併在一起。`],
+        + `由本站從各年度排行頁數出來 —— npb.jp 沒有這種跨年統計。同名球員會被併在一起。`
+        + (hist ? `這跟「歷代${crown || `${name}第一`}次數」不一樣:後者數的是拿第一名的次數,涵蓋 ${histYears.length} 季。` : "")],
     ]);
 
     page({
@@ -1451,18 +1536,19 @@ function leaderCatPages() {
       image: ogCard({
         file: `lc-${key}.png`,
         title: `日職${name}排行`,
-        sub: `${SEASON} 年兩聯盟前十與 ${pastYears[pastYears.length - 1]}–${SEASON} 年歷年第一`,
+        sub: `${SEASON} 年兩聯盟前十與 ${histYears[histYears.length - 1]}–${histYears[0]} 年歷年第一`,
         lines: standings.leagues.map((l) => {
           const t1 = catOf(String(SEASON), l.id, key)?.rows?.find((r) => r.rank === 1);
           return t1 ? `${l.name}　${zhName(nkey(t1.name))}　${t1.value}` : "";
         }).filter(Boolean),
       }),
-      title: `${SEASON} 年日職${name}排行與歷年${crown || `${name}第一`}｜日本職棒情報站`,
+      title: `${SEASON} 年日職${name}排行與歷代${crown || `${name}第一`}｜日本職棒情報站`,
       h1: `日職${name}排行`,
       desc: `${SEASON} 年日本職棒中央聯盟、太平洋聯盟${name}排行前十${now ? `(${now})` : ""},`
-        + `以及 ${pastYears[pastYears.length - 1]}–${SEASON} 年歷年${crown || `${name}第一名`}與這十年進榜次數最多的選手。`,
-      body: `<p class="lead">${SEASON} 年${name}兩聯盟前十名,以及 ${pastYears[pastYears.length - 1]}–${SEASON} 年`
-        + `${years.length} 個球季的歷年第一。${now ? `<br>${SEASON} 年:<b>${esc(now)}</b>` : ""}</p>
+        + `以及 ${histYears[histYears.length - 1]}–${histYears[0]} 年歷年${crown || `${name}第一名`}`
+        + `${crownTally ? `與歷代拿下次數最多的選手` : ""}。`,
+      body: `<p class="lead">${SEASON} 年${name}兩聯盟前十名,以及 ${histYears[histYears.length - 1]}–${histYears[0]} 年`
+        + `${histYears.length} 個球季的歷年第一。${now ? `<br>${SEASON} 年:<b>${esc(now)}</b>` : ""}</p>
 <section><h2>${SEASON} 年${esc(name)}排行(前十)</h2>
 <div class="lgrid wide">${standings.leagues.map((l) => {
         const c = catOf(String(SEASON), l.id, key);
@@ -1472,17 +1558,29 @@ function leaderCatPages() {
       }).join("")}</div>
 ${RATE_CATS.has(key) ? `<p class="note">${esc(name)}是率類項目,npb.jp 官方只列達規定打席/投球局數者,本站照官方名單。</p>` : ""}</section>
 
-<section><h2>歷年${esc(crown || `${name}第一名`)}(${pastYears[pastYears.length - 1]}–${SEASON})</h2>
+<section><h2>歷年${esc(crown || `${name}第一名`)}(${histYears[histYears.length - 1]}–${histYears[0]})</h2>
 ${firstTbl}
-<p class="note">同一項有兩人以上並列第一時全部列出。點年份看該年度的完整戰績與 11 個項目的前十名。</p></section>
+<p class="note">同一項有兩人以上並列第一時全部列出。點年份看該年度的完整成績。
+${hist ? `${histYears[histYears.length - 1]}–${histYears[0]} 年共 ${histYears.length} 季,取自 npb.jp 年度別成績頁的表彰段;
+1939–1949 年是兩聯盟分裂前的日本野球連盟。
+官方在那一段自己註明:<b>實際的表彰有無與名稱可能與此不同</b> —— 這裡列的是那一年該項目成績的第一名,不等於當年正式頒發的獎項。`
+        : `<b>這一項只有 ${histYears[histYears.length - 1]} 年起</b>:官方年度別成績的表彰段沒有${esc(name)}這一項
+(最多安打要到 1994 年才成為正式表彰項目),<b>那是來源的限制,不是本站漏抓</b>。`}</p></section>
 
-${tallyTbl ? `<section><h2>這 ${years.length} 年進榜次數最多的人</h2>
+${crownTally ? `<section><h2>歷代${esc(crown || `${name}第一`)}次數最多的人</h2>
+${crownTally}
+<p class="note">${histYears[histYears.length - 1]}–${histYears[0]} 年間拿下${esc(name)}第一名的次數,兩聯盟合計,只列兩次以上。
+<b>這是本站從各年度表彰段數出來的,npb.jp 沒有這種跨年統計。</b>
+用名字比對,所以同名球員會被併在一起;並列第一的年份雙方都算一次。</p></section>` : ""}
+
+${tallyTbl ? `<section><h2>這 ${years.length} 年進榜前十次數最多的人</h2>
 ${tallyTbl}
-<p class="note"><b>這一欄是本站自己數的,npb.jp 沒有這種跨年統計。</b>
-算法:${pastYears[pastYears.length - 1]}–${SEASON} 年間進入所屬聯盟${esc(name)}前十名的次數,
-兩聯盟合併計算(換聯盟的人兩邊都算)。因為是用名字比對,<b>同名球員會被併在一起</b>,
-而且只涵蓋本站收錄的這 ${years.length 
-      } 個球季 —— 不是生涯統計。</p></section>` : ""}
+<p class="note">算法:${pastYears[pastYears.length - 1]}–${SEASON} 年間進入所屬聯盟${esc(name)}<b>前十名</b>的次數,
+兩聯盟合併計算(換聯盟的人兩邊都算)。
+<b>跟上面那張不是同一件事</b>:上面數的是拿第一名的次數、涵蓋 ${histYears.length} 季;
+這一張數的是進前十的次數,只涵蓋 ${years.length} 季 —— 因為前十名的逐年資料本站只回補到
+${pastYears[pastYears.length - 1]} 年,更早的年份官方年度別成績頁只給該項目的第一名。
+一樣是用名字比對,<b>同名球員會被併在一起</b>,也不是生涯統計。</p></section>` : ""}
 
 <section><h2>其他項目</h2><p class="mates">${
         others.map(([k, n]) => `<a href="${BASE}leaders/${k}/">${esc(n)}</a>`).join("")
