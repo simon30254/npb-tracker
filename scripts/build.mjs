@@ -370,7 +370,7 @@ function playerIndex() {
         if (!hit) { missed.push(`${r.name}(${r.team}・${cat.name})`); continue; }
         // 同名時用球隊挑人(排行頁只給隊伍簡稱)
         const one = hit.find((x) => x.t.short === r.team) || hit[0];
-        add(one.t, one.p).ranks.push({ lg: lg.name, cat: cat.name, rank: r.rank, value: r.value });
+        add(one.t, one.p).ranks.push({ lg: lg.name, cat: cat.name, key: cat.key, rank: r.rank, value: r.value });
       }
     }
   }
@@ -495,6 +495,207 @@ function rankName(raw, team) {
   return e
     ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(e.zh)}</a>`
     : esc(zhName(k));
+}
+
+// ---------------------------------------------------------------------------
+// 聯盟排名(本站計算)
+//
+// 為什麼要有:官方的排行榜一個項目只給前十名,所以 483 位一軍打者裡有 473 位
+// 在這個站上完全沒有「他站在哪裡」這個資訊 —— 而「某某在聯盟排第幾」正是
+// 搜一個球員名字的人要的答案。這一塊不用多抓一個位元組,league.json 裡
+// 1083 位選手的成績本來就在手上,只是從來沒有算過。
+//
+// 四個刻意的設計:
+//
+// ① **官方有的以官方為準。** 進了官方前十的項目直接印官方名次,不印本站算的 ——
+//    兩個數字打架的時候讀者沒有辦法判斷誰對,而官方那個才是「打擊王」的定義依據。
+//    官方前十以外才用本站的名次補上去。這樣兩邊永遠不會互相矛盾。
+//
+// ② **率值要先過規定打席/規定投球回。** 不過門檻的人**不給名次**,而不是給一個
+//    很後面的名次 —— 2 打數 1 安打的打率 .500 排第一是錯的,排第 300 名也是錯的,
+//    正確答案是「他不在這個排行的母體裡」。規定打席 = 試合數 × 3.1(進位),
+//    規定投球回 = 試合數 × 1.0,跟公認野球規則一致。
+//
+// ③ **打率自己從安打÷打數重算。** league.json 只存到小數第三位,官方在同率時會用
+//    到第四位來分名次(2026 央聯第 7、8 名就是 .2744 對 .2738)。拿三位數去排會把
+//    兩個人並列,跟官方頁對不上。上壘率與長打率沒辦法這樣救:算式要用到死球與
+//    高飛犧牲打,npb.jp 的成績頁沒有那兩欄,所以並列就讓它並列。
+//
+// ④ **投手只排投手項目,野手只排打擊項目。** 央聯投手要打擊,但「這位投手的安打數
+//    排聯盟第 198 名」沒有資訊量,只會把表撐長。例外:投手如果打到規定打席
+//    (二刀流),打擊項目就一起排 —— 現役沒有這種人,但規則要先寫對。
+// ---------------------------------------------------------------------------
+const GAMES_OF = new Map();   // 球隊中文全名 → 該季試合數
+for (const lg of standings.leagues) for (const r of lg.teams) GAMES_OF.set(r.team, r.g || 0);
+
+/** npb.jp 的空值寫法:"" / "-" / "----" / ".---" 全部是「沒有這個數字」,
+ *  不是 0。Number("") 會給 0,那會讓沒登板的人擠進防禦率排行。 */
+const rkNum = (v) => {
+  if (v === null || v === undefined) return null;
+  const t = String(v).trim();
+  if (!t || /^-+$/.test(t) || t === ".---") return null;
+  const n = Number(t.replace(/^\./, "0."));
+  return Number.isFinite(n) ? n : null;
+};
+/** 投球回「56.2」= 56⅔、「+」= 有登板但沒抓到出局數(grades.mjs 同一套寫法) */
+const rkOuts = (ip) => {
+  const [a, b = "0"] = String(ip ?? "0").replace("+", "0").split(".");
+  return (Number(a) || 0) * 3 + (Number(b) || 0);
+};
+
+// [欄位, 顯示名, 群組, hi=大的好 / lo=小的好, 門檻(pa|ip|null), 對應的官方項目 key]
+const RK_CATS = [
+  ["avg", "打擊率", "hitting", "hi", "pa", "avg"],
+  ["hr", "全壘打", "hitting", "hi", null, "hr"],
+  ["rbi", "打點", "hitting", "hi", null, "rbi"],
+  ["h", "安打", "hitting", "hi", null, "h"],
+  ["r", "得分", "hitting", "hi", null, null],
+  ["sb", "盜壘", "hitting", "hi", null, "sb"],
+  ["obp", "上壘率", "hitting", "hi", "pa", "obp"],
+  ["slg", "長打率", "hitting", "hi", "pa", null],
+  ["ops", "OPS", "hitting", "hi", "pa", null],
+  ["era", "防禦率", "pitching", "lo", "ip", "era"],
+  ["w", "勝投", "pitching", "hi", null, "w"],
+  ["sv", "救援成功", "pitching", "hi", null, "sv"],
+  ["hld", "中繼", "pitching", "hi", null, null],
+  ["so", "三振", "pitching", "hi", null, "so"],
+  ["ip", "投球局數", "pitching", "hi", null, null],
+];
+// 官方項目 → 本站欄位。中繼成功點(hldp)刻意不對應到 hld:
+// ホールドポイント = ホールド + 救援勝利,而 npb.jp 的成績頁只給 ホールド,
+// 救援勝利那一半拿不到。兩者是不同的統計(2026 央聯第一 田中瑛斗 是 45 對 42),
+// 所以官方有名次時印「中繼成功點」,沒有時印本站算的「中繼」,各自標清楚是哪一個。
+const RK_OFFICIAL_ONLY = { hldp: "中繼成功點" };
+
+/** 排序鍵。打率用安打÷打數重算到完整精度(見上面③),其餘直接取欄位值。 */
+function rkValue(k, s) {
+  if (k === "avg") {
+    const h = rkNum(s.h), ab = rkNum(s.ab);
+    if (h !== null && ab) return h / ab;
+  }
+  if (k === "ip") return rkOuts(s.ip) / 3;
+  return rkNum(s[k]);
+}
+
+/** 全聯盟一軍的名次表。回傳 Map(選手 id → [{label, value, rank, n, official}]) */
+const RANKS_BY_ID = (() => {
+  // 母體:同聯盟、一軍、該群組真的有出賽紀錄的人
+  const pool = { c: [], p: [] };
+  for (const t of league.teams) {
+    for (const p of t.players) {
+      const st = (p.stats || {})["一軍"];
+      if (!st) continue;
+      pool[t.league]?.push({ t, p, h: st.hitting || null, q: st.pitching || null });
+    }
+  }
+  const out = new Map();
+  for (const members of Object.values(pool)) {
+    for (const [k, label, grp, dir, qual] of RK_CATS) {
+      // 這個項目的母體
+      const rows = [];
+      for (const m of members) {
+        const s = grp === "hitting" ? m.h : m.q;
+        if (!s) continue;
+        if (grp === "hitting" && !(s.pa > 0)) continue;
+        if (grp === "pitching" && !(s.g > 0)) continue;
+        const g = GAMES_OF.get(m.t.zh) || 0;
+        if (qual === "pa" && !(s.pa >= Math.ceil(g * 3.1))) continue;
+        if (qual === "ip" && !(rkOuts(s.ip) / 3 >= g)) continue;
+        const v = rkValue(k, s);
+        if (v === null) continue;
+        rows.push({ id: m.p.id, v, shown: k === "ip" ? s.ip : s[k] });
+      }
+      if (!rows.length) continue;
+      rows.sort((a, b) => (dir === "lo" ? a.v - b.v : b.v - a.v));
+      // 並列名次(1,2,2,4):同值共用名次,下一個跳過去
+      let rank = 0, prev = null;
+      rows.forEach((r, i) => {
+        if (r.v !== prev) { rank = i + 1; prev = r.v; }
+        r.rank = rank;
+      });
+      for (const r of rows) {
+        // 累積量是 0 就不給名次 —— 「全壘打第 198 名(0 支)」不是資訊,是雜訊。
+        // 率值不會走到這裡(0 打率的人也過不了規定打席)。
+        if (!qual && !rkNum(r.shown)) continue;
+        if (!out.has(r.id)) out.set(r.id, []);
+        out.get(r.id).push({
+          key: k, label, grp, value: r.shown, rank: r.rank, n: rows.length,
+          // 母體在同一張表裡有兩種(率值只數過門檻的人),所以每一列自己說清楚是哪一種 ——
+          // 「第 9 名／190 人」接在「第 8 名／11 人」下面會看起來像其中一個算錯了。
+          pool: qual
+            ? `${rows.length} 名${grp === "hitting" ? "規定打席" : "規定投球回"}以上`
+            : `${rows.length} 名${grp === "hitting" ? "打者" : "投手"}`,
+        });
+      }
+    }
+  }
+  return out;
+})();
+
+// 給 /about/ 用的兩個數字 —— 寫死會過期
+const RK_N_FIRST = league.teams.reduce((a, t) => a + t.players.filter((p) => {
+  const st = (p.stats || {})["一軍"];
+  return st && (((st.hitting || {}).pa > 0) || ((st.pitching || {}).g > 0));
+}).length, 0);
+const RK_N_OFFICIAL = [...PIDX.values()].filter((e) => e.ranks.length).length;
+
+/** 這個人要印哪幾列。官方前十的項目一律用官方名次(①),其餘用本站算的。 */
+function leagueRanks(e) {
+  const { p, t, ranks } = e;
+  const mine = RANKS_BY_ID.get(p.id) || [];
+  const st = (p.stats || {})["一軍"] || {};
+  const pa = (st.hitting || {}).pa || 0;
+  const gp = (st.pitching || {}).g || 0;
+  const need = Math.ceil((GAMES_OF.get(t.zh) || 0) * 3.1);
+  // ④ 的判斷不只看登録守位:登録是野手但投了 10 場以上的人(或相反)兩邊都排,
+  // 這樣二刀流不必等到有人去改守位欄才會對。
+  const wantHit = p.pos !== "投手" || (pa > 0 && pa >= need);
+  const wantPit = p.pos === "投手" || gp >= 10;
+  const official = new Map(ranks.filter((r) => r.key).map((r) => [r.key, r]));
+  const rows = [];
+  for (const [k, label, grp] of RK_CATS) {
+    if (grp === "hitting" ? !wantHit : !wantPit) continue;
+    // 中繼這一列有兩種身分,看官方有沒有把他列進中繼成功點前十
+    if (k === "hld" && official.has("hldp")) {
+      const o = official.get("hldp");
+      rows.push({ label: RK_OFFICIAL_ONLY.hldp, value: o.value, rank: o.rank, n: null });
+      continue;
+    }
+    const o = official.get(k);
+    if (o) { rows.push({ label, value: o.value, rank: o.rank, n: null }); continue; }
+    const own = mine.find((x) => x.key === k);
+    if (own) rows.push({ label, value: own.value, rank: own.rank, n: own.n, pool: own.pool });
+  }
+  return rows;
+}
+
+function leagueRankBlock(e, rows) {
+  if (!rows.length) return "";
+  const lgName = LG[e.t.league] || "";
+  // 說明文字按實際印出來的列挑 —— 投手頁不需要讀打擊率怎麼重算,
+  // 而這段註解會出現在 713 個頁面上,每多一句就是 713 次。
+  const hasHit = rows.some((r) => ["打擊率", "上壘率", "長打率", "OPS", "全壘打", "打點", "安打", "得分", "盜壘"].includes(r.label));
+  const hasPit = rows.some((r) => ["防禦率", "勝投", "救援成功", "中繼", "中繼成功點", "三振", "投球局數"].includes(r.label));
+  const hasHld = rows.some((r) => r.label === "中繼" || r.label === "中繼成功點");
+  const rkCell = (r) => `${r.rank <= 10 ? "<b>" : ""}第 ${r.rank} 名${r.rank <= 10 ? "</b>" : ""}`
+    + `<span class="lt">${r.n === null ? "官方排行榜" : `／${esc(r.pool)}`}</span>`;
+  return `<section><h2>${SEASON} 年${esc(lgName)}排名</h2>
+<div class="tw rkw"><table class="stat rk">
+<thead><tr><th class="sticky-l">項目</th><th>成績</th><th>聯盟排名</th></tr></thead>
+<tbody>${rows.map((r) => `<tr><th class="sticky-l">${esc(r.label)}</th>`
+    + `<td class="n">${cell(r.value)}</td><td>${rkCell(r)}</td></tr>`).join("")}</tbody></table></div>
+<p class="note">只算<b>一軍公式戰</b>(不含交流戰與季後賽)。
+標「官方排行榜」的列是 npb.jp 排行榜上的名次 —— <b>官方有的一律以官方為準</b>,本站不另外算:
+兩個數字打架時讀者沒辦法判斷誰對,而官方那個才是「打擊王」的定義依據。
+官方排行頁<b>只列到前十名為止</b>,跟第十名同成績的人不會出現在那張表上;本站的名次把並列的人都算進去
+(並列同名次,下一個跳號),所以會出現「第 10 名」但官方前十名單上找不到的情形 —— 那是並列,不是本站算錯。
+${hasHit ? `打擊率、上壘率、長打率、OPS 要先過<b>規定打席</b>(試合數 × 3.1),沒過門檻就不列這一項,
+不是給一個很後面的名次。打擊率由本站以安打 ÷ 打數重算到完整精度,因為官方在同率時會用到小數第四位分名次;
+上壘率與長打率的算式要用到死球與高飛犧牲打,npb.jp 的成績頁沒有那兩欄,所以同率就並列。` : ""}
+${hasPit ? `防禦率要先過<b>規定投球回</b>(試合數 × 1.0),沒過門檻就不列這一項。` : ""}
+${hasHld ? `<b>中繼</b>(H)與官方的<b>中繼成功點</b>(HP = 中繼 + 救援勝利)不是同一個統計,
+npb.jp 不單獨公布救援勝利,所以官方有名次時印中繼成功點、沒有時印本站算的中繼,兩者不可互換。` : ""}
+累積量是 0 的項目一律不列。<a href="${BASE}about/#ranks">完整算法與門檻</a></p></section>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -1234,7 +1435,7 @@ ${["一軍", "二軍"].filter((lv) => g[lv]).map((lv) => one(lv, g[lv])).join(""
 }
 
 function playerPage(e) {
-  const { p, t, zh, ranks } = e;
+  const { p, t, zh } = e;
   const scs = reportsOf(p);
   const isPitcher = p.pos === "投手";
   const first = p.stats?.["一軍"] || null;
@@ -1251,17 +1452,20 @@ function playerPage(e) {
     return `<section><h2>${esc(level)}　${SEASON} 年</h2>${parts.join("")}</section>`;
   };
 
-  const rankBlock = ranks.length ? `<section><h2>${SEASON} 年排行榜</h2><ul class="ranks">${
-    ranks.sort((a, b) => (a.rank || 99) - (b.rank || 99))
-      .map((r) => `<li><b>${esc(r.lg)}${esc(r.cat)}第 ${esc(r.rank)} 名</b>　${esc(r.value)}</li>`).join("")
-  }</ul></section>` : "";
-
-  const best = ranks.slice().sort((a, b) => (a.rank || 99) - (b.rank || 99))[0];
+  // 舊版這裡只印官方排行榜的入榜紀錄 —— 那表示 483 位一軍打者裡有 473 位
+  // 這一段是空的。現在改成全聯盟名次(見 leagueRanks 上面的說明)。
+  const rkRows = leagueRanks(e);
+  const rankBlock = leagueRankBlock(e, rkRows);
+  const rkBest = rkRows.slice().sort((a, b) => a.rank - b.rank);
   const q = faq([
     [`${zh} ${SEASON} 年成績如何?`, sum ? `${SEASON} 年在${t.zh}的一軍成績是${sum}。` : ""],
     [`${zh}效力哪一隊?`, `${SEASON} 年球季結束時隸屬${t.zh}(${t.ja}),守備位置${zhName(p.pos)}、背號 ${p.no}${p.reg === "育成" ? ",身分是育成選手" : ""}。`],
     [`${zh}幾歲?身高體重多少?`, p.age ? `${p.age} 歲${p.birth ? `(${p.birth} 生)` : ""}${p.ht ? `、身高 ${p.ht} 公分` : ""}${p.wt ? `、體重 ${p.wt} 公斤` : ""},${p.throws}投${p.bats}打。` : ""],
-    [`${zh} ${SEASON} 年有進入哪些排行?`, best ? `${ranks.map((r) => `${r.lg}${r.cat}第 ${r.rank} 名(${r.value})`).join("、")}。` : ""],
+    [`${zh}在${LG[t.league] || "聯盟"}排第幾?`, rkBest.length
+      ? `${SEASON} 年一軍,${rkBest.slice(0, 4).map((r) => `${r.label} ${r.value}、${LG[t.league] || ""}第 ${r.rank} 名`
+        + `${r.n === null ? "(官方排行榜)" : `(母體 ${r.n} 人)`}`).join(";")}。`
+        + "率值類項目須達規定打席或規定投球回才列入。"
+      : ""],
     [`${zh}的日文原名怎麼寫?`, zh === p.name_ja ? "" : `npb.jp 的登録名寫作「${p.name_ja}」;本站把日本新字體換成台灣通行字形,所以顯示為「${zh}」。`],
   ]);
   page({
@@ -1668,6 +1872,25 @@ function about() {
         gaps.map((g) => `${g.year} 年${g.team}${g.level}${g.group}`).join("、")}。`
       : "目前沒有。每次抓取都會記錄抓不到的來源頁,有缺漏會列在這裡。"}</p></section>
 
+<section id="ranks"><h2>球員頁的「聯盟排名」怎麼算</h2>
+<p class="lead">官方的排行榜一個項目只給前十名,所以${SEASON} 年一軍有出賽紀錄的 ${RK_N_FIRST} 位選手裡,
+只有 ${RK_N_OFFICIAL} 位上得了那張表 —— 其餘 ${RK_N_FIRST - RK_N_OFFICIAL} 位在站上原本沒有「他站在哪裡」這個資訊。
+這一塊就是補那一段:用本站手上同一份官方成績,把每個人在自己聯盟裡的位置算出來。</p>
+${kv([
+      ["母體", "同聯盟、同一季、一軍有出賽紀錄的選手(打者以有打席計、投手以有登板計),每一列會寫明人數"],
+      ["官方優先", "進了官方排行榜前十的項目一律印官方名次,本站不另外算 —— 兩個數字打架時讀者沒辦法判斷誰對"],
+      ["並列", "同成績共用名次,下一個跳號(1、2、2、4)。官方排行頁只列到前十名為止,跟第十名同成績的人不會出現在那張表上,本站會"],
+      ["規定打席", "打擊率、上壘率、長打率、OPS 須達試合數 × 3.1(進位);沒過門檻不列這一項,而不是給一個很後面的名次"],
+      ["規定投球回", "防禦率須達試合數 × 1.0;同上"],
+      ["打擊率重算", "本站以安打 ÷ 打數重算到完整精度 —— npb.jp 的成績頁只給到小數第三位,而官方在同率時會用到第四位分名次(2026 年中央聯盟第七、八名就是 .2744 對 .2738)"],
+      ["上壘率與長打率", "算式要用到死球與高飛犧牲打,npb.jp 的成績頁沒有那兩欄,所以無法重算,同率就並列"],
+      ["累積量 0", "不列。「全壘打第 198 名(0 支)」不是資訊"],
+      ["投手與野手", "投手只排投手項目、野手只排打擊項目。央聯投手要打擊,但「這位投手的安打數排第 198 名」只會把表撐長;投手若打到規定打席(二刀流),打擊項目一併排入"],
+      ["中繼與中繼成功點", "中繼(H)與官方的中繼成功點(HP = 中繼 + 救援勝投)不是同一個統計。npb.jp 不單獨公布救援勝投,所以官方有名次時印中繼成功點、沒有時印本站算的中繼"],
+    ])}
+<p class="note">這一塊不需要額外抓取:league.json 裡的成績本來就在手上,只是以前沒有算過。
+交流戰與季後賽不計入(官方的個人成績頁本來就只統計公式戰)。</p></section>
+
 <section id="grades"><h2>20-80 評分怎麼算</h2>
 <p class="lead">球員頁上那張 50/65/35 的表。<b>這不是球探評分。</b>真正的球探評分是人看出來的未來潛力
 (工具、身體、年齡曲線);這裡算的是<b>已經發生的成績在這個層級裡的相對位置</b>,兩件事不一樣。
@@ -1699,7 +1922,9 @@ ${kv([
 <section><h2>幾個名詞</h2>
 ${kv([["一軍", "正式比賽的最高層級"], ["二軍", "イースタン/ウエスタン,相當於小聯盟"],
       ["支配下選手", "正式登錄、可以上一軍的選手(各隊上限 70 人)"],
-      ["育成選手", "培養合約,要升格支配下才能上一軍"], ["中繼成功點", "中繼成功 + 中繼勝投"],
+      ["育成選手", "培養合約,要升格支配下才能上一軍"],
+      ["中繼(H)", "中繼投手守住領先局面的次數。npb.jp 的個人成績頁公布這一欄"],
+      ["中繼成功點(HP)", "中繼 + 救援勝投。官方排行榜排的是這一個,而救援勝投那一半 npb.jp 沒有單獨公布,所以兩者不可互換"],
       ["守備率", "(刺殺+助殺)÷(刺殺+助殺+失誤)。只看處理掉的球,不看守備範圍"],
       ["盜壘阻止率", "捕手把盜壘跑者刺殺掉的比率,只有捕手有這一欄"]])}</section>
 
@@ -2013,6 +2238,7 @@ ${standings.leagues[0].leaders.map((c) => `  - [${c.name}排行](${ORIGIN}/leade
 - [球隊合計成績](${ORIGIN}/teams/): 十二隊的團隊打擊、投手、守備合計與**聯盟內**名次(名次照 npb.jp 官方頁的排序,不是 12 隊一起排 —— 兩聯盟賽程與對手不同,混在一起排等於發明一個官方沒有的數字)
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
 - [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
+- 聯盟排名:球員頁上的「${SEASON} 年○○聯盟排名」表,由本站用同一份官方成績算出每個人在自己聯盟一軍的名次(母體是該聯盟該季一軍有出賽紀錄的選手,每一列標明人數)。**進了官方排行榜前十的項目一律印官方名次,本站不另外算**;並列同名次、下一個跳號,所以會出現官方前十名單上沒有的「第 10 名」(那是並列)。打擊率、上壘率、長打率、OPS 須達規定打席(試合數 × 3.1)、防禦率須達規定投球回(試合數 × 1.0),沒過門檻的項目不列而非給一個很後面的名次。打擊率由本站以安打 ÷ 打數重算到完整精度(官方同率時用到小數第四位);上壘率與長打率無法重算(算式需要死球與高飛犧牲打,npb.jp 的成績頁沒有那兩欄)。算法寫在 [關於本站](${ORIGIN}/about/#ranks)
 - 20-80 評分:球員頁上的五項評分由本站依**該層級當季的實際分布**計算(50 = 聯盟平均,每 10 分一個標準差),**不是球探目測的未來潛力**;算式、門檻與常模人數寫在 [關於本站](${ORIGIN}/about/#grades)${scouting.length ? `
 - [台灣球員球探報告](${ORIGIN}/scouting/): ${scouting.length} 位在日台將的逐位分析,材料只有 npb.jp 的公開成績` : ""}
 - [關於本站與資料來源](${ORIGIN}/about/)

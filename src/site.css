@@ -196,6 +196,13 @@ dl.kv.aw dd { font-weight: 600; }
 dl.kv.aw dd .lt { margin-left: 6px; font-weight: 400; color: var(--ink-3); font-size: 13px; }
 
 /* 賽程表。日期那一欄跨列,所以要上下置中;「（三）」比日期小一點。 */
+/* 聯盟排名表:名次欄是文字(第 12 名/272 名打者),不要靠右 */
+/* 三欄的表拉到 100% 寬會變成三個欄位各自孤立在螢幕兩端,讀起來要來回掃 */
+.tw.rkw { width: fit-content; max-width: 100%; }
+table.stat.rk { width: auto; min-width: min(100%, 320px); max-width: 520px; }
+table.stat.rk thead th:last-child { text-align: left; }
+table.stat.rk td:last-child { text-align: left; }
+table.stat.rk .lt { margin-left: 6px; }
 table.stat.sched th.sticky-l { vertical-align: middle; }
 table.stat.sched .wk { color: var(--ink-3); font-size: 12px; font-weight: 400; }
 table.stat.sched td .lt { margin-left: 6px; color: var(--ink-3); font-size: 12px; }
