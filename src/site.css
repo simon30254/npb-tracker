@@ -203,6 +203,10 @@ table.stat.rk { width: auto; min-width: min(100%, 320px); max-width: 520px; }
 table.stat.rk thead th:last-child { text-align: left; }
 table.stat.rk td:last-child { text-align: left; }
 table.stat.rk .lt { margin-left: 6px; }
+/* 表彰的表格裝的是人名不是數字,表頭跟內容一起靠左 */
+table.stat.awt thead th { text-align: left; }
+.lcard ul { list-style: none; margin: 0; padding: 0; font-size: 13px; }
+.lcard ul li { margin: 2px 0; }
 table.stat.sched th.sticky-l { vertical-align: middle; }
 table.stat.sched .wk { color: var(--ink-3); font-size: 12px; font-weight: 400; }
 table.stat.sched td .lt { margin-left: 6px; color: var(--ink-3); font-size: 12px; }

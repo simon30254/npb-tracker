@@ -76,6 +76,9 @@ const teamZh = (ja) => {
 
 // 日本一與個人表彰(scripts/fetch_awards.py 每天更新,原始出處 npb.jp)。
 // 缺檔也要建得起來 —— 這是附加資訊,不是這個站的骨架。
+// awards.json **只用來拿日本一**(日本大賽歷年結果)。個人表彰 2026-12-29 起
+// 一律走 public/data/award_pages.json —— 直接取自 npb.jp 的 /award/{年}/,
+// 欄位更全(最佳九人、金手套、成績獎、投票票數),而且同一份資料只留一個來源。
 const AWARDS = existsSync(join(ROOT, "scripts/awards.json"))
   ? JSON.parse(readFileSync(join(ROOT, "scripts/awards.json"), "utf8")).years || []
   : [];
@@ -215,7 +218,7 @@ ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</sc
 <body>
 <header class="top">
   <a class="brand" href="${BASE}"><img src="${BASE}logo.svg" alt="" width="26" height="26">日本職棒情報站</a>
-  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}standings/">歷年成績</a><a href="${BASE}players/">選手</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
+  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}awards/">表彰</a><a href="${BASE}standings/">歷年成績</a><a href="${BASE}players/">選手</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
 </header>
 <main>
 ${crumb ? `<nav class="crumb" aria-label="breadcrumb">${crumb.map(([n, u], i) =>
@@ -225,7 +228,7 @@ ${body}
 </main>
 <footer>
   <nav class="ft-nav">
-    <a href="${BASE}">${SEASON} 年戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}champions/">歷年王者</a>
+    <a href="${BASE}">${SEASON} 年戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}awards/">歷年表彰</a><a href="${BASE}champions/">歷年王者</a>
     <a href="${BASE}players/">選手一覽</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}standings/">歷年成績(${ALL_SEASONS.length} 季)</a><a href="${BASE}teams/">球隊合計成績</a>
     <a href="${BASE}about/">關於本站</a><a href="${SISTER}/">旅外球員情報站</a>
   </nav>
@@ -413,59 +416,36 @@ function playerIndex() {
 }
 const PIDX = playerIndex();
 
-// 得獎者的名字在 npb.jp 的表彰頁上帶著全形空格(「佐藤 輝明」),名單頁沒有,
-// 所以比對前要把空白去掉 —— 這是這兩份資料之間唯一的差異,不需要別名表。
-const awardKey = (n) => String(n || "").normalize("NFKC").replace(/[\s　]/g, "");
-const LG_ZH = { cl: "中央聯盟", pl: "太平洋聯盟" };
-const AWARD_ZH = { mvp: "最有價值球員", roy: "最佳新人" };
-/** 這個人拿過的獎,新的在前。退休球員對不到名單是正常的,那種只會出現在年度頁上。 */
-const AWARDS_BY_PLAYER = (() => {
-  const m = new Map();
-  const push = (name, row) => {
-    const k = awardKey(name);
-    if (!m.has(k)) m.set(k, []);
-    m.get(k).push(row);
-  };
-  for (const y of AWARDS) {
-    const aw = y.awards || {};
-    for (const lg of ["cl", "pl"]) {
-      for (const [kind, list] of Object.entries(aw[lg] || {})) {
-        for (const x of list) push(x.name, { season: y.season, label: `${LG_ZH[lg]}${AWARD_ZH[kind] || kind}` });
-      }
-    }
-    for (const x of aw.sawamura || []) push(x.name, { season: y.season, label: "沢村榮治賞" });
-  }
-  for (const v of m.values()) v.sort((a, b) => b.season - a.season);
-  return m;
-})();
-
-/** 該年度的日本一與四個獎項。沢村賞從缺的年份資料是空陣列 —— 不要印「無」。 */
+/** 年度頁上的日本一與主要個人表彰。
+ *  **個人表彰走 award_pages.json,跟 /awards/ 同一份資料** —— 這裡原本讀的是
+ *  scripts/awards.json(姊妹站維護的那一份),兩邊都有 MVP/新人王/沢村賞,
+ *  同一個獎在兩頁出現兩個名字會是最難發現的錯。現在 awards.json 只留日本一
+ *  (那是日本大賽歷年結果,另一個來源)。
+ *  沢村賞從缺的年份就不列那一行 —— 不要印「無」。 */
 function awardBlock(year) {
-  const y = AWARD_BY_YEAR.get(String(year));
-  if (!y) return "";
-  const nameLinkOfAward = (x) => {
-    const e = [...PIDX.values()].find((v) => awardKey(v.p.name_ja) === awardKey(x.name));
-    const zh = e ? e.zh : zhName(awardKey(x.name));
-    return e
-      ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(zh)}</a><span class="lt">${esc(x.team || "")}</span>`
-      : `${esc(zh)}<span class="lt">${esc(x.team || "")}</span>`;
-  };
+  // 呼叫端有的傳數字(首頁)有的傳字串(年度頁),而 AWP_ROWS 的 year 是數字 ——
+  // 不轉的話 `r.year === year` 在年度頁上永遠不成立,整段表彰會無聲消失。
+  const yr = Number(year);
+  const js = AWARD_BY_YEAR.get(String(year))?.js;
   const rows = [];
-  if (y.js?.champ) {
-    rows.push(["日本一", `${esc(y.js.champ)}${y.js.runner ? `　(${esc(y.js.result || "")} 勝 ${esc(y.js.runner)})` : ""}`]);
+  if (js?.champ) {
+    rows.push(["日本一", `${esc(js.champ)}${js.runner ? `　(${esc(js.result || "")} 勝 ${esc(js.runner)})` : ""}`]);
   }
-  const aw = y.awards || {};
-  for (const lg of ["cl", "pl"]) {
-    for (const kind of ["mvp", "roy"]) {
-      const list = (aw[lg] || {})[kind];
-      if (list?.length) rows.push([`${LG_ZH[lg]}${AWARD_ZH[kind]}`, list.map(nameLinkOfAward).join("、")]);
+  const mine = AWP_ROWS.filter((r) => r.year === yr);
+  const line = (list) => list.map((r) => `${awName(r)}${awTeam(r)}`).join("、");
+  for (const lg of standings.leagues) {
+    for (const key of ["最優秀選手", "最優秀新人"]) {
+      const list = mine.filter((r) => r.lg === lg.id && r.key === key);
+      if (list.length) rows.push([`${lg.name}${awLabel(key)}`, line(list)]);
     }
   }
-  if (aw.sawamura?.length) rows.push(["沢村榮治賞", aw.sawamura.map(nameLinkOfAward).join("、")]);
+  const saw = mine.filter((r) => r.key === "沢村栄治");
+  if (saw.length) rows.push(["沢村榮治賞", line(saw)]);
   if (!rows.length) return "";
   return `<section><h2>${year} 年日本一與個人表彰</h2>
 <dl class="kv aw">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join("")}</dl>
-<p class="note">日本一取自 npb.jp 的日本大賽歷年結果;個人表彰取自 npb.jp 的表彰頁,該頁只收錄 2002 年起的紀錄。
+${mine.length ? `<p class="more"><a href="${BASE}awards/${yr}/">${yr} 年完整表彰名單:最佳九人、金手套、各項成績獎與投票票數 →</a></p>` : ""}
+<p class="note">日本一取自 npb.jp 的日本大賽歷年結果;個人表彰取自 npb.jp 的表彰頁,官方只收錄 ${AWP_YEARS[AWP_YEARS.length - 1]} 年起的紀錄。
 沢村榮治賞有從缺的年份,從缺就不列這一行。</p></section>`;
 }
 const href = (p) => (PIDX.has(p) ? `${BASE}player/${encodeURIComponent(PIDX.get(p).slug)}/` : null);
@@ -1498,14 +1478,7 @@ ${rankBlock}
 ${statBlock("一軍", first)}
 ${statBlock("二軍", farm)}
 ${fieldingBlock(p)}
-${(() => {
-      const aw = AWARDS_BY_PLAYER.get(awardKey(p.name_ja)) || [];
-      if (!aw.length) return "";
-      return `<section><h2>獲獎紀錄</h2><ul class="ranks">${
-        aw.map((a) => `<li><b>${a.season} 年　${esc(a.label)}</b></li>`).join("")
-      }</ul><p class="note">取自 npb.jp 的表彰頁,只收錄 2002 年起的最有價值球員、最佳新人與沢村榮治賞;
-其他獎項(最佳九人、金手套等)npb.jp 的表彰頁沒有逐年整理,本站不另外補。</p></section>`;
-    })()}
+${awardsBlockOf(p)}
 ${gradeBlock(p, zh)}
 ${careerTables(p)}
 <section><h2>選手資料</h2>${kv([
@@ -1646,7 +1619,7 @@ function leaderCatPages() {
         const rows = hist[String(y)]?.[id];
         if (!rows?.length) return null;
         return rows.map((r) => `${rankName(r.name, teamZh(r.team))}`
-          + `<span class="lt">${esc(teamZh(r.team) || r.team)}</span>`
+          + `<span class="lt">${esc(awTeamZh(r.team))}</span>`
           + `${r.value ? `<span class="lv"> ${esc(r.value)}</span>` : ""}`).join("、");
       }
       const rows = (catOf(String(y), id, key)?.rows || []).filter((r) => r.rank === 1);
@@ -1797,6 +1770,543 @@ ${q.html}
 }
 
 // ---------------------------------------------------------------------------
+// 歷年表彰 /awards/
+//
+// 來源:public/data/award_pages.json(scripts/fetch_award_pages.py,npb.jp 官方
+// /award/{年}/,2002–2026)。這跟 /leaders/ 的「歷年第一」**不是同一件事**:
+//   /leaders/{項目}/  該年該項目成績的第一名,1939 年起,官方自己註明「実際の
+//                     表彰の有無、名称とは異なる場合があります」
+//   /awards/          **實際頒發的獎項**,2002 年起,包含記者投票選出來的
+//                     最有價值球員、最佳新人、最佳九人,以及金手套、沢村賞
+// 兩邊的說明文字互相指向對方 —— 不講清楚的話,同一個人在兩頁出現兩種身分會像錯誤。
+//
+// **得獎者用 npb.jp 的選手編號對回球員頁,不是用名字。** 表彰頁上每個得獎者都連到
+// /bis/players/{id}.html,而那個 id 跟 league.json 的 id 是同一組號碼 —— 名字會有
+// 全形空白、異體字、改名、同名同姓,編號不會。2002–2005 年的頁面沒有選手連結
+// (當年是 <div> 不是 <a>),那四年退回名字比對。
+// ---------------------------------------------------------------------------
+const AWP = existsSync(join(ROOT, "public/data/award_pages.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "public/data/award_pages.json"), "utf8"))
+  : null;
+const AWP_YEARS = AWP ? Object.keys(AWP.years).map(Number).sort((a, b) => b - a) : [];
+
+/** 獎項名稱逐年漂移,**比對前要正規化**:
+ *    最優秀選手(2002–2014) / 最優秀選手賞(2015–)
+ *    ベストナイン （投手）(2008,中間一個全形空白) / ベストナイン賞（投手）
+ *  NFKC 會把全形括號變成半形,所以正規化後是「ベストナイン(投手)」。
+ *  **只拿來比對,不拿來顯示** —— 剝掉「賞」之後「功労賞」會變成「功労」。 */
+const awKey = (s) => String(s || "").normalize("NFKC").replace(/\s/g, "").replace(/賞(?=\(|$)/g, "");
+
+// 同一個獎改過名字的,歸到同一個 key,否則一個獎會散成三頁
+const AW_ALIAS = {
+  "最多本塁打": "最多本塁打者", "最多打点": "最多打点者", "最多盗塁": "最多盗塁者",
+  "最高出塁率": "最高出塁率者", "最多奪三振投手": "最多三振奪取投手",
+  "カムバック": "カムバック選手", "優勝監督": "最優秀監督",
+  "ベストナイン(ベストDH)": "ベストDH(指名打者)",
+  "最優秀投手(13勝以上の勝率第1位投手)": "勝率第一位投手",
+};
+const awk = (s) => { const k = awKey(s); return AW_ALIAS[k] || k; };
+
+const AW_ZH = {
+  "最優秀選手": "最有價值球員", "最優秀新人": "最佳新人",
+  "ベストナイン(投手)": "最佳九人(投手)", "ベストナイン(捕手)": "最佳九人(捕手)",
+  "ベストナイン(一塁手)": "最佳九人(一壘手)", "ベストナイン(二塁手)": "最佳九人(二壘手)",
+  "ベストナイン(三塁手)": "最佳九人(三壘手)", "ベストナイン(遊撃手)": "最佳九人(游擊手)",
+  "ベストナイン(外野手)": "最佳九人(外野手)", "ベストDH(指名打者)": "最佳指定打擊",
+  "最優秀防御率投手": "防禦率第一", "最多勝利投手": "最多勝投", "勝率第一位投手": "勝率第一",
+  "最優秀中継ぎ投手": "最佳中繼投手", "最多セーブ投手": "最多救援", "最多三振奪取投手": "最多奪三振",
+  "最優秀投手": "最優秀投手", "最優秀救援投手": "最優秀救援投手",
+  "首位打者": "首位打者", "最多安打者": "最多安打", "最多本塁打者": "最多全壘打",
+  "最多打点者": "最多打點", "最高出塁率者": "最高上壘率", "最多盗塁者": "最多盜壘",
+  "最優秀監督": "最佳總教練", "カムバック選手": "最佳復出球員", "新人特別": "新人特別賞",
+  "優秀新人": "優秀新人賞", "新人選手特別": "新人選手特別賞",
+  "沢村栄治": "沢村榮治賞", "正力松太郎": "正力松太郎賞", "長嶋茂雄": "長嶋茂雄賞",
+  "正力松太郎(特別賞)": "正力松太郎賞(特別賞)",
+  "投手": "投手", "捕手": "捕手", "一塁手": "一壘手", "二塁手": "二壘手",
+  "三塁手": "三壘手", "遊撃手": "游擊手", "外野手": "外野手", "指名打者": "指定打擊",
+  // 聯盟特別表彰那一段。這些是普通名詞不是專有球隊名,換成繁體寫法沒有「自己音譯」的風險。
+  // リーグ特別賞(2018–2022)與連盟特別賞(2009–2010)官方寫法不同、意思相同,
+  // 而且從來沒有在同一年同一聯盟一起出現過,所以併成同一個中文名不會在同一張表裡撞名。
+  "功労": "功勞獎", "特別功労": "特別功勞獎", "特別": "特別獎",
+  "会長特別": "會長特別獎", "リーグ特別": "聯盟特別獎", "連盟特別": "聯盟特別獎",
+  "功労(セ・パ両リーグ功労賞)": "功勞獎(央洋兩聯盟)",
+  "審判員奨励": "審判員獎勵獎", "スピードアップ": "比賽加速獎",
+  "三冠王": "三冠王", "三冠王記念": "三冠王紀念獎",
+  // 下面四個是某一年為了一項紀錄特設的表彰,一次性的,整串當成名稱處理
+  "シーズン最多本塁打55": "單季最多全壘打 55 支",
+  "シーズン最多長打88": "單季最多長打 88 支",
+  "シーズン最多連続試合セーブポイント33": "連續 33 場比賽拿下救援點",
+  "連続イニング奪三振28": "連續 28 局奪三振",
+};
+// 守位的中日對照另外列一份:金手套頁的 award 就是守位,排序也要照守備位置
+const AW_POS = ["投手", "捕手", "一塁手", "二塁手", "三塁手", "遊撃手", "外野手", "指名打者"];
+
+const AWP_LG = { "セントラル・リーグ": "c", "パシフィック・リーグ": "p" };
+
+/** 攤平成一筆一列。kind = league(聯盟表彰) / glove(金手套) / special(正力・沢村・長嶋) */
+const AWP_ROWS = (() => {
+  const out = [];
+  if (!AWP) return out;
+  for (const [ys, v] of Object.entries(AWP.years)) {
+    const year = Number(ys);
+    for (const lg of ["c", "p"]) {
+      for (const r of v.league?.[lg] || []) {
+        out.push({ year, kind: "league", lg, section: r.section, ...r, key: awk(r.award) });
+      }
+    }
+    for (const r of v.glove || []) {
+      out.push({ year, kind: "glove", lg: AWP_LG[r.sub] || "", section: "三井ゴールデン・グラブ賞", ...r, key: awk(r.award) });
+    }
+    for (const r of v.special || []) {
+      out.push({ year, kind: "special", lg: "", section: r.section, ...r, key: awk(r.award) });
+    }
+  }
+  return out;
+})();
+
+/** 顯示名:中文對照優先,沒有對照就用**官方最近一年的寫法** ——
+ *  不要印正規化之後的字根(「功労賞」會變成「功労」)。 */
+const AW_OFFICIAL = (() => {
+  const m = new Map();
+  for (const r of [...AWP_ROWS].sort((a, b) => a.year - b.year)) m.set(r.key, r.award);
+  return m;
+})();
+const awLabel = (key) => AW_ZH[key] || AW_OFFICIAL.get(key) || key;
+
+/** 選手編號 → 個人頁。2002–2005 沒有編號,退回名字(同名的人不猜,直接印名字)。 */
+const PIDX_BY_ID = new Map([...PIDX.values()].map((e) => [String(e.p.id), e]));
+// 從缺的年份官方把「（該当者なし）」寫在人名欄(最佳復出球員有六年如此)。
+// 那是一個狀態不是一個人,照人名處理會變成一個連不到任何地方的假名字。
+const AW_NONE = /^[（(]?該当(者)?なし[）)]?$/;
+
+function awName(r) {
+  if (AW_NONE.test(String(r.name || "").trim())) return '<span class="lt">從缺</span>';
+  const e = (r.pid && PIDX_BY_ID.get(String(r.pid))) || byName.get(nkey(r.name));
+  const zh = e ? e.zh : zhName(nkey(r.name));
+  return e ? `<a href="${BASE}player/${encodeURIComponent(e.slug)}/">${esc(zh)}</a>` : esc(zh);
+}
+// 投票結果表上的球團是**一個字的簡稱**(近年)或全名(早年)。現役十二隊給中文短名;
+// 已經解散或改名的隊(ダ=福岡ダイエー、近=大阪近鉄、横=横浜)先還原成官方全名,
+// 再交給 teamZh —— 查不到通用中文譯名的就留日文原名,不自行音譯(team_zh.json 的規矩)。
+const AW_TEAM_ABBR = {
+  "神": "阪神", "巨": "読売", "ディ": "横浜DeNA", "ヤ": "東京ヤクルト", "広": "広島東洋", "中": "中日",
+  "ソ": "福岡ソフトバンク", "日": "北海道日本ハム", "オ": "オリックス", "楽": "東北楽天", "西": "埼玉西武", "ロ": "千葉ロッテ",
+  "ダ": "福岡ダイエー", "近": "大阪近鉄", "横": "横浜",
+};
+const awTeamZh = (t) => {
+  const k = String(t || "").trim();
+  if (!k) return "";
+  const full = AW_TEAM_ABBR[k] || k;
+  return teamZh(full) || full;
+};
+const awTeam = (r) => (r.team ? `<span class="lt">${esc(awTeamZh(r.team))}</span>` : "");
+
+// npb.jp 的備註欄寫兩種東西:成績(防御率 1.85)與受賞次數(2年連続3度目)。
+// 兩種都是日文,**這個站是繁體中文的**,原樣印出來等於要讀者自己翻。
+const AW_STAT_ZH = {
+  "防御率": "防禦率", "勝率": "勝率", "勝利": "勝投", "セーブ": "救援成功",
+  "セーブポイント": "救援點", "ホールドポイント": "中繼成功點", "リリーフポイント": "中繼點",
+  "ホールド": "中繼", "奪三振": "奪三振", "打率": "打擊率", "安打": "安打",
+  "本塁打": "全壘打", "打点": "打點", "出塁率": "上壘率", "盗塁": "盜壘", "長打率": "長打率",
+};
+/** 受賞次數。看不懂的寫法照原樣印 —— 猜錯比不翻更糟。 */
+function awTimesZh(raw) {
+  let t = String(raw || "").trim();
+  if (!t) return "";
+  // 「初受賞（他に一塁手で1度）」:括號裡是以別的守位得過幾次
+  let extra = "";
+  const ex = t.match(/[（(]他に(.+?)で(\d+)度[）)]/);
+  if (ex) {
+    extra = `(另有 ${ex[2]} 次以${AW_ZH[awKey(ex[1])] || ex[1]}入選)`;
+    t = t.replace(ex[0], "").trim();
+  }
+  let m;
+  if ((m = t.match(/^(\d+)年連続(\d+)度目$/))) return `連續 ${m[1]} 年、第 ${m[2]} 次${extra}`;
+  if ((m = t.match(/^(\d+)年ぶり(\d+)度目$/))) return `睽違 ${m[1]} 年、第 ${m[2]} 次${extra}`;
+  if ((m = t.match(/^(\d+)度目$/))) return `第 ${m[1]} 次${extra}`;
+  if (/^初(受賞)?$/.test(t)) return `初次獲獎${extra}`;
+  return t + extra;
+}
+/** 備註的一段:開頭是成績項目就翻成績,否則當成受賞次數 */
+function awNoteZh(n) {
+  const m = String(n || "").trim().match(/^([^\s\u3000]+)[\s\u3000]+(.+)$/);
+  if (m && AW_STAT_ZH[m[1]]) return `${AW_STAT_ZH[m[1]]} ${m[2]}`;
+  return awTimesZh(n);
+}
+/** 一列的備註。2002–2005 年成績與受賞次數寫在同一格(用 <br> 分隔),所以會有兩段。 */
+const awNotes = (r) => (r.notes || []).map(awNoteZh).filter(Boolean).join("・");
+
+/** 這個人拿過的獎(新的在前)。鍵是選手編號,**沒有編號的年份另外用名字補一份**。 */
+const AWP_BY_ID = (() => {
+  const m = new Map();
+  for (const r of AWP_ROWS) {
+    if (!r.pid) continue;
+    const k = String(r.pid);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(r);
+  }
+  for (const v of m.values()) v.sort((a, b) => b.year - a.year);
+  return m;
+})();
+const AWP_BY_NAME = (() => {
+  const m = new Map();
+  for (const r of AWP_ROWS) {
+    if (r.pid) continue;              // 有編號的已經在上面那份裡了,不要重複
+    const k = nkey(r.name);
+    if (!m.has(k)) m.set(k, []);
+    m.get(k).push(r);
+  }
+  for (const v of m.values()) v.sort((a, b) => b.year - a.year);
+  return m;
+})();
+
+/** 球員頁的獲獎紀錄。兩份索引都查:2006 年起靠編號,2002–2005 靠名字。 */
+function awardsOf(p) {
+  const byId = AWP_BY_ID.get(String(p.id)) || [];
+  const byNm = AWP_BY_NAME.get(nkey(p.name_ja)) || [];
+  return [...byId, ...byNm].sort((a, b) => b.year - a.year);
+}
+
+/** 金手套那一頁的「獎項」就是守位,單獨印「一壘手」看不出是什麼獎 */
+const awFullLabel = (r) => (r.kind === "glove"
+  ? `三井金手套獎(${AW_ZH[r.key] || r.key})`
+  : awLabel(r.key));
+
+/** 球員頁的獲獎紀錄。**一年一列** —— 一獎一列的話 2026 年的佐藤輝明會有六行「2026 年」。 */
+function awardsBlockOf(p) {
+  const aw = awardsOf(p);
+  if (!aw.length) return "";
+  const byY = new Map();
+  for (const r of aw) {
+    if (!byY.has(r.year)) byY.set(r.year, []);
+    byY.get(r.year).push(r);
+  }
+  return `<section><h2>獲獎紀錄</h2>
+<div class="tw"><table class="stat awt">
+<thead><tr><th class="sticky-l">年度</th><th>獎項</th></tr></thead>
+<tbody>${[...byY.entries()].map(([y, list]) =>
+    `<tr><th class="sticky-l"><a href="${BASE}awards/${y}/">${y}</a></th><td>${
+      list.map((r) => esc(awFullLabel(r))).join("、")}</td></tr>`).join("")}</tbody></table></div>
+<p class="note">取自 npb.jp 官方表彰頁(<a href="${BASE}awards/">${AWP_YEARS[AWP_YEARS.length - 1]}–${AWP_YEARS[0]} 年</a>),
+是<b>實際頒發的獎項</b>,含記者投票選出的最有價值球員、最佳新人、最佳九人,以及金手套與成績獎。
+得獎者用 npb.jp 的選手編號對回本站的球員頁,所以改名、換隊都不會對錯;
+2002–2005 年的官方頁沒有選手連結,那四年只能用名字比對。
+<b>${AWP_YEARS[AWP_YEARS.length - 1]} 年以前沒有</b> —— 官方沒有那之前的表彰頁,這是來源的限制。</p></section>`;
+}
+
+/** 得獎次數統計。有編號的用編號數(改名、同名同姓都不會算錯),
+ *  2002–2005 沒有編號的只能用名字 —— 那四年的同名同姓會被併在一起,頁面上要講。 */
+function awTally(rows, min = 2, top = 15) {
+  const m = new Map();
+  for (const r of rows) {
+    if (AW_NONE.test(String(r.name || "").trim())) continue;   // 從缺不是一個人
+    const k = r.pid ? `#${r.pid}` : nkey(r.name);
+    if (!m.has(k)) m.set(k, { r, n: 0, ys: [] });
+    const t = m.get(k);
+    t.n += 1;
+    if (!t.ys.includes(r.year)) t.ys.push(r.year);
+  }
+  return [...m.values()].filter((t) => t.n >= min)
+    .sort((a, b) => b.n - a.n || b.ys[0] - a.ys[0]).slice(0, top);
+}
+function awTallyList(rows, label) {
+  const t = awTally(rows);
+  if (!t.length) return "";
+  return `<section><h2>${esc(label)}</h2>
+<div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">選手</th><th>次數</th><th>年份</th></tr></thead>
+<tbody>${t.map((x) => `<tr><th class="sticky-l">${awName(x.r)}</th><td class="n">${x.n}</td>`
+    + `<td class="n">${x.ys.slice().sort((a, b) => a - b).join("、")}</td></tr>`).join("")}</tbody></table></div>
+<p class="note">同一個人用 npb.jp 的選手編號累計,所以改過名字、換過球隊都算在一起。
+2002–2005 年的官方表彰頁沒有選手連結,那四年只能用名字比對,<b>同名同姓會被併在一起</b>。</p></section>`;
+}
+
+/** 年度 × 兩聯盟的得主表(最有價值球員、最佳新人、最佳總教練用這一種) */
+function awByLeagueTable(rows, lgs) {
+  const byYear = new Map();
+  for (const r of rows) {
+    if (!byYear.has(r.year)) byYear.set(r.year, {});
+    (byYear.get(r.year)[r.lg || "-"] ||= []).push(r);
+  }
+  const years = [...byYear.keys()].sort((a, b) => b - a);
+  const cell = (list) => (list?.length
+    ? list.map((r) => { const n = awNotes(r); return `${awName(r)}${awTeam(r)}${n ? `<span class="lv"> ${esc(n)}</span>` : ""}`; }).join("、")
+    : "—");
+  return `<div class="tw"><table class="stat awt">
+<thead><tr><th class="sticky-l">年度</th>${lgs.map(([, n]) => `<th>${esc(n)}</th>`).join("")}</tr></thead>
+<tbody>${years.map((y) => `<tr><th class="sticky-l"><a href="${BASE}awards/${y}/">${y}</a></th>`
+    + lgs.map(([id]) => `<td>${cell(byYear.get(y)[id])}</td>`).join("") + `</tr>`).join("")}</tbody></table></div>`;
+}
+
+/** 年度 × 守位的得主表(最佳九人、金手套用這一種),一個聯盟一張 */
+function awGridTable(rows) {
+  const poss = AW_POS.filter((p) => rows.some((r) => r.key.includes(p)));
+  const byYear = new Map();
+  for (const r of rows) {
+    if (!byYear.has(r.year)) byYear.set(r.year, {});
+    const pos = poss.find((p) => r.key.includes(p)) || "";
+    (byYear.get(r.year)[pos] ||= []).push(r);
+  }
+  const years = [...byYear.keys()].sort((a, b) => b - a);
+  return `<div class="tw tall" tabindex="0" role="region" aria-label="歷年得主表">
+<table class="stat awt">
+<thead><tr><th class="sticky-l">年度</th>${poss.map((p) => `<th>${esc(AW_ZH[p] || p)}</th>`).join("")}</tr></thead>
+<tbody>${years.map((y) => `<tr><th class="sticky-l"><a href="${BASE}awards/${y}/">${y}</a></th>`
+    + poss.map((p) => {
+      const list = byYear.get(y)[p];
+      // 外野手一年三個人,擠在同一格 —— 畫成三欄的話其他守位每一列都要留兩個空格
+      return `<td>${list?.length ? list.map((r) => awName(r)).join("、") : "—"}</td>`;
+    }).join("") + `</tr>`).join("")}</tbody></table></div>`;
+}
+
+// 哪些獎要自己一頁。長嶋茂雄賞 2026 才設立、只有一筆,還不值得一頁 ——
+// 它在年度頁與 /awards/ 上都看得到,等有三五年再說。
+const AW_PAGES = [
+  { slug: "mvp", keys: ["最優秀選手"], zh: "最有價值球員", alt: "MVP", grid: false },
+  { slug: "roy", keys: ["最優秀新人"], zh: "最佳新人", alt: "新人王", grid: false },
+  { slug: "best9", prefix: "ベストナイン", extra: ["ベストDH(指名打者)"], zh: "最佳九人", alt: "ベストナイン", grid: true },
+  { slug: "glove", kind: "glove", zh: "三井金手套獎", alt: "ゴールデン・グラブ賞", grid: true },
+  { slug: "sawamura", keys: ["沢村栄治"], zh: "沢村榮治賞", alt: "沢村賞", npb: true },
+  { slug: "shoriki", keys: ["正力松太郎"], zh: "正力松太郎賞", alt: "正力賞", npb: true },
+  { slug: "manager", keys: ["最優秀監督"], zh: "最佳總教練", alt: "優勝監督賞", grid: false },
+];
+const awRowsOf = (spec) => AWP_ROWS.filter((r) => (
+  spec.kind ? r.kind === spec.kind
+    : spec.prefix ? (r.key.startsWith(spec.prefix) || (spec.extra || []).includes(r.key))
+      : spec.keys.includes(r.key)));
+
+function awardCatPages() {
+  for (const spec of AW_PAGES) {
+    const rows = awRowsOf(spec);
+    if (!rows.length) continue;
+    const ys = rows.map((r) => r.year);
+    const lo = Math.min(...ys), hi = Math.max(...ys);
+    const body = spec.grid
+      ? standings.leagues.map((lg) => `<section><h2>${esc(lg.name)}歷年${esc(spec.zh)}</h2>${
+        awGridTable(rows.filter((r) => r.lg === lg.id))}</section>`).join("")
+      : `<section><h2>歷年${esc(spec.zh)}</h2>${awByLeagueTable(rows, spec.npb
+        ? [["", "得主"]]
+        : standings.leagues.map((l) => [l.id, l.name]))}</section>`;
+    const q = faq([
+      [`${spec.zh}是什麼獎?`, AW_FAQ[spec.slug] || ""],
+      [`${SEASON} 年的${spec.zh}是誰?`, (() => {
+        const now = rows.filter((r) => r.year === hi);
+        if (!now.length) return "";
+        return `${hi} 年:${now.map((r) => `${r.lg ? (LG[r.lg] || "") : ""}${
+          spec.grid ? `${AW_ZH[AW_POS.find((p) => r.key.includes(p))] || ""} ` : ""}${zhName(nkey(r.name))}(${awTeamZh(r.team)})`).join("、")}。`;
+      })()],
+      [`本站的${spec.zh}資料從哪一年開始?`, `${lo} 年。npb.jp 的官方表彰頁最早只到 2002 年${
+        spec.slug === "glove" ? ",而金手套那一頁要 2003 年才有" : ""};再往前官方沒有這一組頁面,本站不自行補。`],
+    ]);
+    page({
+      path: `/awards/${spec.slug}/`,
+      crumb: [["首頁", "/"], ["歷年表彰", "awards/"], [spec.zh, ""]],
+      jsonLd: [crumbs([["日本職棒情報站", "/"], ["歷年表彰", "/awards/"], [spec.zh, `/awards/${spec.slug}/`]]),
+        ...(q.ld ? [q.ld] : [])],
+      image: ogCard({
+        file: `aw-${spec.slug}.png`,
+        title: `歷年${spec.zh}`,
+        sub: `${lo}–${hi} 年・取自 npb.jp 官方表彰頁`,
+        stats: [[hi - lo + 1, "個年度"], [rows.length, "人次"]],
+      }),
+      title: `日職歷年${spec.zh}得主一覽(${lo}–${hi})｜日本職棒情報站`,
+      h1: `歷年${spec.zh}(${lo}–${hi})`,
+      desc: `日本職棒${spec.zh}${spec.alt ? `(${spec.alt})` : ""} ${lo} 至 ${hi} 年的歷年得主與獲獎次數,資料取自 npb.jp 官方表彰頁。`,
+      body: `${body}
+${awTallyList(rows, `歷代${spec.zh}獲獎次數最多的人`)}
+<p class="note">取自 npb.jp 官方的 <b>${lo}–${hi} 年表彰頁</b>,是<b>實際頒發的獎項</b>。
+這跟<a href="${BASE}leaders/">單項排行</a>上的「歷年第一」不一樣 —— 那裡列的是該年該項目成績的第一名
+(接得到 1939 年),官方自己註明成績第一名不等於當年正式頒發的獎項。兩邊的人選多數相同,但不是同一件事。
+獎項名稱逐年會改(最優秀選手 → 最優秀選手賞、最多本塁打 → 最多本塁打者賞),本站歸成同一個獎並顯示現行名稱。</p>
+${q.html}
+<p class="more"><a href="${BASE}awards/">歷年表彰總覽 →</a></p>`,
+    });
+  }
+}
+
+// 獎項說明。**不要從 npb.jp 翻句子過來** —— 規則與門檻是事實,事實不受著作權保護,
+// 表達受保護。這幾句是讀過官方規定與表彰頁之後自己寫的。
+const AW_FAQ = {
+  mvp: "由在籍滿五年的記者投票選出,每位投票人列出第一、二、三名,各給 5、3、1 分,總分最高者當選。兩聯盟各一名。",
+  roy: "當年度符合新人資格的選手中,由記者投票選出,兩聯盟各一名;票數分散時可能從缺。日職的新人資格看的是過去的一軍出場紀錄,不是年齡,所以旅外回歸或高齡新人也可能入列。",
+  best9: "各守備位置表現最好的選手,由記者投票選出,兩聯盟各一套。外野手取三人不分左中右,洋聯另有指定打擊。這是攻守綜合的評價,不是只看守備。",
+  glove: "守備表現的獎項,由記者投票選出,兩聯盟各九名(洋聯不含指定打擊)。1972 年創設,早年叫鑽石獎(ダイヤモンドグラブ賞)。本站只收錄 2003 年起 —— npb.jp 的官方表彰頁最早到那一年。",
+  sawamura: "頒給當年度最優秀的先發投手,由專門的選考委員會審議,全日職只有一名,條件嚴格時會從缺。評選有七項參考標準(出賽、完投、勝場、勝率、投球局數、奪三振、防禦率),但不是達標就一定得獎。",
+  shoriki: "頒給對日本職棒貢獻最大的個人或團體,選手、總教練都可能獲獎,全日職一名。",
+  manager: "率隊拿下聯盟冠軍的總教練,兩聯盟各一名。官方早年叫優勝監督賞,後來改稱最優秀監督賞。",
+};
+
+// 官方的分段名稱 → 中文。沒有對照的照原樣印(年代久了官方可能加新的段)。
+const AW_SECTION_ZH = {
+  "記者投票による表彰": "記者投票選出",
+  "記録による表彰": "成績決定",
+  "連盟特別表彰": "聯盟特別表彰",
+  "審判員表彰": "審判員表彰",
+};
+const AW_SEC_ORDER = ["記者投票による表彰", "記録による表彰", "連盟特別表彰", "審判員表彰"];
+
+/** 一個聯盟、一個分段的得主表。
+ *  note 這一欄在官方頁上身兼兩用:記者投票類寫受賞次數(初受賞 / 2年連続3度目),
+ *  成績決定類寫的是那一年的成績(防御率 1.85)。所以欄名不能寫死成其中一種。 */
+function awSectionTable(rows) {
+  return `<div class="tw"><table class="stat awt">
+<thead><tr><th class="sticky-l">獎項</th><th>得主</th><th>備註</th></tr></thead>
+<tbody>${rows.map((r) => `<tr><th class="sticky-l">${esc(awLabel(r.key))}</th>`
+    + `<td>${awName(r)}${awTeam(r)}</td><td>${esc(awNotes(r))}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+/** 投票結果。MVP 有 1/2/3 位票數與點數,新人王只有得票數。 */
+function awVoteTable(v, lgId, kind) {
+  const rows = v?.[lgId] || [];
+  if (!rows.length) return "";
+  const mvp = kind === "mvp";
+  const cols = mvp ? ["1 位", "2 位", "3 位", "點數"] : ["得票數"];
+  const keys = mvp ? ["v1", "v2", "v3", "pts"] : ["votes"];
+  return `<div class="tw"><table class="stat">
+<thead><tr><th class="sticky-l">選手</th><th>球團</th>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead>
+<tbody>${rows.map((r) => `<tr><th class="sticky-l">${r.win ? "<b>" : ""}${
+    awName(r)}${r.win ? "</b>" : ""}</th><td>${esc(awTeamZh(r.team))}</td>`
+    + keys.map((k) => `<td class="n">${esc(r[k] ?? "")}</td>`).join("") + `</tr>`).join("")}</tbody></table></div>`;
+}
+
+function awardYearPage(y) {
+  const v = AWP.years[String(y)];
+  const rows = AWP_ROWS.filter((r) => r.year === y);
+  const mvpOf = (lg) => rows.find((r) => r.lg === lg && r.key === "最優秀選手");
+
+  const leagueBlocks = standings.leagues.map((lg) => {
+    const mine = rows.filter((r) => r.kind === "league" && r.lg === lg.id);
+    if (!mine.length) return "";
+    const secs = AW_SEC_ORDER.filter((s) => mine.some((r) => r.section === s))
+      .concat([...new Set(mine.map((r) => r.section))].filter((s) => !AW_SEC_ORDER.includes(s)));
+    return `<section><h2>${esc(lg.name)}</h2>${secs.map((s) =>
+      `<h3>${esc(AW_SECTION_ZH[s] || s)}</h3>${awSectionTable(mine.filter((r) => r.section === s))}`).join("")}</section>`;
+  }).join("");
+
+  const glove = rows.filter((r) => r.kind === "glove");
+  const gloveBlock = glove.length ? `<section><h2>三井金手套獎</h2>${
+    standings.leagues.map((lg) => {
+      const mine = glove.filter((r) => r.lg === lg.id);
+      return mine.length ? `<h3>${esc(lg.name)}</h3>${awSectionTable(mine)}` : "";
+    }).join("")}</section>` : "";
+
+  const special = rows.filter((r) => r.kind === "special");
+  const specialBlock = special.length
+    ? `<section><h2>全日職獎項</h2>${awSectionTable(special)}
+<p class="note">沢村榮治賞有從缺的年份,從缺就不列這一行,不要讀成「本站漏抓」。</p></section>` : "";
+
+  const voteBlock = ["mvp", "roy"].map((kind) => {
+    const vv = v.voting?.[kind];
+    if (!vv) return "";
+    const zh = kind === "mvp" ? "最有價值球員" : "最佳新人";
+    const tot = vv.totals || {};
+    return `<h3>${esc(zh)}</h3>${standings.leagues.map((lg) => {
+      const t = awVoteTable(vv, lg.id, kind);
+      if (!t) return "";
+      const n = Object.entries(tot).map(([k, o]) => `${k} ${o[lg.id]}`).join("、");
+      return `<h4>${esc(lg.name)}${n ? `<span class="lt">${esc(n)}</span>` : ""}</h4>${t}`;
+    }).join("")}`;
+  }).join("");
+
+  const q = faq([
+    [`${y} 年日職的最有價值球員是誰?`, (() => {
+      const got = standings.leagues.map((lg) => {
+        const r = mvpOf(lg.id);
+        return r ? `${lg.name}是${zhName(nkey(r.name))}(${awTeamZh(r.team)})` : "";
+      }).filter(Boolean);
+      return got.length ? `${y} 年${got.join("、")}。` : "";
+    })()],
+    [`${y} 年的沢村賞是誰拿到的?`, (() => {
+      const s = special.filter((r) => r.key === "沢村栄治");
+      return s.length ? `${s.map((r) => `${zhName(nkey(r.name))}(${awTeamZh(r.team)})`).join("、")}。沢村榮治賞全日職只有一名,條件嚴格時會從缺。` : "";
+    })()],
+    ["這一頁的獎項和單項排行的歷年第一有什麼不同?",
+      "這一頁是實際頒發的獎項(含記者投票選出的最有價值球員、最佳新人、最佳九人);單項排行上的「歷年第一」是該年該項目成績的第一名,年份接得到 1939 年。官方自己註明成績第一名不等於當年正式頒發的獎項。"],
+  ]);
+
+  const i = AWP_YEARS.indexOf(y);
+  const nav = [i < AWP_YEARS.length - 1 ? `<a href="${BASE}awards/${AWP_YEARS[i + 1]}/">← ${AWP_YEARS[i + 1]} 年</a>` : "",
+    `<a href="${BASE}awards/">歷年表彰</a>`,
+    i > 0 ? `<a href="${BASE}awards/${AWP_YEARS[i - 1]}/">${AWP_YEARS[i - 1]} 年 →</a>` : ""].filter(Boolean).join("");
+
+  const mvps = standings.leagues.map((lg) => mvpOf(lg.id)).filter(Boolean);
+  page({
+    path: `/awards/${y}/`,
+    crumb: [["首頁", "/"], ["歷年表彰", "awards/"], [`${y} 年`, ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["歷年表彰", "/awards/"], [`${y} 年表彰`, `/awards/${y}/`]]),
+      ...(q.ld ? [q.ld] : [])],
+    image: ogCard({
+      file: `aw-${y}.png`,
+      title: `${y} 年日職表彰選手`,
+      sub: mvps.length ? `最有價值球員 ${mvps.map((r) => zhName(nkey(r.name))).join("、")}` : "取自 npb.jp 官方表彰頁",
+      stats: [[rows.length, "個獎項"], [glove.length, "金手套"], [2, "聯盟"]],
+    }),
+    title: `${y} 年日職表彰選手:MVP、新人王、最佳九人｜日本職棒情報站`,
+    h1: `${y} 年表彰選手`,
+    desc: `${y} 年日本職棒兩聯盟的表彰選手:最有價值球員、最佳新人、最佳九人、金手套、沢村榮治賞與各項成績獎,附最有價值球員與最佳新人的投票票數。`,
+    body: `<nav class="years">${nav}</nav>
+${leagueBlocks}
+${gloveBlock}
+${specialBlock}
+${voteBlock ? `<section><h2>投票結果</h2>${voteBlock}
+<p class="note">記者投票的獎項官方會公布票數。最有價值球員每位投票人列第一、二、三名,各給 5、3、1 分,
+<b>點數</b>就是加總;最佳新人只投一名,所以只有得票數。粗體是當選人。
+最佳九人的投票明細本站沒有收錄 —— 一年兩聯盟一百多列,而讀者要的是誰當選,當選名單在上面。</p></section>` : ""}
+${q.html}
+<p class="more"><a href="${BASE}${y === SEASON ? "" : `standings/${y}/`}">${y} 年戰績與個人排行 →</a></p>`,
+  });
+}
+
+function awardsIndex() {
+  const lo = AWP_YEARS[AWP_YEARS.length - 1], hi = AWP_YEARS[0];
+  const q = faq([
+    [`日職的最有價值球員怎麼選出來的?`, AW_FAQ.mvp],
+    [`沢村賞和最有價值球員有什麼不同?`, "最有價值球員由記者投票,兩聯盟各一名,投手與野手一起比;沢村榮治賞由專門的選考委員會審議,只頒給先發投手,全日職一名,條件嚴格時會從缺。"],
+    [`本站的表彰資料從哪一年開始?`, `${lo} 年。npb.jp 的官方表彰頁最早只到 ${lo} 年(金手套要 2003 年才有),再往前官方沒有這一組頁面,本站不自行補。更早的年份可以看單項排行的歷年第一,那接得到 1939 年,但那是成績第一名,不是正式頒發的獎項。`],
+  ]);
+  page({
+    path: "/awards/",
+    crumb: [["首頁", "/"], ["歷年表彰", ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["歷年表彰", "/awards/"]]), ...(q.ld ? [q.ld] : [])],
+    image: ogCard({
+      file: "awards.png",
+      title: "歷年表彰選手",
+      sub: `${lo}–${hi} 年・MVP、新人王、最佳九人、金手套、沢村賞`,
+      stats: [[AWP_YEARS.length, "個年度"], [AWP_ROWS.length, "個獎項"], [AW_PAGES.length, "個專頁"]],
+    }),
+    title: `日職歷年表彰選手:MVP、新人王、最佳九人、金手套｜日本職棒情報站`,
+    h1: `歷年表彰選手(${lo}–${hi})`,
+    desc: `日本職棒 ${lo} 至 ${hi} 年的表彰選手總覽:最有價值球員、最佳新人、最佳九人、三井金手套獎、沢村榮治賞、正力松太郎賞與各項成績獎,附投票票數。`,
+    body: `<section><h2>各獎項</h2>
+<div class="lgrid">${AW_PAGES.map((s) => {
+      const rows = awRowsOf(s);
+      if (!rows.length) return "";
+      const hiY = Math.max(...rows.map((r) => r.year));
+      const now = rows.filter((r) => r.year === hiY);
+      // 用 ul 不用 ol —— 同一年的得主沒有名次,編號會讓人以為第一名第二名
+      return `<div class="lcard"><h3><a href="${BASE}awards/${s.slug}/">${esc(s.zh)}</a></h3><ul>${
+        now.slice(0, 4).map((r) => `<li>${awName(r)}${awTeam(r)}</li>`).join("")}</ul>
+<p class="note">${hiY} 年${now.length > 4 ? `等 ${now.length} 人` : ""}</p></div>`;
+    }).join("")}</div></section>
+
+<section><h2>各年度</h2>
+<nav class="years">${AWP_YEARS.map((y) =>
+      `<a href="${BASE}awards/${y}/">${y}</a>`).join("")}</nav>
+<p class="note">每一年都包含兩聯盟的記者投票表彰、成績獎與聯盟特別表彰,以及金手套與全日職獎項。</p></section>
+
+<section><h2>這些資料是什麼</h2>
+<p class="lead">取自 npb.jp 官方的 <b>${lo}–${hi} 年表彰頁</b>,是<b>實際頒發的獎項</b> ——
+記者投票選出的最有價值球員、最佳新人、最佳九人,成績決定的各項成績獎,以及三井金手套獎、沢村榮治賞、正力松太郎賞。</p>
+<p class="lead">這跟<a href="${BASE}leaders/">單項排行</a>上的「歷年第一」<b>不是同一件事</b>:那裡列的是該年該項目成績的第一名,
+年份接得到 1939 年,而且官方自己註明成績第一名不等於當年正式頒發的獎項。兩邊的人選多數相同,但問的問題不一樣 ——
+一邊是「那一年誰打最多全壘打」,一邊是「那一年誰拿到全壘打獎」。</p>
+<p class="lead"><b>${lo} 年以前沒有。</b> npb.jp 的官方表彰頁最早只到 ${lo} 年,再往前沒有這一組頁面。
+這是來源的限制,不是本站漏抓 —— 更早的成績第一名在<a href="${BASE}leaders/">單項排行</a>上,一路到 1939 年。</p></section>
+${q.html}`,
+  });
+}
+
+// ---------------------------------------------------------------------------
 // 歷年王者 /champions/
 // ---------------------------------------------------------------------------
 function champions() {
@@ -1927,6 +2437,19 @@ ${kv([["一軍", "正式比賽的最高層級"], ["二軍", "イースタン/ウ
       ["中繼成功點(HP)", "中繼 + 救援勝投。官方排行榜排的是這一個,而救援勝投那一半 npb.jp 沒有單獨公布,所以兩者不可互換"],
       ["守備率", "(刺殺+助殺)÷(刺殺+助殺+失誤)。只看處理掉的球,不看守備範圍"],
       ["盜壘阻止率", "捕手把盜壘跑者刺殺掉的比率,只有捕手有這一欄"]])}</section>
+
+<section id="awards"><h2>獎項資料</h2>
+<p class="lead"><a href="${BASE}awards/">歷年表彰</a>收錄 npb.jp 官方表彰頁的 ${AWP ? `${AWP_YEARS[AWP_YEARS.length - 1]}–${AWP_YEARS[0]}` : ""} 年紀錄:
+記者投票選出的最有價值球員、最佳新人、最佳九人,成績決定的各項成績獎,以及三井金手套獎、沢村榮治賞、正力松太郎賞與聯盟特別表彰。</p>
+<p class="lead"><b>這跟「歷年第一」不是同一件事。</b><a href="${BASE}leaders/">單項排行</a>上的歷年第一是那一年該項目成績的第一名,
+接得到 1939 年;官方在年度別成績的表彰段自己註明,成績第一名不等於當年正式頒發的獎項。兩邊的人選多數相同,但問的問題不一樣。</p>
+${kv([
+      ["涵蓋年份", `${AWP ? `${AWP_YEARS[AWP_YEARS.length - 1]}–${AWP_YEARS[0]}` : ""} 年。npb.jp 的官方表彰頁最早只到 2002 年(金手套 2003 年起),再往前官方沒有這一組頁面,本站不自行補`],
+      ["怎麼對回球員", "用 npb.jp 的選手編號,不是用名字 —— 名字有全形空白、異體字、改名、同名同姓,編號沒有。2002–2005 年的官方頁沒有選手連結,那四年只能用名字比對"],
+      ["投票票數", "最有價值球員由記者投票,每人列第一、二、三名,各給 5、3、1 分;最佳新人只投一名。兩者的票數本站都收錄"],
+      ["沒有收錄", "最佳九人的投票明細(一年兩聯盟一百多列,而當選名單已經在站上)、月間MVP、サヨナラ賞、HIKESHI賞、スピードアップ賞的細項、二軍表彰"],
+      ["獎項改名", "官方的獎項名稱逐年會改(最優秀選手 → 最優秀選手賞、最多本塁打 → 最多本塁打者賞),本站歸成同一個獎,顯示現行名稱"],
+    ])}</section>
 
 <section><h2>相關站台</h2>
 <p class="lead">追蹤台灣旅外球員(美國職棒、日職、韓職)的每日戰報與逐場紀錄,在姊妹站
@@ -2183,6 +2706,7 @@ function main() {
   for (const y of ALL_SEASONS.filter((x) => x !== SEASON)) yearPage(y);
   leaderCatPages();
   champions();
+  if (AWP) { awardsIndex(); awardCatPages(); for (const y of AWP_YEARS) awardYearPage(y); }
   teamsIndex();
   playersIndex();
   about();
@@ -2236,6 +2760,8 @@ function main() {
 ${standings.leagues[0].leaders.map((c) => `  - [${c.name}排行](${ORIGIN}/leaders/${c.key}/)`).join("\n")}
 - [歷年成績](${ORIGIN}/standings/): ${ALL_SEASONS.length} 個球季的索引,依十年分組。1945 年戰時停賽沒有球季;1939–1949 年為日本野球連盟(單一聯盟),1950 年起分為中央聯盟與太平洋聯盟;太平洋聯盟 1973–1982 年採前後期制,勝敗表最後一欄是「前期 / 後期」的名次不是勝差。**已經解散或改名的球團一律留日文原名**,查不到通用中文譯名之前不自行音譯
 - [球隊合計成績](${ORIGIN}/teams/): 十二隊的團隊打擊、投手、守備合計與**聯盟內**名次(名次照 npb.jp 官方頁的排序,不是 12 隊一起排 —— 兩聯盟賽程與對手不同,混在一起排等於發明一個官方沒有的數字)
+- [歷年表彰選手](${ORIGIN}/awards/): ${AWP ? `${AWP_YEARS[AWP_YEARS.length - 1]}–${AWP_YEARS[0]}` : ""} 年**實際頒發的獎項**,取自 npb.jp 官方表彰頁:最有價值球員、最佳新人、最佳九人、三井金手套獎、沢村榮治賞、正力松太郎賞,以及各項成績獎與聯盟特別表彰。另有最有價值球員與最佳新人的**投票票數**(1/2/3 位票數與點數)。**這跟上面的歷年第一不是同一件事** —— 那是該年該項目成績的第一名(接得到 1939 年),官方自己註明成績第一名不等於當年正式頒發的獎項。得獎者用 npb.jp 的選手編號對回球員頁,不是用名字${AWP ? `
+${AW_PAGES.filter((x) => awRowsOf(x).length).map((x) => `  - [歷年${x.zh}](${ORIGIN}/awards/${x.slug}/)`).join("\n")}` : ""}
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
 - [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
 - 聯盟排名:球員頁上的「${SEASON} 年○○聯盟排名」表,由本站用同一份官方成績算出每個人在自己聯盟一軍的名次(母體是該聯盟該季一軍有出賽紀錄的選手,每一列標明人數)。**進了官方排行榜前十的項目一律印官方名次,本站不另外算**;並列同名次、下一個跳號,所以會出現官方前十名單上沒有的「第 10 名」(那是並列)。打擊率、上壘率、長打率、OPS 須達規定打席(試合數 × 3.1)、防禦率須達規定投球回(試合數 × 1.0),沒過門檻的項目不列而非給一個很後面的名次。打擊率由本站以安打 ÷ 打數重算到完整精度(官方同率時用到小數第四位);上壘率與長打率無法重算(算式需要死球與高飛犧牲打,npb.jp 的成績頁沒有那兩欄)。算法寫在 [關於本站](${ORIGIN}/about/#ranks)

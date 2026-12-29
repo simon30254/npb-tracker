@@ -29,11 +29,21 @@ jobs:
         continue-on-error: true
         run: python3 scripts/fetch_tw_players.py
 
-      # 日本一與個人表彰(選手頁的獲獎紀錄、年度頁的表彰欄用)。一年只變一次,
-      # 但每天多一個 22KB 的請求,比「記得在球季結束後手動跑一次」可靠。
-      - name: 更新日本一與個人表彰
+      # 日本一(年度頁的日本一欄用)。一年只變一次,但每天多一個請求,
+      # 比「記得在日本大賽結束後手動跑一次」可靠。
+      # 個人表彰不在這裡 —— 見下一步。
+      - name: 更新日本一
         continue-on-error: true
         run: python3 scripts/fetch_awards.py
+
+      # 表彰選手(/awards/、選手頁的獲獎紀錄用)。**只抓當年度那一年的六頁**:
+      # 歷史年份不會變,全抓是 149 個請求,每天做一次沒有道理。當年度的表彰式在
+      # 11 月底,在那之前官方頁要嘛 404 要嘛是空的 —— 兩種情況腳本都會保留舊檔,
+      # 所以整年每天跑都是安全的,而且表彰式隔天就會自己更新,不必記得手動跑。
+      # 要補歷史年份或修正舊資料:python3 scripts/fetch_award_pages.py --years 2015
+      - name: 更新當年度表彰選手
+        continue-on-error: true
+        run: python3 scripts/fetch_award_pages.py --years "$(TZ=Asia/Tokyo date +%Y)"
 
       # 球團合計成績(6 個請求)。球隊頁的合計區塊與 /teams/ 的十二隊比較表用。
       - name: 更新球團合計成績
