@@ -218,7 +218,7 @@ ${jsonLd.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</sc
 <body>
 <header class="top">
   <a class="brand" href="${BASE}"><img src="${BASE}logo.svg" alt="" width="26" height="26">日本職棒情報站</a>
-  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}awards/">表彰</a><a href="${BASE}standings/">歷年成績</a><a href="${BASE}players/">選手</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
+  <nav><a href="${BASE}">戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}awards/">表彰</a><a href="${BASE}standings/">歷年成績</a><a href="${BASE}franchise/">球團沿革</a><a href="${BASE}players/">選手</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}about/">關於</a></nav>
 </header>
 <main>
 ${crumb ? `<nav class="crumb" aria-label="breadcrumb">${crumb.map(([n, u], i) =>
@@ -229,7 +229,7 @@ ${body}
 <footer>
   <nav class="ft-nav">
     <a href="${BASE}">${SEASON} 年戰績</a><a href="${BASE}leaders/">個人排行</a><a href="${BASE}awards/">歷年表彰</a><a href="${BASE}champions/">歷年王者</a>
-    <a href="${BASE}players/">選手一覽</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}standings/">歷年成績(${ALL_SEASONS.length} 季)</a><a href="${BASE}teams/">球隊合計成績</a>
+    <a href="${BASE}players/">選手一覽</a>${SCHED_NAV}${SCOUT_NAV}<a href="${BASE}standings/">歷年成績(${ALL_SEASONS.length} 季)</a><a href="${BASE}teams/">球隊合計成績</a><a href="${BASE}franchise/">球團沿革</a>
     <a href="${BASE}about/">關於本站</a><a href="${SISTER}/">旅外球員情報站</a>
   </nav>
   <p>資料來源:日本野球機構(npb.jp)官方成績頁,${esc(SEASON)} 球季,擷取於 ${esc((league.fetched_at || "").slice(0, 10))}。</p>
@@ -813,8 +813,10 @@ function yjTable(sec) {
         + `<td>${rankName(r[1], teamZh(team))}<span class="lt">${esc(teamZh(team) || team)}</span></td>`
         + r.slice(3).map((v) => `<td class="n">${cell(v)}</td>`).join("") + `</tr>`;
     }
-    return `<tr><th class="sticky-l">${esc(teamZh(r[0]) !== r[0] ? teamZh(r[0]) : r[0])}`
-      + `${teamZh(r[0]) !== r[0] ? `<span class="lt" lang="ja">${esc(r[0])}</span>` : ""}</th>`
+    // 隊名連到球團沿革頁。歷年成績表上有 79 個不同的隊名、大半已經不存在,
+    // 「南海ホークス 是現在的哪一隊」原本在站上沒有任何地方回答得了。
+    return `<tr><th class="sticky-l">${teamLink(r[0])}`
+      + `${franName(r[0]) !== r[0] ? `<span class="lt" lang="ja">${esc(r[0])}</span>` : ""}</th>`
       + r.slice(1).map((v) => `<td class="n">${cell(v)}</td>`).join("") + `</tr>`;
   }).join("")}</tbody></table></div>`;
 }
@@ -1183,7 +1185,9 @@ ${teamTotals(t)}
 ${blocks.join("")}
 <section id="roster"><h2>選手名單(${t.players.length} 人,育成 ${dev} 人)</h2>${roster}</section>
 ${twBlock(t.short)}
-${tq.html}`,
+${tq.html}
+${FRAN_BY_CODE.has(t.code) ? `<p class="more"><a href="${BASE}franchise/${t.code}/">${esc(t.zh)}歷代隊名與沿革(${
+      FRAN_BY_CODE.get(t.code).first}–${FRAN_BY_CODE.get(t.code).last},${FRAN_BY_CODE.get(t.code).spans.length} 個隊名) →</a></p>` : ""}`,
   });
 }
 
@@ -2307,6 +2311,210 @@ ${q.html}`,
 }
 
 // ---------------------------------------------------------------------------
+// 球團沿革 /franchise/
+//
+// 為什麼要有:站上有 79 個歷史隊名散在歷年成績、歷年表彰、球團合計三個地方,
+// 其中 60 幾個屬於已經解散或改名的球團,一律留著日文原名 —— 那原本是待辦清單上
+// 的一筆債。做成沿革頁之後,每一個舊隊名都有了自己的落點:「南海ホークス 是現在
+// 的哪一隊」「近鉄バファローズ 為什麼不見了」在中文圈本來沒有一頁好好回答。
+//
+// 資料:public/data/franchises.json(scripts/build_franchises.py)。
+// **年份全部由 yearly.json 現算,承接關係寫在那支腳本裡並通過三個檢查**
+// (隊名不漏不重、同球團年份不重疊、整個球團年份連續)。頁面上要照實寫清楚
+// 哪一半是官方資料、哪一半是史實加驗證。
+// ---------------------------------------------------------------------------
+// 球團名的字形補充表。**跟 kanji_zh.json 分開**:那一份一加字就會改到球員頁的
+// 網址(浅→淺那次動了 5 頁),所以加字是要一個一個看過的決定;球團頁的網址用代碼
+// (/franchise/b/)不是名字,沒有這個顧慮,可以直接收。
+const KANJI_TEAM = JSON.parse(readFileSync(join(ROOT, "scripts/kanji_team.json"), "utf8")).map || {};
+/** 官方隊名 → 台灣字形。**只換漢字,片假名原樣留著**(ホークス 不會變成「鷹」:
+ *  那是翻譯不是字形,而沒有查證過的譯名本站不自己造)。 */
+const franName = (ja) => [...String(ja || "").normalize("NFKC")]
+  .map((c) => KANJI_TEAM[c] || kanji.map[c] || c).join("");
+
+const FRAN = existsSync(join(ROOT, "public/data/franchises.json"))
+  ? JSON.parse(readFileSync(join(ROOT, "public/data/franchises.json"), "utf8")).franchises
+  : [];
+const FRAN_BY_CODE = new Map(FRAN.map((f) => [f.code, f]));
+/** 隊名 → 球團。年度頁、表彰頁上的舊隊名靠這個連過去。 */
+const FRAN_BY_NAME = new Map();
+for (const f of FRAN) for (const s of f.spans) FRAN_BY_NAME.set(s.name, f);
+
+const franHref = (f) => `${BASE}franchise/${f.code}/`;
+/** 球團名 → 連結。現役隊連到球隊頁,其餘連到沿革頁;對不到就印原樣。 */
+function teamLink(ja) {
+  const k = String(ja || "").trim();
+  const f = FRAN_BY_NAME.get(k);
+  // **一律印當年的官方隊名**(漢字換台灣字形)。用本站短名的話,1960 年那張表會
+  // 變成「巨人」「中日」跟「大洋ホエールズ」「大阪タイガース」混在同一欄 ——
+  // 而且 1960 年本來就沒有「巨人」這個隊名,那是現在的簡稱。
+  // 這個函式只給歷年成績表用(當季戰績走 standingsTable,那裡短名是對的)。
+  return f ? `<a href="${franHref(f)}">${esc(franName(k))}</a>` : esc(franName(k));
+}
+
+const runsText = (runs) => runs.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join("、");
+const franState = (f) => (f.merged_into
+  ? `${f.merged_year} 年併入${esc(FRAN_BY_CODE.get(f.merged_into)?.zh || f.merged_into)}`
+  : f.dissolved ? `${f.dissolved} 年解散` : "現役");
+
+/** 這個球團歷年的勝敗合計與年度勝率第一的次數,全部從 yearly.json 的勝敗表算。 */
+const FRAN_REC = (() => {
+  const idx = new Map();           // code → {w,l,t,first:[年...]}
+  for (const [ys, rec] of Object.entries(YEARLY)) {
+    const y = Number(ys);
+    for (const lg of rec.leagues || []) {
+      const cols = lg.standings?.cols || [];
+      const ci = (n) => cols.indexOf(n);
+      const [iw, il, it] = ["勝利", "敗北", "引分"].map(ci);
+      (lg.standings?.rows || []).forEach((r, i) => {
+        const f = FRAN_BY_NAME.get(r[0]);
+        if (!f) return;
+        if (!idx.has(f.code)) idx.set(f.code, { w: 0, l: 0, t: 0, first: [] });
+        const a = idx.get(f.code);
+        a.w += Number(r[iw]) || 0; a.l += Number(r[il]) || 0; a.t += Number(r[it]) || 0;
+        if (i === 0) a.first.push(y);
+      });
+    }
+  }
+  return idx;
+})();
+
+function franTable(f) {
+  return `<div class="tw"><table class="stat awt">
+<thead><tr><th class="sticky-l">年份</th><th>隊名</th><th>季數</th><th>聯盟</th></tr></thead>
+<tbody>${f.spans.map((s) => {
+    const n = s.runs.reduce((a, [x, y]) => a + (y - x + 1), 0)
+      - s.runs.filter(([x, y]) => x <= 1945 && 1945 <= y).length;   // 1945 戰時停賽不算一季
+    const zh = franName(s.name);
+    return `<tr><th class="sticky-l">${esc(runsText(s.runs))}</th>`
+      + `<td>${esc(zh)}${zh !== s.name ? `<span class="lt" lang="ja">${esc(s.name)}</span>` : ""}</td>`
+      + `<td class="n">${n}</td><td>${s.leagues.map((id) => esc(LG_YJ[id] || id)).join("、")}</td></tr>`;
+  }).join("")}</tbody></table></div>`;
+}
+
+function franchisePage(f) {
+  const rec = FRAN_REC.get(f.code) || { w: 0, l: 0, t: 0, first: [] };
+  const cur = f.merged_into || f.dissolved ? null : league.teams.find((t) => t.code === f.code);
+  const names = f.spans.map((s) => franName(s.name));
+  // 「這個球團最有名的舊名字」—— 拿來當 FAQ 的主詞。現役球團要排除現在這個名字
+  // (問「阪神タイガース是現在的哪一隊」沒有意義),所以取最長壽的非當前隊名。
+  const seasonsOf = (sp) => sp.runs.reduce((a, [x, y]) => a + (y - x + 1), 0);
+  const isLive = !f.merged_into && !f.dissolved;
+  const cand = isLive ? f.spans.slice(0, -1) : f.spans;
+  const head = (cand.length ? cand : f.spans).slice().sort((a, b) => seasonsOf(b) - seasonsOf(a))[0];
+  const into = f.merged_into ? FRAN_BY_CODE.get(f.merged_into) : null;
+
+  const q = faq([
+    [`${franName(head.name)}是現在的哪一隊?`, (() => {
+      const last = f.spans[f.spans.length - 1];
+      if (cur) return `就是現在的${cur.zh}(${franName(last.name)})。這個球團從 ${f.first} 年起換過 ${f.spans.length} 個隊名,${f.seasons} 個球季都是同一個球團 —— ${franName(head.name)}是它 ${runsText(head.runs)} 年的名字。`;
+      if (into) return `已經不在了。${f.merged_year} 年併入${into.zh},現在的${into.zh}就是合併後的球團。`;
+      return `已經不在了,${f.dissolved} 年解散,沒有承接的球團。`;
+    })()],
+    [`${f.zh}換過幾個隊名?`, `${f.first}–${f.last} 年間共 ${f.spans.length} 個:${
+      f.spans.map((s) => `${franName(s.name)}(${runsText(s.runs)})`).join("、")}。`],
+    [`${f.zh}歷年戰績如何?`, rec.w + rec.l > 0
+      ? `${f.first}–${f.last} 年合計 ${rec.w} 勝 ${rec.l} 敗${rec.t ? ` ${rec.t} 和` : ""},勝率 ${(rec.w / (rec.w + rec.l)).toFixed(3).replace(/^0/, "")}${
+        rec.first.length ? `;其中 ${rec.first.length} 季在所屬聯盟拿下年度勝率第一(${rec.first.join("、")})` : ""}。` : ""],
+  ]);
+
+  page({
+    path: `/franchise/${f.code}/`,
+    crumb: [["首頁", "/"], ["球團沿革", "franchise/"], [f.zh, ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["球團沿革", "/franchise/"], [`${f.zh}沿革`, `/franchise/${f.code}/`]]),
+      ...(q.ld ? [q.ld] : [])],
+    image: ogCard({
+      file: `fr-${f.code}.png`,
+      title: `${f.zh}球團沿革`,
+      sub: `${f.first}–${f.last} 年・${f.spans.length} 個隊名・${franState(f)}`,
+      stats: [[f.seasons, "個球季"], [f.spans.length, "個隊名"], [rec.first.length, "季勝率第一"]],
+    }),
+    title: `${f.zh}球團沿革:歷代隊名(${f.first}–${f.last})｜日本職棒情報站`,
+    h1: `${f.zh}球團沿革(${f.first}–${f.last})`,
+    desc: `${f.zh}從 ${f.first} 年到 ${f.last} 年用過的 ${f.spans.length} 個隊名與各自的年份:${
+      names.slice(0, 5).join("、")}${names.length > 5 ? "等" : ""}。${franState(f)}。資料取自 npb.jp 年度別成績。`,
+    body: `<p class="lead">${cur
+      ? `現在的<a href="${BASE}team/${cur.code}/">${esc(cur.zh)}</a>。`
+      : into ? `${f.merged_year} 年併入<a href="${franHref(into)}">${esc(into.zh)}</a>,球團不再單獨存在。`
+        : `${f.dissolved} 年解散,沒有承接的球團。`}
+${f.first}–${f.last} 年共 <b>${f.seasons}</b> 個球季、<b>${f.spans.length}</b> 個隊名。</p>
+
+<section><h2>歷代隊名</h2>${franTable(f)}
+<p class="note"><b>年份取自 npb.jp 的年度別成績</b>(1939–2026 的勝敗表),不是本站自行認定的。
+隊名之間的承接關係是公開史實,本站用三個檢查驗證過:每個隊名只屬於一個球團、同一球團的年份不重疊、
+整個球團的年份連續無洞(1945 年戰時停賽除外) —— 接錯幾乎一定會跑出重疊或破洞。
+中文寫法<b>只換漢字、不翻片假名</b>(西鉄 → 西鐵、近鉄 → 近鐵),整串片假名又查不到通用中文譯名的留日文原名,不自行音譯。</p></section>
+
+${rec.w + rec.l > 0 ? `<section><h2>歷年戰績合計</h2>
+${kv([
+      ["期間", `${f.first}–${f.last} 年(${f.seasons} 季)`],
+      ["戰績", `${rec.w} 勝 ${rec.l} 敗${rec.t ? ` ${rec.t} 和` : ""}`],
+      ["勝率", (rec.w / (rec.w + rec.l)).toFixed(3).replace(/^0/, "")],
+      ["年度勝率第一", rec.first.length ? `${rec.first.length} 季(${rec.first.join("、")})` : "沒有"],
+    ])}
+<p class="note">由 ${f.first}–${f.last} 年的官方勝敗表逐季累加。<b>「年度勝率第一」不等於聯盟優勝</b> ——
+太平洋聯盟 1973–1982 年採前後期制,優勝由前後期冠軍打決勝賽決定,勝率第一的球隊不一定是該年的優勝隊。
+央聯與洋聯其他年份兩者一致。</p></section>` : ""}
+
+${f.note ? `<section><h2>這個球團發生過什麼</h2><p class="lead">${f.note.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</p></section>` : ""}
+
+${q.html}
+<p class="more"><a href="${BASE}franchise/">全部 ${FRAN.length} 個球團的沿革 →</a></p>`,
+  });
+}
+
+function franchiseIndex() {
+  const live = FRAN.filter((f) => !f.merged_into && !f.dissolved);
+  const gone = FRAN.filter((f) => f.merged_into || f.dissolved);
+  // 卡片上要的是「最近用過的三個名字」,所以按**最後一段的迄年**排,不是按起年反轉 ——
+  // 中日ドラゴンズ 有 1947–1950 與 1954–2026 兩段,起年比 名古屋ドラゴンズ(1951)早,
+  // 反轉的話會把 1951–1953 那個名字排到最前面。
+  const card = (f) => {
+    const rec = FRAN_REC.get(f.code) || { first: [] };
+    return `<div class="lcard"><h3><a href="${franHref(f)}">${esc(f.zh)}</a></h3>
+<ul>${f.spans.slice().sort((a, b) => b.runs[b.runs.length - 1][1] - a.runs[a.runs.length - 1][1]).slice(0, 3).map((s) =>
+      `<li>${esc(franName(s.name))}<span class="lt">${esc(runsText(s.runs))}</span></li>`).join("")}
+${f.spans.length > 3 ? `<li class="lt">⋯共 ${f.spans.length} 個隊名</li>` : ""}</ul>
+<p class="note">${f.first}–${f.last}・${f.seasons} 季・${franState(f)}</p></div>`;
+  };
+  const q = faq([
+    ["南海ホークス是現在的哪一隊?", "福岡軟銀鷹。1938 年創立的南海,1988 年球季後把球團賣給大榮、主場從大阪搬到福岡,2005 年再轉手給軟銀。"],
+    ["近鐵猛牛為什麼不見了?", "2004 年球季後與歐力士合併,球團不再單獨存在。合併案引發日本職棒史上第一次球員罷工,也直接促成同年樂天創立、補上洋聯少掉的那一隊。"],
+    ["日本職棒一共有過幾個球團?", `${FRAN[0]?.first ?? 1939} 年以來共 ${FRAN.length} 個球團、${FRAN.reduce((a, f) => a + f.spans.length, 0)} 個隊名,現在剩下 ${live.length} 個。`],
+  ]);
+  page({
+    path: "/franchise/",
+    crumb: [["首頁", "/"], ["球團沿革", ""]],
+    jsonLd: [crumbs([["日本職棒情報站", "/"], ["球團沿革", "/franchise/"]]), ...(q.ld ? [q.ld] : [])],
+    image: ogCard({
+      file: "franchise.png",
+      title: "日本職棒球團沿革",
+      sub: `${FRAN[0]?.first ?? 1939}–${SEASON} 年・${FRAN.length} 個球團、${FRAN.reduce((a, f) => a + f.spans.length, 0)} 個隊名`,
+      stats: [[live.length, "現役"], [gone.length, "已不存在"], [FRAN.reduce((a, f) => a + f.spans.length, 0), "個隊名"]],
+    }),
+    title: `日本職棒球團沿革:歷代隊名與承接關係｜日本職棒情報站`,
+    h1: `球團沿革(${FRAN[0]?.first ?? 1939}–${SEASON})`,
+    desc: `日本職棒 ${FRAN.length} 個球團、${FRAN.reduce((a, f) => a + f.spans.length, 0)} 個歷代隊名與各自的年份:南海、阪急、近鐵、西鐵、大洋這些已經不在的名字,現在分別是哪一隊。資料取自 npb.jp 年度別成績。`,
+    body: `<p class="lead">歷年成績表上有 ${FRAN.reduce((a, f) => a + f.spans.length, 0)} 個不同的隊名,其中大半已經不存在。
+這一頁把它們接回各自的球團:哪些是同一隊改名、哪些是合併、哪些真的解散了。</p>
+
+<section><h2>現役 ${live.length} 個球團</h2><div class="lgrid wide">${live.map(card).join("")}</div></section>
+<section><h2>已經不存在的 ${gone.length} 個球團</h2><div class="lgrid wide">${gone.map(card).join("")}</div></section>
+
+<section><h2>這份沿革怎麼來的</h2>
+<p class="lead"><b>年份是算出來的。</b>每一個隊名出現在哪幾年,全部取自 npb.jp 年度別成績
+(${FRAN[0]?.first ?? 1939}–${SEASON} 年的勝敗表),本站沒有自行認定任何一年。</p>
+<p class="lead"><b>承接關係是史實,而且驗證過。</b>改名、合併、解散在勝敗表上長得一樣,沒辦法從資料推出來,
+所以那部分是公開史實。但本站用三個檢查把它釘住:每個隊名只能屬於一個球團、同一球團的年份不可重疊、
+整個球團的年份必須連續無洞(1945 年戰時停賽除外)。接錯幾乎一定會跑出重疊或破洞,檢查不過就不會產生這份資料。</p>
+<p class="lead"><b>中文寫法只換漢字,不翻片假名。</b>西鉄 → 西鐵、近鉄 → 近鐵、阪急 → 阪急 ——
+這跟本站對現役球團的做法是同一套,是同一個字的不同寫法,不是翻譯。整串都是片假名、又查不到通用中文譯名的
+(イーグルス、パシフィック、クラウンライター)一律留日文原名,<b>不自行音譯</b>。</p></section>
+${q.html}`,
+  });
+}
+
+// ---------------------------------------------------------------------------
 // 歷年王者 /champions/
 // ---------------------------------------------------------------------------
 function champions() {
@@ -2437,6 +2645,18 @@ ${kv([["一軍", "正式比賽的最高層級"], ["二軍", "イースタン/ウ
       ["中繼成功點(HP)", "中繼 + 救援勝投。官方排行榜排的是這一個,而救援勝投那一半 npb.jp 沒有單獨公布,所以兩者不可互換"],
       ["守備率", "(刺殺+助殺)÷(刺殺+助殺+失誤)。只看處理掉的球,不看守備範圍"],
       ["盜壘阻止率", "捕手把盜壘跑者刺殺掉的比率,只有捕手有這一欄"]])}</section>
+
+<section id="franchise"><h2>球團沿革怎麼來的</h2>
+<p class="lead">歷年成績表上有 ${FRAN.reduce((a, f) => a + f.spans.length, 0)} 個不同的隊名,大半屬於已經解散或改名的球團。
+<a href="${BASE}franchise/">球團沿革</a>把它們接回各自的球團。</p>
+${kv([
+      ["年份", "全部由 npb.jp 年度別成績的勝敗表現算,本站沒有自行認定任何一年"],
+      ["承接關係", "改名、合併、解散在勝敗表上長得一樣,推不出來,所以那部分是公開史實"],
+      ["怎麼驗證", "三個檢查:每個隊名只屬於一個球團、同一球團的年份不可重疊、整個球團的年份必須連續無洞(1945 年戰時停賽除外)。接錯幾乎一定會跑出重疊或破洞,檢查不過就不會產生資料"],
+      ["中文寫法", "只換漢字(西鉄 → 西鐵、近鉄 → 近鐵),片假名保留原文。整串都是片假名又查不到通用中文譯名的(イーグルス、パシフィック、クラウンライター)留日文原名,不自行音譯"],
+      ["字形表分兩份", "球團名用 kanji_team.json,球員名用 kanji_zh.json —— 後者一加字就會改到球員頁的網址,所以兩者不共用"],
+      ["年度勝率第一", "不等於聯盟優勝。洋聯 1973–1982 年採前後期制,優勝由前後期冠軍打決勝賽決定"],
+    ])}</section>
 
 <section id="awards"><h2>獎項資料</h2>
 <p class="lead"><a href="${BASE}awards/">歷年表彰</a>收錄 npb.jp 官方表彰頁的 ${AWP ? `${AWP_YEARS[AWP_YEARS.length - 1]}–${AWP_YEARS[0]}` : ""} 年紀錄:
@@ -2707,6 +2927,7 @@ function main() {
   leaderCatPages();
   champions();
   if (AWP) { awardsIndex(); awardCatPages(); for (const y of AWP_YEARS) awardYearPage(y); }
+  if (FRAN.length) { franchiseIndex(); for (const f of FRAN) franchisePage(f); }
   teamsIndex();
   playersIndex();
   about();
@@ -2762,6 +2983,7 @@ ${standings.leagues[0].leaders.map((c) => `  - [${c.name}排行](${ORIGIN}/leade
 - [球隊合計成績](${ORIGIN}/teams/): 十二隊的團隊打擊、投手、守備合計與**聯盟內**名次(名次照 npb.jp 官方頁的排序,不是 12 隊一起排 —— 兩聯盟賽程與對手不同,混在一起排等於發明一個官方沒有的數字)
 - [歷年表彰選手](${ORIGIN}/awards/): ${AWP ? `${AWP_YEARS[AWP_YEARS.length - 1]}–${AWP_YEARS[0]}` : ""} 年**實際頒發的獎項**,取自 npb.jp 官方表彰頁:最有價值球員、最佳新人、最佳九人、三井金手套獎、沢村榮治賞、正力松太郎賞,以及各項成績獎與聯盟特別表彰。另有最有價值球員與最佳新人的**投票票數**(1/2/3 位票數與點數)。**這跟上面的歷年第一不是同一件事** —— 那是該年該項目成績的第一名(接得到 1939 年),官方自己註明成績第一名不等於當年正式頒發的獎項。得獎者用 npb.jp 的選手編號對回球員頁,不是用名字${AWP ? `
 ${AW_PAGES.filter((x) => awRowsOf(x).length).map((x) => `  - [歷年${x.zh}](${ORIGIN}/awards/${x.slug}/)`).join("\n")}` : ""}
+- [球團沿革](${ORIGIN}/franchise/): ${FRAN.length} 個球團、${FRAN.reduce((a, f) => a + f.spans.length, 0)} 個歷代隊名與各自的年份,以及南海、阪急、近鐵、西鐵、大洋這些已經不存在的名字現在分別是哪一隊。**年份全部取自 npb.jp 年度別成績的勝敗表**;承接關係是公開史實,由本站以三個檢查驗證(每個隊名只屬於一個球團、同一球團年份不重疊、整個球團年份連續無洞)。隊名的中文寫法只換漢字、不翻片假名(西鉄 → 西鐵、近鉄 → 近鐵),整串片假名又查不到通用中文譯名的留日文原名
 - [歷年各項王者](${ORIGIN}/champions/): ${pastYears[pastYears.length - 1]}–${SEASON} 年各項第一名
 - [選手一覽](${ORIGIN}/players/): ${PIDX.size} 位一軍主力,依球團整理
 - 聯盟排名:球員頁上的「${SEASON} 年○○聯盟排名」表,由本站用同一份官方成績算出每個人在自己聯盟一軍的名次(母體是該聯盟該季一軍有出賽紀錄的選手,每一列標明人數)。**進了官方排行榜前十的項目一律印官方名次,本站不另外算**;並列同名次、下一個跳號,所以會出現官方前十名單上沒有的「第 10 名」(那是並列)。打擊率、上壘率、長打率、OPS 須達規定打席(試合數 × 3.1)、防禦率須達規定投球回(試合數 × 1.0),沒過門檻的項目不列而非給一個很後面的名次。打擊率由本站以安打 ÷ 打數重算到完整精度(官方同率時用到小數第四位);上壘率與長打率無法重算(算式需要死球與高飛犧牲打,npb.jp 的成績頁沒有那兩欄)。算法寫在 [關於本站](${ORIGIN}/about/#ranks)
