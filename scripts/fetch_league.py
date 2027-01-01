@@ -102,10 +102,21 @@ def team_stats(code, season, missing=None, zh=""):
     return cache
 
 
+def default_season():
+    """當季年度。三月之前算前一年(見 --season 的說明)。"""
+    now = datetime.now(N.JST)
+    return now.year - 1 if now.month < 3 else now.year
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--season", type=int, default=datetime.now(N.JST).year)
+    # **一月二月的「當季」是去年,不是日曆年。** 日職球季三月開打、十一月結束,
+    # 而 npb.jp 的 /bis/{年}/stats/ 在一月一日就換成新的一年 —— 那時候新球季
+    # 一場都還沒打,成績頁是空的。2027-01-01 這支照日曆年抓 2027,拿回 0 筆成績,
+    # 然後把 2026 年 1023 人的成績整個覆寫掉,站上 848 個球員頁瞬間沒有數字。
+    ap.add_argument("--season", type=int, default=default_season())
     ap.add_argument("--teams", default="", help="只抓這幾隊(逗號分隔的 npb.jp 隊代碼),預設全部")
+    ap.add_argument("--force", action="store_true", help="成績整批消失時照樣覆寫(見下方護欄)")
     args = ap.parse_args()
 
     defs = json.loads(TEAMS_PATH.read_text(encoding="utf-8"))["teams"]
@@ -145,6 +156,24 @@ def main():
     if N.host_down():
         print("::warning::npb.jp 判定不可用,這次不覆寫 league.json")
         return 1
+
+    # **成績整批消失就不要覆寫。** 上面那個 host_down 只擋得住「整站連不上」;
+    # 2027-01-01 踩到的是另一種:名冊抓得到(npb.jp 跨年不會清名冊)、成績頁是空的,
+    # 每一個請求都成功,斷路器不會跳,於是 1023 人的成績被 0 筆蓋掉。
+    # 判準用「有成績的人數」跟既有檔案比,掉到一半以下就保留舊檔 ——
+    # 季中正常的波動不會有這種幅度,會有的只有抓錯年份或來源改版。
+    if OUT.exists():
+        try:
+            old = json.loads(OUT.read_text(encoding="utf-8"))
+            old_n = sum(1 for t in old.get("teams", []) for p in t.get("players", []) if p.get("stats"))
+        except Exception:
+            old_n = 0
+        if old_n and stat_total < old_n * 0.5:
+            print(f"::warning::有成績的選手從 {old_n} 人掉到 {stat_total} 人"
+                  f"(抓的是 {args.season} 年),這不像正常波動,保留舊檔不覆寫。"
+                  f"確定要覆寫就加 --force")
+            if not args.force:
+                return 1
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({
