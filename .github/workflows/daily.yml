@@ -75,7 +75,9 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data scripts/tw_players.json
+          # page_lastmod.json 一定要一起提交 —— 沒有它,CI 每次都從空的清單開始,
+          # 於是每一頁的 lastmod 都變成當天,又回到「每天跟 Google 說 1050 頁全改過」。
+          git add public/data scripts/tw_players.json scripts/page_lastmod.json
           git diff --cached --quiet && echo "資料沒有變動" && exit 0
           git commit -m "data: update $(date -u +%Y-%m-%d)"
           git push

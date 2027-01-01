@@ -18,6 +18,7 @@ import { mkdirSync, writeFileSync, readFileSync, readdirSync, cpSync, existsSync
 import { buildGrades } from "./grades.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHash } from "node:crypto";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST = join(ROOT, "dist");
@@ -155,6 +156,31 @@ const SCOUT_NAV = scouting.length ? `<a href="${BASE}scouting/">球探報告</a>
 const SCHED_NAV = SCHED?.games?.length ? `<a href="${BASE}schedule/">賽程</a>` : "";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const pages = [];
+// ---------------------------------------------------------------------------
+// sitemap 的 lastmod:每一頁各自記,不要整站同一個日期
+//
+// 原本整份 sitemap 用 league.fetched_at 當 lastmod。那個欄位**每天都會變**
+// (每日流程跑完就蓋上新的時間戳),所以 sitemap 每天都在跟 Google 說
+// 「這 1050 頁今天全部改過」—— 包括 1985 年的戰績頁。一兩次沒差,
+// 每天講一次講三個禮拜,這個欄位就失去意義了,而且看起來像整站在空轉。
+//
+// 改成記每一頁的內容雜湊:內容沒變就沿用上次的日期,變了才更新。
+// 雜湊**要把 footer 切掉**再算 —— footer 裡有「擷取於 YYYY-MM-DD」,
+// 不切的話每一頁每天都會變,等於沒改。footer 每頁都一樣,切掉不損失任何資訊。
+// 清單存在 scripts/page_lastmod.json,由每日流程一起提交。
+// ---------------------------------------------------------------------------
+const LASTMOD_PATH = join(ROOT, "scripts/page_lastmod.json");
+const LASTMOD_OLD = existsSync(LASTMOD_PATH)
+  ? (JSON.parse(readFileSync(LASTMOD_PATH, "utf8")).pages || {})
+  : {};
+const LASTMOD_NEW = {};
+// 統計要數「雜湊有沒有變」,不能數「日期是不是今天」 —— 第一天全部都是今天,
+// 那樣數出來永遠是「全站都變了」,看起來像沒生效。
+const lastmodStats = { changed: 0, kept: 0 };
+const TODAY = (league.fetched_at || new Date().toISOString()).slice(0, 10);
+const pageHash = (html) => createHash("sha1")
+  .update(html.replace(/<footer>[\s\S]*?<\/footer>/, ""))
+  .digest("hex").slice(0, 16);
 
 // 還沒收進 kanji_zh.json、但一出現就要有人決定的日本新字體。出現了就在 build 時喊一聲 ——
 // 不喊的話,名字會靜悄悄地用日文字形印出去,而那正好是台灣人搜尋時打不出來的那一種。
@@ -242,6 +268,12 @@ ${body}
   // 檔案系統上用原字(dist/player/佐藤輝明/),網址與 sitemap 用百分比編碼。
   // 兩邊都做的話會變成 dist/player/%E4%BD%90.../ 這種目錄名:靜態主機雖然也能對上,
   // 但任何一層多編碼一次就 404,而且 ls 出來沒有人看得懂。
+  const h = pageHash(html);
+  const prev = LASTMOD_OLD[path];
+  const same = prev && prev.h === h;
+  if (!same) lastmodStats.changed += 1; else lastmodStats.kept += 1;
+  LASTMOD_NEW[path] = { h, d: same ? prev.d : TODAY };
+
   const fsPath = decodeURIComponent(path);
   const out = join(DIST, path === "/" ? "index.html" : join(fsPath, "index.html"));
   mkdirSync(dirname(out), { recursive: true });
@@ -2932,9 +2964,7 @@ function main() {
   if (scouting.length) { scoutingIndex(); scoutingPages(); }
   schedulePages();
 
-  // lastmod 用資料擷取日,不是 build 時間 —— build 每天都會跑,但資料沒變的話
-  // 告訴爬蟲「今天改過」是假訊號,連著幾次之後它就不信了。
-  const lastmod = (league.fetched_at || "").slice(0, 10);
+  // lastmod 見上面 LASTMOD_PATH 那段:每一頁各自記,內容沒變就沿用舊日期。
   // 給 make_og.py 的清單(它不重算一次「誰有個人頁」與字形轉換)。
   // 這個檔只是 build 的中介產物,不是網站內容 —— 但留在 dist 裡無害,也方便查。
   writeFileSync(join(DIST, "og-index.json"), JSON.stringify(
@@ -2943,9 +2973,21 @@ function main() {
     [...PIDX.values()].map((e) => ({ id: e.p.id, zh: e.zh, slug: e.slug, pos: zhName(e.p.pos) }))));
   writeFileSync(join(DIST, "og-pages.json"), JSON.stringify(ogCards, null, 1));
 
-  const urls = pages.map((p) => `  <url><loc>${ORIGIN}${p}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n");
+  const urls = pages.map((p) => {
+    const d = (LASTMOD_NEW[p] || {}).d || TODAY;
+    return `  <url><loc>${ORIGIN}${p}</loc><lastmod>${d}</lastmod></url>`;
+  }).join("\n");
   writeFileSync(join(DIST, "sitemap.xml"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+  writeFileSync(LASTMOD_PATH, JSON.stringify({
+    _說明: "每一頁的內容雜湊與最後變動日,給 sitemap 的 lastmod 用。由 build.mjs 自動維護,"
+      + "不要手改。雜湊是切掉 footer 之後的整頁 HTML —— footer 裡的擷取日每天都會變。",
+    _注意: "刪掉這個檔會讓下一次 build 把所有頁的 lastmod 都設成當天,等於又送一次假訊號。",
+    updated: TODAY,
+    pages: Object.fromEntries(Object.entries(LASTMOD_NEW).sort()),
+  }, null, 1) + "\n");
+  console.log(`  lastmod:${lastmodStats.changed} 頁內容有變(日期更新為 ${TODAY})、`
+    + `${lastmodStats.kept} 頁沿用舊日期`);
   // llms.txt:給語言模型看的站台說明(旅外站也有一份)。它不是標準、Google 不讀,
   // 但 AI 問答引擎抓到時,這一頁決定它怎麼描述這個站 —— 與其讓它自己猜,不如寫清楚
   // 資料來源、更新頻率,以及**我們沒有什麼**(年薪與球速)。
